@@ -33,5 +33,12 @@
     "end": "2027-02-12",
     "label": "David Vargas",
     "type": "Owner Stay"
+  },
+  {
+    "id": "stay-1795975475045",
+    "start": "2027-04-23",
+    "end": "2027-04-26",
+    "label": "Lana Bazik",
+    "type": "Direct Booking"
   }
 ]
