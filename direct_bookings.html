@@ -85,6 +85,7 @@
       MAMMOTH CHARM <span class="badge-admin">DIRECT BOOKINGS ADMIN</span>
     </div>
     <div class="header-actions">
+      <a href="all_bookings.html" target="_blank" class="btn-outline">All Bookings &nearr;</a>
       <a href="calendar.html" target="_blank" class="btn-outline">Guest Calendar &nearr;</a>
       <a href="calendar_cleaner.html" target="_blank" class="btn-outline">Cleaning Schedule &nearr;</a>
       <button class="btn-outline" id="logoutBtn" onclick="logout()" style="display:none;">Lock / Sign Out</button>
@@ -123,7 +124,7 @@
 
     <div class="card">
       <h2 class="card-title" id="formHeader">Add Direct Booking or Owner Stay</h2>
-      <p class="card-sub">Adding, editing, or deleting a stay automatically updates <strong>calendar.html</strong>, <strong>calendar_discounted.html</strong>, <strong>calendar_cleaner.html</strong>, and <strong>direct_bookings.ics</strong> within ~30 seconds.</p>
+      <p class="card-sub">Adding, editing, or deleting a stay automatically updates <strong>calendar.html</strong>, <strong>calendar_discounted.html</strong>, <strong>calendar_cleaner.html</strong>, <strong>all_bookings.html</strong>, and <strong>direct_bookings.ics</strong> within ~30 seconds.</p>
 
       <form onsubmit="saveBooking(event)">
         <input type="hidden" id="editIndex" value="-1">
