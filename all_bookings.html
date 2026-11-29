@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>All Bookings | Mammoth Charm</title>
+<style>
+  :root {
+    --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155;
+    --slate-500: #64748b; --slate-200: #e2e8f0; --slate-100: #f1f5f9; --slate-50: #f8fafc;
+    --cyan-500: #00c4b3; --cyan-600: #00a89a;
+    --bg-open: #dcfce7; --border-open: #86efac; --text-open: #166534;
+    --bg-owner: #dbeafe; --border-owner: #93c5fd; --text-owner: #1d4ed8;
+    --bg-direct: #ede9fe; --border-direct: #c4b5fd; --text-direct: #6d28d9;
+    --bg-str: #ffe4e6; --border-str: #fda4af; --text-str: #be123c;
+    --bg-muted: #e2e8f0; --text-muted: #64748b;
+    --grid-line: #cbd5e1; --bg-past: #f8fafc; --star-color: #0f172a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 0; background: var(--slate-100); color: var(--slate-800); min-height: 100vh; overflow-x: hidden; }
+
+  .admin-header { background: var(--slate-900); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .brand-title { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .badge-admin { background: var(--cyan-500); color: var(--slate-900); font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; }
+  .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn-outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .btn-outline:hover { border-color: var(--cyan-500); color: var(--cyan-500); }
+
+  .dashboard-wrap { width: 100%; max-width: 960px; margin: 0 auto 48px; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }
+  .page-banner { text-align: center; padding: 20px 12px 2px; }
+  .page-banner-title { font-size: 1.85rem; font-weight: 900; color: var(--cyan-600); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; }
+  .page-banner-sub { font-size: 0.96rem; color: #475569; font-weight: 600; margin: 0; }
+
+  .summary-card { border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .summary-header { background: var(--slate-900); color: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .summary-title { font-size: 1.05rem; font-weight: 800; margin: 0; letter-spacing: 0.02em; text-transform: uppercase; }
+  .summary-totals { background: rgba(0, 196, 179, 0.16); color: #5eead4; border: 1px solid rgba(0, 196, 179, 0.4); font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+
+  .filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200); }
+  .filter-pills { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .filter-pill { border: 1px solid #cbd5e1; background: #ffffff; color: var(--slate-700); padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .filter-pill:hover { border-color: var(--slate-900); color: var(--slate-900); }
+  .filter-pill.active[data-filter="all"] { background: var(--slate-900); border-color: var(--slate-900); color: #ffffff; }
+  .filter-pill.active[data-filter="owner"] { background: var(--text-owner); border-color: var(--text-owner); color: #ffffff; }
+  .filter-pill.active[data-filter="direct"] { background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }
+  .filter-pill.active[data-filter="str"] { background: var(--text-str); border-color: var(--text-str); color: #ffffff; }
+
+  .past-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; user-select: none; }
+  .past-toggle input { width: 15px; height: 15px; accent-color: var(--cyan-600); cursor: pointer; }
+
+  .stays-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+  .stay-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--slate-200); background: var(--slate-50); gap: 10px; flex-wrap: wrap; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .stay-row:hover { border-color: var(--cyan-600); background: #ffffff; }
+  .stay-row.past { opacity: 0.72; }
+  .stay-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; flex-wrap: wrap; }
+  .cat-badge { font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+  .cat-badge.owner { background: var(--bg-owner); color: var(--text-owner); border: 1px solid var(--border-owner); }
+  .cat-badge.direct { background: var(--bg-direct); color: var(--text-direct); border: 1px solid var(--border-direct); }
+  .cat-badge.str { background: var(--bg-str); color: var(--text-str); border: 1px solid var(--border-str); }
+  .status-chip { font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+  .status-chip.live { background: #16a34a; color: #ffffff; }
+  .status-chip.past { background: #e2e8f0; color: #475569; }
+  .stay-details { display: flex; flex-direction: column; gap: 2px; }
+  .stay-name { font-size: 0.9rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stay-dates { font-size: 0.82rem; font-weight: 600; color: var(--slate-700); }
+  .stay-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .nights-pill { font-size: 0.76rem; font-weight: 800; color: var(--slate-700); background: #ffffff; border: 1px solid #cbd5e1; padding: 4px 9px; border-radius: 999px; }
+  .jump-hint { font-size: 0.75rem; font-weight: 700; color: var(--cyan-600); }
+
+  .cal-container { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); background: #ffffff; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--slate-900); color: #ffffff; }
+  .cal-title { font-size: 1.35rem; font-weight: 800; margin: 0; color: #ffffff; letter-spacing: -0.01em; }
+  .nav-btns { display: flex; gap: 8px; align-items: center; }
+  .nav-btn { background: var(--cyan-500); border: none; color: var(--slate-900); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.88rem; transition: background 0.15s; white-space: nowrap; }
+  .nav-btn:hover { background: var(--cyan-600); }
+
+  .legend { display: flex; gap: 10px; padding: 10px 18px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .legend-items { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .legend-pill { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 4px; font-size: 0.76rem; font-weight: 700; }
+  .pill-open { background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }
+  .pill-owner { background: var(--bg-owner); color: var(--text-owner); border: 1px solid var(--border-owner); }
+  .pill-direct { background: var(--bg-direct); color: var(--text-direct); border: 1px solid var(--border-direct); }
+  .pill-str { background: var(--bg-str); color: var(--text-str); border: 1px solid var(--border-str); }
+  .pill-holiday { background: transparent; color: var(--star-color); font-weight: 800; font-size: 0.8rem; padding: 0 2px; }
+  .updated-label { color: var(--slate-500); font-size: 0.74rem; font-weight: 500; }
+
+  .weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--slate-100); border-bottom: 1px solid var(--slate-200); text-align: center; font-weight: 700; font-size: 0.8rem; padding: 8px 0; color: var(--slate-700); }
+  .days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--grid-line); }
+  .day-cell { min-height: 78px; background: #fff; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; user-select: none; min-width: 0; overflow: hidden; }
+  .day-cell.empty { background: var(--bg-past); }
+  .day-cell.is-past { opacity: 0.72; }
+  .day-top { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; min-height: 18px; }
+  .holiday-star { font-size: 0.95rem; color: var(--star-color); line-height: 1; }
+  .day-num { font-size: 0.84rem; font-weight: 700; text-align: right; color: var(--slate-700); margin-left: auto; line-height: 1; padding: 2px 5px; border-radius: 999px; }
+  .day-num.today { background: var(--slate-900); color: var(--cyan-500); font-weight: 900; }
+  .day-tag { font-size: 0.66rem; font-weight: 800; padding: 2px 5px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; background: rgba(255,255,255,0.82); color: var(--slate-900); border: 1px solid rgba(15,23,42,0.12); }
+  .day-tag.muted { color: var(--text-muted); background: rgba(255,255,255,0.65); }
+
+  .monthly-holidays { background: var(--slate-50); padding: 12px 18px; font-size: 0.85rem; color: var(--slate-700); border-top: 1px solid #cbd5e1; }
+  .holiday-list-title { font-weight: 800; margin-bottom: 6px; color: var(--slate-900); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+  .holiday-list { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .holiday-item { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+
+  @media (max-width: 650px) {
+    .admin-header { padding: 12px 14px; }
+    .brand-title { font-size: 1rem; }
+    .btn-outline { padding: 5px 9px; font-size: 0.74rem; }
+    .page-banner-title { font-size: 1.35rem; }
+    .page-banner-sub { font-size: 0.84rem; }
+    .summary-header { padding: 10px 12px; }
+    .summary-title { font-size: 0.92rem; }
+    .filter-bar { padding: 10px 12px; }
+    .filter-pill { padding: 5px 9px; font-size: 0.72rem; }
+    .stays-list { padding: 10px; gap: 6px; }
+    .stay-row { padding: 8px 10px; gap: 6px; }
+    .stay-name { font-size: 0.84rem; }
+    .stay-dates { font-size: 0.76rem; }
+    .jump-hint { display: none; }
+    .cal-header { padding: 10px 12px; gap: 6px; }
+    .cal-title { font-size: 1.05rem; }
+    .nav-btns { gap: 4px; }
+    .nav-btn { padding: 6px 9px; font-size: 0.74rem; border-radius: 5px; }
+    .legend { padding: 8px 10px; gap: 6px; }
+    .legend-items { gap: 5px; }
+    .legend-pill { padding: 3px 6px; font-size: 0.65rem; }
+    .updated-label { font-size: 0.65rem; width: 100%; }
+    .weekdays { font-size: 0.68rem; padding: 5px 0; }
+    .day-cell { min-height: 54px; padding: 3px 2px; }
+    .holiday-star { font-size: 0.72rem; }
+    .day-num { font-size: 0.68rem; padding: 1px 4px; }
+    .day-tag { font-size: 0.56rem; padding: 1px 3px; }
+    .monthly-holidays { padding: 8px 10px; font-size: 0.74rem; }
+    .holiday-list { flex-direction: column; gap: 3px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="brand-title">
+      MAMMOTH CHARM <span class="badge-admin">ALL BOOKINGS</span>
+    </div>
+    <div class="header-actions">
+      <a href="direct_bookings.html" class="btn-outline">&larr; Direct Bookings Admin</a>
+      <a href="calendar.html" target="_blank" class="btn-outline">Guest Calendar &nearr;</a>
+      <a href="calendar_cleaner.html" target="_blank" class="btn-outline">Cleaning Schedule &nearr;</a>
+    </div>
+  </header>
+
+  <div class="dashboard-wrap">
+
+    <div class="page-banner">
+      <h1 class="page-banner-title">ALL BOOKINGS</h1>
+      <p class="page-banner-sub">Owner Stays, Direct Bookings &amp; STR Apps Calendar</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-header">
+        <h2 class="summary-title" id="summaryHeading">Upcoming Stays</h2>
+        <span class="summary-totals" id="summaryTotals">0 Stays &middot; 0 Nights</span>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-pills" role="group" aria-label="Filter bookings by type">
+          <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">All Stays</button>
+          <button type="button" class="filter-pill" data-filter="owner" onclick="setFilter('owner')">Owner Stays</button>
+          <button type="button" class="filter-pill" data-filter="direct" onclick="setFilter('direct')">Direct Bookings</button>
+          <button type="button" class="filter-pill" data-filter="str" onclick="setFilter('str')">STR Apps</button>
+        </div>
+        <label class="past-toggle">
+          <input type="checkbox" id="showPastToggle" onchange="togglePastStays()">
+          Show Past Stays
+        </label>
+      </div>
+      <div class="stays-list" id="staysList"></div>
+    </div>
+
+    <div class="cal-container" id="calendarSection">
+      <div class="cal-header">
+        <h2 class="cal-title" id="monthLabel">Loading...</h2>
+        <div class="nav-btns">
+          <button class="nav-btn" onclick="changeMonth(-1)">&#8592; Prev</button>
+          <button class="nav-btn" onclick="goToday()">Today</button>
+          <button class="nav-btn" onclick="changeMonth(1)">Next &#8594;</button>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-pill pill-open">Open</span>
+          <span class="legend-pill pill-owner">Owner Stay</span>
+          <span class="legend-pill pill-direct">Direct Booking</span>
+          <span class="legend-pill pill-str">STR Apps</span>
+          <span class="pill-holiday">★ US Holiday</span>
+        </div>
+        <span class="updated-label">Updated: Nov 29, 2026 at 1:52 pm</span>
+      </div>
+      <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+      <div class="monthly-holidays" id="monthlyHolidays" style="display: none;"></div>
+    </div>
+
+  </div>
+
+<script>
+  const allStays = [{"start": "2026-11-05", "end": "2026-11-22", "nights": 17, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2026-11-25", "end": "2026-11-29", "nights": 4, "label": "Merav Bloch", "category": "direct", "typeLabel": "Direct Booking"}, {"start": "2026-11-29", "end": "2026-11-30", "nights": 1, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-04", "end": "2026-12-07", "nights": 3, "label": "David Santos", "category": "direct", "typeLabel": "Direct Booking"}, {"start": "2026-12-07", "end": "2026-12-16", "nights": 9, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2026-12-19", "end": "2026-12-23", "nights": 4, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-24", "end": "2026-12-27", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-27", "end": "2026-12-30", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-30", "end": "2027-01-04", "nights": 5, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-04", "end": "2027-01-08", "nights": 4, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-08", "end": "2027-01-10", "nights": 2, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-15", "end": "2027-01-18", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-22", "end": "2027-01-24", "nights": 2, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-31", "end": "2027-02-12", "nights": 12, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2027-02-12", "end": "2027-02-15", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-03-18", "end": "2027-03-21", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-04-23", "end": "2027-04-26", "nights": 3, "label": "Lana Bazik", "category": "direct", "typeLabel": "Direct Booking"}, {"start": "2027-11-29", "end": "2027-11-30", "nights": 1, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}];
+  const holidayCatalog = {"2025-01-01": "New Year's Day", "2025-01-20": "MLK Jr. Day", "2025-02-17": "Presidents' Day", "2025-05-26": "Memorial Day", "2025-06-19": "Juneteenth", "2025-07-04": "4th of July", "2025-09-01": "Labor Day", "2025-10-13": "Columbus Day", "2025-11-11": "Veterans Day", "2025-11-27": "Thanksgiving", "2025-12-25": "Christmas Day", "2026-01-01": "New Year's Day", "2026-01-19": "MLK Jr. Day", "2026-02-16": "Presidents' Day", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth", "2026-07-04": "4th of July", "2026-09-07": "Labor Day", "2026-10-12": "Columbus Day", "2026-11-11": "Veterans Day", "2026-11-26": "Thanksgiving", "2026-12-25": "Christmas Day", "2027-01-01": "New Year's Day", "2027-01-18": "MLK Jr. Day", "2027-02-15": "Presidents' Day", "2027-05-31": "Memorial Day", "2027-06-19": "Juneteenth", "2027-07-04": "4th of July", "2027-09-06": "Labor Day", "2027-10-11": "Columbus Day", "2027-11-11": "Veterans Day", "2027-11-25": "Thanksgiving", "2027-12-25": "Christmas Day", "2028-01-01": "New Year's Day", "2028-01-17": "MLK Jr. Day", "2028-02-21": "Presidents' Day", "2028-05-29": "Memorial Day", "2028-06-19": "Juneteenth", "2028-07-04": "4th of July", "2028-09-04": "Labor Day", "2028-10-09": "Columbus Day", "2028-11-11": "Veterans Day", "2028-11-23": "Thanksgiving", "2028-12-25": "Christmas Day"};
+
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  let current = new Date(now.getFullYear(), now.getMonth(), 1);
+  let activeFilter = "all";
+  let showPast = false;
+
+  const CAT_COLORS = {
+    open: "#dcfce7",
+    owner: "#dbeafe",
+    direct: "#ede9fe",
+    str: "#ffe4e6",
+    muted: "#e2e8f0"
+  };
+
+  function parseLocal(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function formatReadableDate(dateStr) {
+    return parseLocal(dateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function setFilter(filter) {
+    activeFilter = filter;
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
+    });
+    renderAll();
+  }
+
+  function togglePastStays() {
+    showPast = document.getElementById("showPastToggle").checked;
+    renderAll();
+  }
+
+  function jumpToMonth(dateStr) {
+    const dt = parseLocal(dateStr);
+    current = new Date(dt.getFullYear(), dt.getMonth(), 1);
+    renderCalendar();
+    document.getElementById("calendarSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function updateFilterCounts(baseStays) {
+    const counts = { all: baseStays.length, owner: 0, direct: 0, str: 0 };
+    baseStays.forEach(s => { if (counts[s.category] !== undefined) counts[s.category]++; });
+    const labels = {
+      all: "All Stays",
+      owner: "Owner Stays",
+      direct: "Direct Bookings",
+      str: "STR Apps"
+    };
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      const key = btn.getAttribute("data-filter");
+      btn.innerText = `${labels[key]} (${counts[key]})`;
+    });
+  }
+
+  function renderSummary() {
+    const baseStays = showPast ? allStays : allStays.filter(s => s.end >= todayStr);
+    updateFilterCounts(baseStays);
+
+    const filtered = activeFilter === "all" ? baseStays : baseStays.filter(s => s.category === activeFilter);
+    const totalNights = filtered.reduce((sum, s) => sum + (s.nights || 0), 0);
+
+    document.getElementById("summaryHeading").innerText = showPast ? "All Stays (Including Past)" : "Upcoming Stays";
+    document.getElementById("summaryTotals").innerText = `${filtered.length} ${filtered.length === 1 ? "Stay" : "Stays"} · ${totalNights} ${totalNights === 1 ? "Night" : "Nights"}`;
+
+    const listEl = document.getElementById("staysList");
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--slate-500); font-size:0.88rem; padding:8px 4px; font-weight:600;">No matching stays found.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(s => {
+      const isPast = s.end < todayStr;
+      const isLive = s.start <= todayStr && todayStr < s.end;
+      const statusChip = isLive
+        ? `<span class="status-chip live">In Progress</span>`
+        : (isPast ? `<span class="status-chip past">Past</span>` : "");
+      return `
+        <div class="stay-row${isPast ? " past" : ""}" onclick="jumpToMonth('${s.start}')" title="Jump calendar to ${formatReadableDate(s.start)}">
+          <div class="stay-left">
+            <span class="cat-badge ${s.category}">${escapeHtml(s.typeLabel)}</span>
+            <div class="stay-details">
+              <div class="stay-name">${escapeHtml(s.label)} ${statusChip}</div>
+              <div class="stay-dates">Check-In: ${formatReadableDate(s.start)} &rarr; Check-Out: ${formatReadableDate(s.end)}</div>
+            </div>
+          </div>
+          <div class="stay-right">
+            <span class="nights-pill">${s.nights} ${s.nights === 1 ? "Night" : "Nights"}</span>
+            <span class="jump-hint">View &rarr;</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function buildDateLookup() {
+    const map = {};
+    allStays.forEach(s => {
+      const startDt = parseLocal(s.start);
+      const endDt = parseLocal(s.end);
+      let curr = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+      while (curr < endDt) {
+        const key = `${curr.getFullYear()}-${String(curr.getMonth() + 1).padStart(2, '0')}-${String(curr.getDate()).padStart(2, '0')}`;
+        if (!map[key]) map[key] = { am: null, pm: null, checkInStay: null };
+        if (key === s.start) {
+          map[key].pm = s;
+          map[key].checkInStay = s;
+        } else {
+          map[key].am = s;
+          map[key].pm = s;
+        }
+        curr.setDate(curr.getDate() + 1);
+      }
+      const endKey = s.end;
+      if (!map[endKey]) map[endKey] = { am: null, pm: null, checkInStay: null };
+      map[endKey].am = s;
+    });
+    return map;
+  }
+
+  const dayLookup = buildDateLookup();
+
+  function colorForStay(stay) {
+    if (!stay) return CAT_COLORS.open;
+    if (activeFilter !== "all" && stay.category !== activeFilter) return CAT_COLORS.muted;
+    return CAT_COLORS[stay.category] || CAT_COLORS.muted;
+  }
+
+  function renderCalendar() {
+    const year = current.getFullYear(), month = current.getMonth();
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("monthLabel").innerText = monthNames[month] + " " + year;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid = document.getElementById("daysGrid");
+    grid.innerHTML = "";
+    let currentMonthHolidays = [];
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cell = document.createElement("div");
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const holidayName = holidayCatalog[dateStr] || "";
+      let starHtml = "";
+      if (holidayName) {
+        starHtml = `<span class="holiday-star" title="${escapeHtml(holidayName)}">★</span>`;
+        currentMonthHolidays.push({ day: d, name: holidayName });
+      }
+
+      cell.className = "day-cell" + (dateStr < todayStr ? " is-past" : "");
+      const slot = dayLookup[dateStr] || { am: null, pm: null, checkInStay: null };
+      const amColor = colorForStay(slot.am);
+      const pmColor = colorForStay(slot.pm);
+      const isTurnover = Boolean(slot.am && slot.pm && slot.am !== slot.pm);
+
+      if (isTurnover) {
+        cell.style.background = `linear-gradient(135deg, ${amColor} calc(50% - 0.85px), #64748b calc(50% - 0.85px), #64748b calc(50% + 0.85px), ${pmColor} calc(50% + 0.85px))`;
+      } else if (amColor !== pmColor) {
+        cell.style.background = `linear-gradient(135deg, ${amColor} 50%, ${pmColor} 50%)`;
+      } else {
+        cell.style.background = pmColor;
+      }
+
+      const tips = [];
+      if (slot.am && slot.pm && slot.am === slot.pm) {
+        tips.push(`${slot.pm.typeLabel}: ${slot.pm.label} (${slot.pm.start} to ${slot.pm.end})`);
+      } else {
+        if (slot.am) tips.push(`Check-Out: ${slot.am.label} (${slot.am.typeLabel})`);
+        if (slot.pm) tips.push(`Check-In: ${slot.pm.label} (${slot.pm.typeLabel})`);
+      }
+      if (holidayName) tips.push(`US Holiday: ${holidayName}`);
+      if (tips.length > 0) cell.title = tips.join(" | ");
+
+      let tagHtml = "";
+      const tagStay = slot.checkInStay || (d === 1 && slot.pm ? slot.pm : null);
+      if (tagStay) {
+        const isMuted = activeFilter !== "all" && tagStay.category !== activeFilter;
+        tagHtml = `<div class="day-tag${isMuted ? " muted" : ""}">${escapeHtml(tagStay.label)}</div>`;
+      }
+
+      const isToday = dateStr === todayStr;
+      cell.innerHTML = `<div class="day-top">${starHtml}<span class="day-num${isToday ? " today" : ""}">${d}</span></div>${tagHtml}`;
+      grid.appendChild(cell);
+    }
+
+    const trailingEmpty = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+    for (let i = 0; i < trailingEmpty; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    const holidayContainer = document.getElementById("monthlyHolidays");
+    if (currentMonthHolidays.length > 0) {
+      holidayContainer.innerHTML = `<div class="holiday-list-title">${monthNames[month]} Holidays</div><ul class="holiday-list">${currentMonthHolidays.map(h => `<li class="holiday-item"><span style="color:var(--star-color);">★</span> ${monthNames[month]} ${h.day}: ${escapeHtml(h.name)}</li>`).join("")}</ul>`;
+      holidayContainer.style.display = "block";
+    } else {
+      holidayContainer.style.display = "none";
+    }
+  }
+
+  function changeMonth(delta) {
+    current = new Date(current.getFullYear(), current.getMonth() + delta, 1);
+    renderCalendar();
+  }
+  function goToday() {
+    current = new Date(now.getFullYear(), now.getMonth(), 1);
+    renderCalendar();
+  }
+  function renderAll() {
+    renderSummary();
+    renderCalendar();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
