@@ -536,9 +536,23 @@ class HTMLCalendarBuilder:
     .holiday-list-title {{ font-size: 0.68rem; margin-bottom: 4px; }}
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
+  .admin-nav-bar {{ display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }}
+  .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
+  .admin-nav-badge {{ background: #00c4b3; color: #0f172a; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; }}
+  .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
+  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }}
+  .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
 </style>
 </head>
 <body>
+<header class="admin-nav-bar" id="adminNavBar">
+  <div class="admin-nav-brand">MAMMOTH CHARM <span class="admin-nav-badge">GUEST CALENDAR</span></div>
+  <div class="admin-nav-actions">
+    <a href="direct_bookings.html" class="admin-nav-link">&larr; Direct Bookings Admin</a>
+    <a href="all_bookings.html" class="admin-nav-link">All Bookings</a>
+    <a href="calendar_cleaner.html?from=admin" class="admin-nav-link">Cleaning Schedule</a>
+  </div>
+</header>
 <div class="cal-container">
   <div class="cal-header">
     <h2 class="cal-title" id="monthLabel">Loading...</h2>
@@ -896,6 +910,13 @@ class HTMLCalendarBuilder:
     renderCalendar();
   }}
   function goToday() {{ current = new Date(minYear, minMonth, 1); renderCalendar(); }}
+  try {{
+    if (new URLSearchParams(window.location.search).get("from") === "admin") {{
+      document.getElementById("adminNavBar").style.display = "flex";
+      document.body.style.background = "#f1f5f9";
+      document.body.style.paddingBottom = "40px";
+    }}
+  }} catch (e) {{}}
   renderCalendar();
 </script>
 </body>
@@ -1126,9 +1147,23 @@ class CleanerCalendarBuilder:
     .holiday-list-title {{ font-size: 0.68rem; margin-bottom: 4px; }}
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
+  .admin-nav-bar {{ display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
+  .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
+  .admin-nav-badge {{ background: #00c4b3; color: #0f172a; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; }}
+  .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
+  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }}
+  .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
 </style>
 </head>
 <body>
+<header class="admin-nav-bar" id="adminNavBar">
+  <div class="admin-nav-brand">MAMMOTH CHARM <span class="admin-nav-badge">CLEANING SCHEDULE</span></div>
+  <div class="admin-nav-actions">
+    <a href="direct_bookings.html" class="admin-nav-link">&larr; Direct Bookings Admin</a>
+    <a href="all_bookings.html" class="admin-nav-link">All Bookings</a>
+    <a href="calendar.html?from=admin" class="admin-nav-link">Guest Calendar</a>
+  </div>
+</header>
 <div class="dashboard-wrap">
 
   <div class="page-banner">
@@ -1442,6 +1477,13 @@ class CleanerCalendarBuilder:
     renderCalendar();
   }}
   function goToday() {{ current = new Date(minYear, minMonth, 1); renderCalendar(); }}
+  try {{
+    if (new URLSearchParams(window.location.search).get("from") === "admin") {{
+      document.getElementById("adminNavBar").style.display = "flex";
+      document.body.style.background = "#f1f5f9";
+      document.body.style.paddingBottom = "40px";
+    }}
+  }} catch (e) {{}}
   applyLanguage();
 </script>
 </body>
@@ -1652,8 +1694,8 @@ class AllBookingsCalendarBuilder:
     </div>
     <div class="header-actions">
       <a href="direct_bookings.html" class="btn-outline">&larr; Direct Bookings Admin</a>
-      <a href="calendar.html" target="_blank" class="btn-outline">Guest Calendar &nearr;</a>
-      <a href="calendar_cleaner.html" target="_blank" class="btn-outline">Cleaning Schedule &nearr;</a>
+      <a href="calendar.html?from=admin" class="btn-outline">Guest Calendar</a>
+      <a href="calendar_cleaner.html?from=admin" class="btn-outline">Cleaning Schedule</a>
     </div>
   </header>
 
