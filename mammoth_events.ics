@@ -4,105 +4,6 @@ PRODID:-//Mika Data Solutions//Mammoth Mountain Events//EN
 X-WR-CALNAME:Mammoth Mountain Events
 X-WR-TIMEZONE:America/Los_Angeles
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
-DTSTART;VALUE=DATE:20261122
-DTEND;VALUE=DATE:20261123
-UID:fullmoonsnowshoetour-20261122@mikadatasolutions.com
-DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Nov 22 Sun Full Moo
- n Snowshoe Tour Nov 22 / 6:15 PM - 8:00 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
- -snowshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
-DTSTART;VALUE=DATE:20261123
-DTEND;VALUE=DATE:20261124
-UID:fullmoonsnowshoetour-20261123@mikadatasolutions.com
-DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Nov 23 Mon Full Moo
- n Snowshoe Tour Nov 23 / 6:15 PM - 8:00 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
- -snowshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Thanksgiving Dinners
-DTSTART;VALUE=DATE:20261126
-DTEND;VALUE=DATE:20261127
-UID:thanksgivingdinners-20261126@mikadatasolutions.com
-DESCRIPTION:Event Hours: 2:30 PM - 9:00 PM\n\nDetails: Nov 26 Thu Thanksgi
- ving Dinners Nov 26 / 2:30 PM - 9:00 PM Join us for Thanksgiving Dinner on
-  Nov 26\, 2026 at Mountainside Bar & Grill\, Apricity\, or The Lakefront R
- estaurant. Thanksgiving\n\nEvent Link: https://www.mammothmountain.com/thi
- ngs-to-do/events/thanksgiving-dinners
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/thanksgiving-dinne
- rs
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Sunset Snowshoe Tour
-DTSTART;VALUE=DATE:20261127
-DTEND;VALUE=DATE:20261128
-UID:sunsetsnowshoetour-20261127@mikadatasolutions.com
-DESCRIPTION:Event Hours: 3:15 PM - 5:00 PM\n\nDetails: Nov 27 Fri Sunset S
- nowshoe Tour Nov 27 / 3:15 PM - 5:00 PM Venture into the Mammoth Lakes Bas
- in on snowshoes to take in the breathtaking alpine sunset with small group
- s and knowledgeable guides. Sunset Tour\n\nEvent Link: https://www.mammoth
- mountain.com/things-to-do/events/tamarack-sunset-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
- owshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Woolly's After Hours
-DTSTART;VALUE=DATE:20261127
-DTEND;VALUE=DATE:20261128
-UID:woollysafterhours-20261127@mikadatasolutions.com
-DESCRIPTION:Event Hours: 4:00 PM - 6:00 PM\n\nDetails: Nov 27 Fri Woolly's
-  After Hours Nov 27 / 4:00 PM - 6:00 PM Keep the fun going at Woolly’s A
- dventure Summit with two extra hours of unlimited Mountain Coaster rides o
- n four select dates this winter. More laps\, more thrills\, and more time 
- for adventure. After Hours\n\nEvent Link: https://www.mammothmountain.com/
- things-to-do/events/woollys-after-hours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/woollys-after-hour
- s
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Holiday Tree Lighting in The Village
-DTSTART;VALUE=DATE:20261127
-DTEND;VALUE=DATE:20261128
-UID:holidaytreelightinginthevillage-20261127@mikadatasolutions.com
-DESCRIPTION:Event Hours: 6:00 PM - 8:30 PM\n\nDetails: Nov 27 Fri Holiday 
- Tree Lighting in The Village Nov 27 / 6:00 PM - 8:30 PM Join Woolly and Sa
- nta for photos\, kids activities and live music outdoors before the magica
- l first lighting of The Village holiday tree. Tree Lighting\n\nEvent Link:
-  https://www.mammothmountain.com/things-to-do/events/holiday-tree-lighting
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/holiday-tree-light
- ing
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Sunset Snowshoe Tour
-DTSTART;VALUE=DATE:20261128
-DTEND;VALUE=DATE:20261129
-UID:sunsetsnowshoetour-20261128@mikadatasolutions.com
-DESCRIPTION:Event Hours: 3:15 PM - 5:00 PM\n\nDetails: Nov 28 Sat Sunset S
- nowshoe Tour Nov 28 / 3:15 PM - 5:00 PM Venture into the Mammoth Lakes Bas
- in on snowshoes to take in the breathtaking alpine sunset with small group
- s and knowledgeable guides. Sunset Tour\n\nEvent Link: https://www.mammoth
- mountain.com/things-to-do/events/tamarack-sunset-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
- owshoe-tours
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:Unbound Series Rail Jam 1
 DTSTART;VALUE=DATE:20261129
 DTEND;VALUE=DATE:20261130
@@ -118,16 +19,16 @@ URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/rai
  l-jam-1
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Far West Masters Camp & Opener
+SUMMARY:Far West Masters Camp & Opener\, 2 GS
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261207
-UID:farwestmasterscampopener-20261201@mikadatasolutions.com
+UID:farwestmasterscampopener2gs-20261201@mikadatasolutions.com
 DESCRIPTION:Event Hours: Dec 1 (8:00 AM) - Dec 6 (4:00 PM)\n\nDetails: Dec
-  1 Tue Far West Masters Camp & Opener Dec 1 / 8:00 AM - Dec 6 / 4:00 PM Ki
- ck-start the race season at the Masters Race Camp\, followed by the Master
- s Opener GS. This event is open to the public. Masters Opener\n\nEvent Lin
- k: https://www.mammothmountain.com/things-to-do/events/race-department/dec
- -01-masters-camp-and-opener
+  1 Tue Far West Masters Camp & Opener\, 2 GS Dec 1 / 8:00 AM - Dec 6 / 4:0
+ 0 PM Kick-start the race season at the Masters Race Camp\, followed by the
+  Masters Opener GS. This event is open to the public. Masters Opener\n\nEv
+ ent Link: https://www.mammothmountain.com/things-to-do/events/race-departm
+ ent/dec-01-masters-camp-and-opener
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
  c-01-masters-camp-and-opener
@@ -217,43 +118,60 @@ URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
  c-19-clifford-mann-classic
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Meet Santa and Woolly
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261221
+UID:meetsantaandwoolly-20261219@mikadatasolutions.com
+DESCRIPTION:Event Hours: Dec 19 (3:00 PM) - Dec 20 (5:00 PM)\n\nDetails: D
+ ec 19 Sat Meet Santa and Woolly Dec 19 / 3:00 PM - Dec 20 / 5:00 PM Meet S
+ anta at Woolly’s Adventure Summit and enjoy snowy adventures\, s’mores
+ \, hot cocoa\, and festive family fun. Meet Santa & Woolly\n\nEvent Link: 
+ https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woolly
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woo
+ lly
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20261220
 DTEND;VALUE=DATE:20261221
-UID:fullmoonsnowshoetour-20261220@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20261220@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Dec 20 Sun Full Moo
- n Snowshoe Tour Dec 20 / 6:15 PM - 8:00 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Dec 20 / 6:15 PM - 8:00 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
-UID:fullmoonsnowshoetour-20261221@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20261221@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Dec 21 Mon Full Moo
- n Snowshoe Tour Dec 21 / 6:15 PM - 8:00 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Dec 21 / 6:15 PM - 8:00 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
-UID:fullmoonsnowshoetour-20261222@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20261222@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Dec 22 Tue Full Moo
- n Snowshoe Tour Dec 22 / 6:15 PM - 8:00 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Dec 22 / 6:15 PM - 8:00 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
@@ -492,43 +410,46 @@ URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
  owshoe-tours
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
-UID:fullmoonsnowshoetour-20270119@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20270119@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Jan 19 Tue Full Moo
- n Snowshoe Tour Jan 19 / 6:15 PM - 8:00 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Jan 19 / 6:15 PM - 8:00 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
-UID:fullmoonsnowshoetour-20270120@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20270120@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Jan 20 Wed Full Moo
- n Snowshoe Tour Jan 20 / 6:15 PM - 8:00 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Jan 20 / 6:15 PM - 8:00 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20270121
 DTEND;VALUE=DATE:20270122
-UID:fullmoonsnowshoetour-20270121@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20270121@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:30 PM - 8:15 PM\n\nDetails: Jan 21 Thu Full Moo
- n Snowshoe Tour Jan 21 / 6:30 PM - 8:15 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Jan 21 / 6:30 PM - 8:15 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
@@ -666,29 +587,31 @@ URL:https://www.mammothmountain.com/things-to-do/events/woollys-after-hour
  s
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20270217
 DTEND;VALUE=DATE:20270218
-UID:fullmoonsnowshoetour-20270217@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20270217@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:30 PM - 8:15 PM\n\nDetails: Feb 17 Wed Full Moo
- n Snowshoe Tour Feb 17 / 6:30 PM - 8:15 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Feb 17 / 6:30 PM - 8:15 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20270218
 DTEND;VALUE=DATE:20270219
-UID:fullmoonsnowshoetour-20270218@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20270218@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:30 PM - 8:15 PM\n\nDetails: Feb 18 Thu Full Moo
- n Snowshoe Tour Feb 18 / 6:30 PM - 8:15 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Feb 18 / 6:30 PM - 8:15 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
@@ -708,15 +631,16 @@ LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/arcteryx-academy
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour
+SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20270219
 DTEND;VALUE=DATE:20270220
-UID:fullmoonsnowshoetour-20270219@mikadatasolutions.com
+UID:fullmoonsnowshoetourpresentedbysmartwool-20270219@mikadatasolutions.co
+ m
 DESCRIPTION:Event Hours: 6:30 PM - 8:15 PM\n\nDetails: Feb 19 Fri Full Moo
- n Snowshoe Tour Feb 19 / 6:30 PM - 8:15 PM Enjoy a guided snowshoe tour th
- rough a moonlit winter wonderland at Tamarack Cross-Country Ski Center. Fu
- ll Moon Tour\n\nEvent Link: https://www.mammothmountain.com/things-to-do/e
- vents/tamarack-full-moon-snowshoe-tours
+ n Snowshoe Tour Presented by Smartwool Feb 19 / 6:30 PM - 8:15 PM Enjoy a 
+ guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
+ -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
+ tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
  -snowshoe-tours
@@ -945,8 +869,8 @@ SUMMARY:The Mammoth presented by Craft
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261006
 UID:themammothpresentedbycraft-20261001@mikadatasolutions.com
-DESCRIPTION:Event Hours: Oct 1 (8:00 AM) - Oct 5 (9:00 PM)\n\nDetails: Oct
-  1 Fri The Mammoth presented by Craft Oct 1 / 8:00 AM - Oct 5 / 9:00 PM Th
+DESCRIPTION:Event Hours: Oct 1 (9:00 AM) - Oct 5 (9:00 PM)\n\nDetails: Oct
+  1 Fri The Mammoth presented by Craft Oct 1 / 9:00 AM - Oct 5 / 9:00 PM Th
  e Mammoth is an epic 214 mile footrace through the Eastern Sierra\, starti
  ng and finishing in Mammoth Lakes\, California. The Mammoth\n\nEvent Link:
   https://www.mammothmountain.com/things-to-do/events/the-mammoth
