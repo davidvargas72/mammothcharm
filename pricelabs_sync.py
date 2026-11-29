@@ -214,17 +214,30 @@ class AirbnbICalExtractor:
                 logger.warning(f"Airbnb iCal returned HTTP {response.status_code}. Falling back to PriceLabs availability.")
                 return blocked_dates, event_blocks
 
+            today_local = datetime.now(ZoneInfo(TIMEZONE_STR)).date() if ZoneInfo else (datetime.utcnow() - timedelta(hours=7)).date()
             raw_ics = response.text.replace("\r\n ", "").replace("\r\n\t", "").replace("\n ", "")
             events = re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", raw_ics, re.DOTALL)
             for event_block in events:
                 dtstart_match = re.search(r"DTSTART(?:;[^:]*)?:(\d{8})", event_block)
                 dtend_match = re.search(r"DTEND(?:;[^:]*)?:(\d{8})", event_block)
+                summary_match = re.search(r"SUMMARY(?:;[^:]*)?:([^\r\n]+)", event_block)
+                summary_text = summary_match.group(1).strip() if summary_match else ""
                 if dtstart_match and dtend_match:
                     try:
                         start_date = datetime.strptime(dtstart_match.group(1), "%Y%m%d").date()
                         end_date = datetime.strptime(dtend_match.group(1), "%Y%m%d").date()
                         if end_date <= start_date:
                             continue
+                        is_not_available = "not available" in summary_text.lower()
+                        nights = (end_date - start_date).days
+                        # Skip Airbnb's automatic same-day advance-notice block (today)
+                        # and 1-year rolling booking-horizon boundary block so they never
+                        # appear as fake turnovers or ghost STR bookings.
+                        if is_not_available and nights <= 2:
+                            if start_date <= today_local and end_date <= today_local + timedelta(days=1):
+                                continue
+                            if start_date >= today_local + timedelta(days=363):
+                                continue
                         event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "STR App Booking", "type": "STR Apps"})
                         curr = start_date
                         while curr < end_date:
@@ -1129,7 +1142,7 @@ class CleanerCalendarBuilder:
 
   <div class="windows-card">
     <div class="windows-header">
-      <h2 class="windows-title" id="windowsTitle">Upcoming Cleaning Windows</h2>
+      <h2 class="windows-title" id="windowsTitle">Cleaning Schedule</h2>
     </div>
     <div class="windows-list" id="windowsList"></div>
   </div>
@@ -1175,7 +1188,7 @@ class CleanerCalendarBuilder:
       docTitle: "Cleaning Schedule",
       bannerTitle: "CLEANING SCHEDULE",
       bannerSub: "Live Turnover & Availability Calendar",
-      windowsTitle: "Upcoming Cleaning Windows",
+      windowsTitle: "Cleaning Schedule",
       prevBtn: "\u2190 Prev",
       todayBtn: "Today",
       nextBtn: "Next \u2192",
@@ -1212,7 +1225,7 @@ class CleanerCalendarBuilder:
       docTitle: "Horario de Limpieza",
       bannerTitle: "HORARIO DE LIMPIEZA",
       bannerSub: "Calendario en Vivo de Limpieza y Disponibilidad",
-      windowsTitle: "Pr\u00f3ximas Fechas de Limpieza",
+      windowsTitle: "Horario de Limpieza",
       prevBtn: "\u2190 Ant",
       todayBtn: "Hoy",
       nextBtn: "Sig \u2192",
