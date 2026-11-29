@@ -56,6 +56,7 @@ OUTPUT_DISCOUNTED_FILENAME = os.getenv("OUTPUT_DISCOUNTED_ICS_FILENAME", "pricel
 OUTPUT_STANDARD_HTML = "calendar.html"
 OUTPUT_DISCOUNTED_HTML = "calendar_discounted.html"
 OUTPUT_CLEANER_HTML = "calendar_cleaner.html"
+OUTPUT_ALL_BOOKINGS_HTML = "all_bookings.html"
 
 TIMEZONE_STR = "America/Los_Angeles"
 DISCOUNT_MULTIPLIER = 0.85  # 15% reduction
@@ -183,11 +184,11 @@ def merge_airbnb_and_manual_blocks(
                     seg_start = curr
             else:
                 if seg_start is not None:
-                    combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": curr.strftime("%Y-%m-%d"), "label": "Booked"})
+                    combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": curr.strftime("%Y-%m-%d"), "label": "STR App Booking", "type": "STR Apps"})
                     seg_start = None
             curr += timedelta(days=1)
         if seg_start is not None:
-            combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": e_date.strftime("%Y-%m-%d"), "label": "Booked"})
+            combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": e_date.strftime("%Y-%m-%d"), "label": "STR App Booking", "type": "STR Apps"})
     combined.sort(key=lambda x: (x["start"], x["end"]))
     return combined
 
@@ -224,7 +225,7 @@ class AirbnbICalExtractor:
                         end_date = datetime.strptime(dtend_match.group(1), "%Y%m%d").date()
                         if end_date <= start_date:
                             continue
-                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "Booked"})
+                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "STR App Booking", "type": "STR Apps"})
                         curr = start_date
                         while curr < end_date:
                             blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -901,26 +902,26 @@ class CleanerCalendarBuilder:
         raw_booked_dates: Set[str]
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
         today = datetime.now(ZoneInfo(TIMEZONE_STR)).date() if ZoneInfo else (datetime.utcnow() - timedelta(hours=7)).date()
-        active_start = today + timedelta(days=1)
+        active_start = today
         end_window = active_start + timedelta(days=365)
 
         holiday_catalog = {}
         for y in range(today.year, today.year + 3):
             holiday_catalog.update(calculate_us_holidays(y))
 
-        active_blocks: List[Dict[str, str]] = []
+        all_blocks: List[Dict[str, str]] = []
         for b in event_blocks:
             s_obj = datetime.strptime(b["start"], "%Y-%m-%d").date()
             e_obj = datetime.strptime(b["end"], "%Y-%m-%d").date()
-            if e_obj <= active_start:
+            if e_obj <= s_obj:
                 continue
-            active_blocks.append({
-                "start": max(s_obj, active_start).strftime("%Y-%m-%d"),
+            all_blocks.append({
+                "start": s_obj.strftime("%Y-%m-%d"),
                 "end": e_obj.strftime("%Y-%m-%d"),
                 "label": b.get("label", "Booked")
             })
 
-        if not active_blocks and raw_booked_dates:
+        if not all_blocks and raw_booked_dates:
             future_dates = sorted([d for d in raw_booked_dates if datetime.strptime(d, "%Y-%m-%d").date() >= active_start])
             if future_dates:
                 b_start = future_dates[0]
@@ -928,21 +929,24 @@ class CleanerCalendarBuilder:
                 for d_str in future_dates[1:]:
                     curr_d = datetime.strptime(d_str, "%Y-%m-%d").date()
                     if (curr_d - prev_d).days > 1:
-                        active_blocks.append({"start": b_start, "end": (prev_d + timedelta(days=1)).strftime("%Y-%m-%d"), "label": "Booked"})
+                        all_blocks.append({"start": b_start, "end": (prev_d + timedelta(days=1)).strftime("%Y-%m-%d"), "label": "Booked"})
                         b_start = d_str
                     prev_d = curr_d
-                active_blocks.append({"start": b_start, "end": (prev_d + timedelta(days=1)).strftime("%Y-%m-%d"), "label": "Booked"})
+                all_blocks.append({"start": b_start, "end": (prev_d + timedelta(days=1)).strftime("%Y-%m-%d"), "label": "Booked"})
 
-        active_blocks.sort(key=lambda x: (x["start"], x["end"]))
+        all_blocks.sort(key=lambda x: (x["start"], x["end"]))
         checkin_dates: Set[str] = set()
         checkout_dates: Set[str] = set()
         occupied_nights: Set[str] = set()
 
-        for b in active_blocks:
+        for b in all_blocks:
+            s_obj = datetime.strptime(b["start"], "%Y-%m-%d").date()
+            e_obj = datetime.strptime(b["end"], "%Y-%m-%d").date()
+            if e_obj < active_start:
+                continue
             checkin_dates.add(b["start"])
             checkout_dates.add(b["end"])
-            c_obj = datetime.strptime(b["start"], "%Y-%m-%d").date()
-            e_obj = datetime.strptime(b["end"], "%Y-%m-%d").date()
+            c_obj = max(s_obj, active_start)
             while c_obj < e_obj:
                 occupied_nights.add(c_obj.strftime("%Y-%m-%d"))
                 c_obj += timedelta(days=1)
@@ -955,7 +959,7 @@ class CleanerCalendarBuilder:
             if is_in and is_out:
                 day_state = "SAME_DAY_TURNOVER"
             elif is_in:
-                day_state = "CHECK_IN_FROM_PAST" if curr == active_start else "CHECK_IN"
+                day_state = "CHECK_IN"
             elif is_out and not is_occ:
                 day_state = "CHECK_OUT"
             elif is_occ:
@@ -966,17 +970,21 @@ class CleanerCalendarBuilder:
             curr += timedelta(days=1)
 
         upcoming_windows: List[Dict[str, Any]] = []
-        for idx, b in enumerate(active_blocks):
+        for idx, b in enumerate(all_blocks):
             co_str = b["end"]
             co_date = datetime.strptime(co_str, "%Y-%m-%d").date()
-            next_ci_str = next((nb["start"] for nb in active_blocks[idx + 1:] if nb["start"] >= co_str), None)
+            next_ci_str = next((nb["start"] for nb in all_blocks[idx + 1:] if nb["start"] >= co_str), None)
             if next_ci_str == co_str:
-                upcoming_windows.append({"type": "SAME_DAY", "checkout_date": co_str, "next_checkin_date": next_ci_str, "gap_days": 0})
+                if co_date >= today:
+                    upcoming_windows.append({"type": "SAME_DAY", "checkout_date": co_str, "next_checkin_date": next_ci_str, "gap_days": 0})
             elif next_ci_str:
-                gap_days = (datetime.strptime(next_ci_str, "%Y-%m-%d").date() - co_date).days
-                upcoming_windows.append({"type": "WINDOW", "checkout_date": co_str, "next_checkin_date": next_ci_str, "gap_days": gap_days})
+                next_ci_date = datetime.strptime(next_ci_str, "%Y-%m-%d").date()
+                if next_ci_date >= today:
+                    gap_days = (next_ci_date - co_date).days
+                    upcoming_windows.append({"type": "WINDOW", "checkout_date": co_str, "next_checkin_date": next_ci_str, "gap_days": gap_days})
             else:
-                upcoming_windows.append({"type": "OPEN_ENDED", "checkout_date": co_str, "next_checkin_date": None, "gap_days": None})
+                if co_date >= today - timedelta(days=14):
+                    upcoming_windows.append({"type": "OPEN_ENDED", "checkout_date": co_str, "next_checkin_date": None, "gap_days": None})
             if len(upcoming_windows) >= 8:
                 break
 
@@ -1028,8 +1036,10 @@ class CleanerCalendarBuilder:
   .windows-list {{ padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }}
   .window-row {{ display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; gap: 10px; flex-wrap: wrap; }}
   .window-row.urgent {{ background: #fffbeb; border: 1.5px solid #f59e0b; }}
+  .window-row.ready {{ background: #f0fdf4; border: 1.5px solid #22c55e; }}
   .win-badge {{ font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }}
   .win-badge.urgent {{ background: #f59e0b; color: #0f172a; }}
+  .win-badge.ready {{ background: #16a34a; color: #ffffff; }}
   .win-badge.normal {{ background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }}
   .win-details {{ font-size: 0.86rem; color: #1e293b; font-weight: 600; flex: 1; min-width: 200px; }}
   .win-meta {{ font-size: 0.78rem; color: #475569; font-weight: 700; white-space: nowrap; }}
@@ -1178,8 +1188,13 @@ class CleanerCalendarBuilder:
       monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       noCheckouts: "No upcoming check-outs currently scheduled.",
       sameDayBadge: "SAME-DAY TURNOVER",
+      sameDayTodayBadge: "SAME-DAY TODAY",
+      dueTodayBadge: "DUE TODAY",
+      readyToCleanBadge: "READY TO CLEAN",
       sameDayClean: "Clean between",
       sameDayMeta: "Guests Check-In at 4 pm",
+      dueTodayMeta: "Guests Check-In today at 4 pm",
+      cleanByMeta: (dateText) => `Clean by ${{dateText}} at 4 pm`,
       dayWindowBadge: (n) => `${{n}}-DAY WINDOW`,
       checkOutLabel: "Check-Out:",
       checkInLabel: "Check-In:",
@@ -1210,8 +1225,13 @@ class CleanerCalendarBuilder:
       monthsShort: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
       noCheckouts: "No hay salidas pr\u00f3ximas programadas.",
       sameDayBadge: "CAMBIO EL MISMO D\u00cdA",
+      sameDayTodayBadge: "HOY MISMO D\u00cdA",
+      dueTodayBadge: "VENCE HOY",
+      readyToCleanBadge: "LISTO PARA LIMPIAR",
       sameDayClean: "Limpiar entre",
       sameDayMeta: "Hu\u00e9spedes entran a las 4 pm",
+      dueTodayMeta: "Hu\u00e9spedes entran hoy a las 4 pm",
+      cleanByMeta: (dateText) => `Limpiar antes del ${{dateText}} a las 4 pm`,
       dayWindowBadge: (n) => `VENTANA DE ${{n}} ${{n === 1 ? "D\u00cdA" : "D\u00cdAS"}}`,
       checkOutLabel: "Salida:",
       checkInLabel: "Entrada:",
@@ -1311,17 +1331,34 @@ class CleanerCalendarBuilder:
   function renderWindowsList() {{
     const t = I18N[currentLang];
     const container = document.getElementById("windowsList");
-    if (!upcomingWindows || upcomingWindows.length === 0) {{
+    const todayStr = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-${{String(now.getDate()).padStart(2, '0')}}`;
+    const activeWindows = (upcomingWindows || []).filter(w => {{
+      if (w.type === "SAME_DAY") return w.checkout_date >= todayStr;
+      if (w.type === "WINDOW") return w.next_checkin_date >= todayStr;
+      return true;
+    }});
+    if (activeWindows.length === 0) {{
       container.innerHTML = `<div class="window-row"><div class="win-details">${{t.noCheckouts}}</div></div>`;
       return;
     }}
-    container.innerHTML = upcomingWindows.map(w => {{
+    container.innerHTML = activeWindows.map(w => {{
       if (w.type === "SAME_DAY") {{
-        return `<div class="window-row urgent"><span class="win-badge urgent">${{t.sameDayBadge}}</span><div class="win-details"><strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} <strong>10 am &ndash; 4 pm</strong></div><span class="win-meta">${{t.sameDayMeta}}</span></div>`;
+        const badge = (w.checkout_date === todayStr) ? t.sameDayTodayBadge : t.sameDayBadge;
+        const meta = (w.checkout_date === todayStr) ? t.dueTodayMeta : t.sameDayMeta;
+        return `<div class="window-row urgent"><span class="win-badge urgent">${{badge}}</span><div class="win-details"><strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} <strong>10 am &ndash; 4 pm</strong></div><span class="win-meta">${{meta}}</span></div>`;
       }} else if (w.type === "WINDOW") {{
+        if (w.next_checkin_date === todayStr) {{
+          return `<div class="window-row urgent"><span class="win-badge urgent">${{t.dueTodayBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><span class="win-meta">${{t.dueTodayMeta}}</span></div>`;
+        }} else if (w.checkout_date <= todayStr && todayStr < w.next_checkin_date) {{
+          return `<div class="window-row ready"><span class="win-badge ready">${{t.readyToCleanBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><span class="win-meta">${{t.cleanByMeta(formatShortDate(w.next_checkin_date))}}</span></div>`;
+        }}
         return `<div class="window-row"><span class="win-badge normal">${{t.dayWindowBadge(w.gap_days)}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><span class="win-meta">${{t.daysAvailableMeta(w.gap_days)}}</span></div>`;
       }} else {{
-        return `<div class="window-row"><span class="win-badge normal">${{t.openWindowBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; ${{t.openAfterward}}</div><span class="win-meta">${{t.flexibleClean}}</span></div>`;
+        const isReady = w.checkout_date <= todayStr;
+        const rowCls = isReady ? "window-row ready" : "window-row";
+        const badgeCls = isReady ? "win-badge ready" : "win-badge normal";
+        const badgeTxt = isReady ? t.readyToCleanBadge : t.openWindowBadge;
+        return `<div class="${{rowCls}}"><span class="${{badgeCls}}">${{badgeTxt}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; ${{t.openAfterward}}</div><span class="win-meta">${{t.flexibleClean}}</span></div>`;
       }}
     }}).join("");
   }}
@@ -1399,6 +1436,505 @@ class CleanerCalendarBuilder:
 
 
 # ---------------------------------------------------------------------------
+# 5. All Bookings Overview Dashboard Builder (all_bookings.html)
+# ---------------------------------------------------------------------------
+class AllBookingsCalendarBuilder:
+    def __init__(self, title: str = "All Bookings | Mammoth Charm"):
+        self.title = title
+
+    def _normalize_stays(self, event_blocks: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+        stays: List[Dict[str, Any]] = []
+        for b in event_blocks:
+            s_str = b.get("start", "")
+            e_str = b.get("end", "")
+            try:
+                s_date = datetime.strptime(s_str, "%Y-%m-%d").date()
+                e_date = datetime.strptime(e_str, "%Y-%m-%d").date()
+                if e_date <= s_date:
+                    continue
+            except ValueError:
+                continue
+
+            raw_type = (b.get("type") or "").strip()
+            raw_label = (b.get("label") or "").strip()
+
+            if raw_type == "Owner Stay" or "owner" in raw_label.lower():
+                category = "owner"
+                type_label = "Owner Stay"
+                label = raw_label or "Owner Stay"
+            elif raw_type == "Direct Booking":
+                category = "direct"
+                type_label = "Direct Booking"
+                label = raw_label or "Direct Booking"
+            else:
+                category = "str"
+                type_label = "STR Apps"
+                label = "STR App Booking" if raw_label in ("", "Booked") else raw_label
+
+            stays.append({
+                "start": s_str,
+                "end": e_str,
+                "nights": (e_date - s_date).days,
+                "label": label,
+                "category": category,
+                "typeLabel": type_label
+            })
+
+        stays.sort(key=lambda x: (x["start"], x["end"]))
+        return stays
+
+    def build_html(self, event_blocks: List[Dict[str, str]]) -> str:
+        stays = self._normalize_stays(event_blocks)
+        stays_json = json.dumps(stays)
+        now_local = datetime.now(ZoneInfo(TIMEZONE_STR)) if ZoneInfo else datetime.utcnow() - timedelta(hours=7)
+        updated_str = f"{now_local.strftime('%b %d, %Y')} at {now_local.strftime('%I:%M %p').lstrip('0').lower()}"
+
+        holiday_map = {}
+        for y in range(now_local.year - 1, now_local.year + 3):
+            holiday_map.update(calculate_us_holidays(y))
+        holidays_json = json.dumps(holiday_map)
+
+        return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>{self.title}</title>
+<style>
+  :root {{
+    --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155;
+    --slate-500: #64748b; --slate-200: #e2e8f0; --slate-100: #f1f5f9; --slate-50: #f8fafc;
+    --cyan-500: #00c4b3; --cyan-600: #00a89a;
+    --bg-open: #dcfce7; --border-open: #86efac; --text-open: #166534;
+    --bg-owner: #dbeafe; --border-owner: #93c5fd; --text-owner: #1d4ed8;
+    --bg-direct: #ede9fe; --border-direct: #c4b5fd; --text-direct: #6d28d9;
+    --bg-str: #ffe4e6; --border-str: #fda4af; --text-str: #be123c;
+    --bg-muted: #e2e8f0; --text-muted: #64748b;
+    --grid-line: #cbd5e1; --bg-past: #f8fafc; --star-color: #0f172a;
+  }}
+  * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
+  body {{ margin: 0; padding: 0; background: var(--slate-100); color: var(--slate-800); min-height: 100vh; overflow-x: hidden; }}
+
+  .admin-header {{ background: var(--slate-900); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
+  .brand-title {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
+  .badge-admin {{ background: var(--cyan-500); color: var(--slate-900); font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; }}
+  .header-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
+  .btn-outline {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }}
+  .btn-outline:hover {{ border-color: var(--cyan-500); color: var(--cyan-500); }}
+
+  .dashboard-wrap {{ width: 100%; max-width: 960px; margin: 0 auto 48px; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }}
+  .page-banner {{ text-align: center; padding: 20px 12px 2px; }}
+  .page-banner-title {{ font-size: 1.85rem; font-weight: 900; color: var(--cyan-600); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; }}
+  .page-banner-sub {{ font-size: 0.96rem; color: #475569; font-weight: 600; margin: 0; }}
+
+  .summary-card {{ border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }}
+  .summary-header {{ background: var(--slate-900); color: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }}
+  .summary-title {{ font-size: 1.05rem; font-weight: 800; margin: 0; letter-spacing: 0.02em; text-transform: uppercase; }}
+  .summary-totals {{ background: rgba(0, 196, 179, 0.16); color: #5eead4; border: 1px solid rgba(0, 196, 179, 0.4); font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }}
+
+  .filter-bar {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200); }}
+  .filter-pills {{ display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }}
+  .filter-pill {{ border: 1px solid #cbd5e1; background: #ffffff; color: var(--slate-700); padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: all 0.15s; white-space: nowrap; }}
+  .filter-pill:hover {{ border-color: var(--slate-900); color: var(--slate-900); }}
+  .filter-pill.active[data-filter="all"] {{ background: var(--slate-900); border-color: var(--slate-900); color: #ffffff; }}
+  .filter-pill.active[data-filter="owner"] {{ background: var(--text-owner); border-color: var(--text-owner); color: #ffffff; }}
+  .filter-pill.active[data-filter="direct"] {{ background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }}
+  .filter-pill.active[data-filter="str"] {{ background: var(--text-str); border-color: var(--text-str); color: #ffffff; }}
+
+  .past-toggle {{ display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; user-select: none; }}
+  .past-toggle input {{ width: 15px; height: 15px; accent-color: var(--cyan-600); cursor: pointer; }}
+
+  .stays-list {{ padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }}
+  .stay-row {{ display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--slate-200); background: var(--slate-50); gap: 10px; flex-wrap: wrap; cursor: pointer; transition: border-color 0.15s, background 0.15s; }}
+  .stay-row:hover {{ border-color: var(--cyan-600); background: #ffffff; }}
+  .stay-row.past {{ opacity: 0.72; }}
+  .stay-left {{ display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; flex-wrap: wrap; }}
+  .cat-badge {{ font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }}
+  .cat-badge.owner {{ background: var(--bg-owner); color: var(--text-owner); border: 1px solid var(--border-owner); }}
+  .cat-badge.direct {{ background: var(--bg-direct); color: var(--text-direct); border: 1px solid var(--border-direct); }}
+  .cat-badge.str {{ background: var(--bg-str); color: var(--text-str); border: 1px solid var(--border-str); }}
+  .status-chip {{ font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }}
+  .status-chip.live {{ background: #16a34a; color: #ffffff; }}
+  .status-chip.past {{ background: #e2e8f0; color: #475569; }}
+  .stay-details {{ display: flex; flex-direction: column; gap: 2px; }}
+  .stay-name {{ font-size: 0.9rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+  .stay-dates {{ font-size: 0.82rem; font-weight: 600; color: var(--slate-700); }}
+  .stay-right {{ display: flex; align-items: center; gap: 10px; white-space: nowrap; }}
+  .nights-pill {{ font-size: 0.76rem; font-weight: 800; color: var(--slate-700); background: #ffffff; border: 1px solid #cbd5e1; padding: 4px 9px; border-radius: 999px; }}
+  .jump-hint {{ font-size: 0.75rem; font-weight: 700; color: var(--cyan-600); }}
+
+  .cal-container {{ width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); background: #ffffff; }}
+  .cal-header {{ display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--slate-900); color: #ffffff; }}
+  .cal-title {{ font-size: 1.35rem; font-weight: 800; margin: 0; color: #ffffff; letter-spacing: -0.01em; }}
+  .nav-btns {{ display: flex; gap: 8px; align-items: center; }}
+  .nav-btn {{ background: var(--cyan-500); border: none; color: var(--slate-900); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.88rem; transition: background 0.15s; white-space: nowrap; }}
+  .nav-btn:hover {{ background: var(--cyan-600); }}
+
+  .legend {{ display: flex; gap: 10px; padding: 10px 18px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200); align-items: center; justify-content: space-between; flex-wrap: wrap; }}
+  .legend-items {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
+  .legend-pill {{ display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 4px; font-size: 0.76rem; font-weight: 700; }}
+  .pill-open {{ background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }}
+  .pill-owner {{ background: var(--bg-owner); color: var(--text-owner); border: 1px solid var(--border-owner); }}
+  .pill-direct {{ background: var(--bg-direct); color: var(--text-direct); border: 1px solid var(--border-direct); }}
+  .pill-str {{ background: var(--bg-str); color: var(--text-str); border: 1px solid var(--border-str); }}
+  .pill-holiday {{ background: transparent; color: var(--star-color); font-weight: 800; font-size: 0.8rem; padding: 0 2px; }}
+  .updated-label {{ color: var(--slate-500); font-size: 0.74rem; font-weight: 500; }}
+
+  .weekdays {{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--slate-100); border-bottom: 1px solid var(--slate-200); text-align: center; font-weight: 700; font-size: 0.8rem; padding: 8px 0; color: var(--slate-700); }}
+  .days-grid {{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--grid-line); }}
+  .day-cell {{ min-height: 78px; background: #fff; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; user-select: none; min-width: 0; overflow: hidden; }}
+  .day-cell.empty {{ background: var(--bg-past); }}
+  .day-cell.is-past {{ opacity: 0.72; }}
+  .day-top {{ display: flex; justify-content: space-between; align-items: flex-start; width: 100%; min-height: 18px; }}
+  .holiday-star {{ font-size: 0.95rem; color: var(--star-color); line-height: 1; }}
+  .day-num {{ font-size: 0.84rem; font-weight: 700; text-align: right; color: var(--slate-700); margin-left: auto; line-height: 1; padding: 2px 5px; border-radius: 999px; }}
+  .day-num.today {{ background: var(--slate-900); color: var(--cyan-500); font-weight: 900; }}
+  .day-tag {{ font-size: 0.66rem; font-weight: 800; padding: 2px 5px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; background: rgba(255,255,255,0.82); color: var(--slate-900); border: 1px solid rgba(15,23,42,0.12); }}
+  .day-tag.muted {{ color: var(--text-muted); background: rgba(255,255,255,0.65); }}
+
+  .monthly-holidays {{ background: var(--slate-50); padding: 12px 18px; font-size: 0.85rem; color: var(--slate-700); border-top: 1px solid #cbd5e1; }}
+  .holiday-list-title {{ font-weight: 800; margin-bottom: 6px; color: var(--slate-900); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }}
+  .holiday-list {{ margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; }}
+  .holiday-item {{ display: flex; align-items: center; gap: 6px; font-weight: 500; }}
+
+  @media (max-width: 650px) {{
+    .admin-header {{ padding: 12px 14px; }}
+    .brand-title {{ font-size: 1rem; }}
+    .btn-outline {{ padding: 5px 9px; font-size: 0.74rem; }}
+    .page-banner-title {{ font-size: 1.35rem; }}
+    .page-banner-sub {{ font-size: 0.84rem; }}
+    .summary-header {{ padding: 10px 12px; }}
+    .summary-title {{ font-size: 0.92rem; }}
+    .filter-bar {{ padding: 10px 12px; }}
+    .filter-pill {{ padding: 5px 9px; font-size: 0.72rem; }}
+    .stays-list {{ padding: 10px; gap: 6px; }}
+    .stay-row {{ padding: 8px 10px; gap: 6px; }}
+    .stay-name {{ font-size: 0.84rem; }}
+    .stay-dates {{ font-size: 0.76rem; }}
+    .jump-hint {{ display: none; }}
+    .cal-header {{ padding: 10px 12px; gap: 6px; }}
+    .cal-title {{ font-size: 1.05rem; }}
+    .nav-btns {{ gap: 4px; }}
+    .nav-btn {{ padding: 6px 9px; font-size: 0.74rem; border-radius: 5px; }}
+    .legend {{ padding: 8px 10px; gap: 6px; }}
+    .legend-items {{ gap: 5px; }}
+    .legend-pill {{ padding: 3px 6px; font-size: 0.65rem; }}
+    .updated-label {{ font-size: 0.65rem; width: 100%; }}
+    .weekdays {{ font-size: 0.68rem; padding: 5px 0; }}
+    .day-cell {{ min-height: 54px; padding: 3px 2px; }}
+    .holiday-star {{ font-size: 0.72rem; }}
+    .day-num {{ font-size: 0.68rem; padding: 1px 4px; }}
+    .day-tag {{ font-size: 0.56rem; padding: 1px 3px; }}
+    .monthly-holidays {{ padding: 8px 10px; font-size: 0.74rem; }}
+    .holiday-list {{ flex-direction: column; gap: 3px; }}
+  }}
+</style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="brand-title">
+      MAMMOTH CHARM <span class="badge-admin">ALL BOOKINGS</span>
+    </div>
+    <div class="header-actions">
+      <a href="direct_bookings.html" class="btn-outline">&larr; Direct Bookings Admin</a>
+      <a href="calendar.html" target="_blank" class="btn-outline">Guest Calendar &nearr;</a>
+      <a href="calendar_cleaner.html" target="_blank" class="btn-outline">Cleaning Schedule &nearr;</a>
+    </div>
+  </header>
+
+  <div class="dashboard-wrap">
+
+    <div class="page-banner">
+      <h1 class="page-banner-title">ALL BOOKINGS</h1>
+      <p class="page-banner-sub">Owner Stays, Direct Bookings &amp; STR Apps Calendar</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-header">
+        <h2 class="summary-title" id="summaryHeading">Upcoming Stays</h2>
+        <span class="summary-totals" id="summaryTotals">0 Stays &middot; 0 Nights</span>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-pills" role="group" aria-label="Filter bookings by type">
+          <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">All Stays</button>
+          <button type="button" class="filter-pill" data-filter="owner" onclick="setFilter('owner')">Owner Stays</button>
+          <button type="button" class="filter-pill" data-filter="direct" onclick="setFilter('direct')">Direct Bookings</button>
+          <button type="button" class="filter-pill" data-filter="str" onclick="setFilter('str')">STR Apps</button>
+        </div>
+        <label class="past-toggle">
+          <input type="checkbox" id="showPastToggle" onchange="togglePastStays()">
+          Show Past Stays
+        </label>
+      </div>
+      <div class="stays-list" id="staysList"></div>
+    </div>
+
+    <div class="cal-container" id="calendarSection">
+      <div class="cal-header">
+        <h2 class="cal-title" id="monthLabel">Loading...</h2>
+        <div class="nav-btns">
+          <button class="nav-btn" onclick="changeMonth(-1)">&#8592; Prev</button>
+          <button class="nav-btn" onclick="goToday()">Today</button>
+          <button class="nav-btn" onclick="changeMonth(1)">Next &#8594;</button>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-pill pill-open">Open</span>
+          <span class="legend-pill pill-owner">Owner Stay</span>
+          <span class="legend-pill pill-direct">Direct Booking</span>
+          <span class="legend-pill pill-str">STR Apps</span>
+          <span class="pill-holiday">★ US Holiday</span>
+        </div>
+        <span class="updated-label">Updated: {updated_str}</span>
+      </div>
+      <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+      <div class="monthly-holidays" id="monthlyHolidays" style="display: none;"></div>
+    </div>
+
+  </div>
+
+<script>
+  const allStays = {stays_json};
+  const holidayCatalog = {holidays_json};
+
+  const now = new Date();
+  const todayStr = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-${{String(now.getDate()).padStart(2, '0')}}`;
+  let current = new Date(now.getFullYear(), now.getMonth(), 1);
+  let activeFilter = "all";
+  let showPast = false;
+
+  const CAT_COLORS = {{
+    open: "#dcfce7",
+    owner: "#dbeafe",
+    direct: "#ede9fe",
+    str: "#ffe4e6",
+    muted: "#e2e8f0"
+  }};
+
+  function parseLocal(dateStr) {{
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }}
+  function formatReadableDate(dateStr) {{
+    return parseLocal(dateStr).toLocaleDateString('en-US', {{ weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }});
+  }}
+  function escapeHtml(str) {{
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }}
+
+  function setFilter(filter) {{
+    activeFilter = filter;
+    document.querySelectorAll(".filter-pill").forEach(btn => {{
+      btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
+    }});
+    renderAll();
+  }}
+
+  function togglePastStays() {{
+    showPast = document.getElementById("showPastToggle").checked;
+    renderAll();
+  }}
+
+  function jumpToMonth(dateStr) {{
+    const dt = parseLocal(dateStr);
+    current = new Date(dt.getFullYear(), dt.getMonth(), 1);
+    renderCalendar();
+    document.getElementById("calendarSection").scrollIntoView({{ behavior: "smooth", block: "start" }});
+  }}
+
+  function updateFilterCounts(baseStays) {{
+    const counts = {{ all: baseStays.length, owner: 0, direct: 0, str: 0 }};
+    baseStays.forEach(s => {{ if (counts[s.category] !== undefined) counts[s.category]++; }});
+    const labels = {{
+      all: "All Stays",
+      owner: "Owner Stays",
+      direct: "Direct Bookings",
+      str: "STR Apps"
+    }};
+    document.querySelectorAll(".filter-pill").forEach(btn => {{
+      const key = btn.getAttribute("data-filter");
+      btn.innerText = `${{labels[key]}} (${{counts[key]}})`;
+    }});
+  }}
+
+  function renderSummary() {{
+    const baseStays = showPast ? allStays : allStays.filter(s => s.end >= todayStr);
+    updateFilterCounts(baseStays);
+
+    const filtered = activeFilter === "all" ? baseStays : baseStays.filter(s => s.category === activeFilter);
+    const totalNights = filtered.reduce((sum, s) => sum + (s.nights || 0), 0);
+
+    document.getElementById("summaryHeading").innerText = showPast ? "All Stays (Including Past)" : "Upcoming Stays";
+    document.getElementById("summaryTotals").innerText = `${{filtered.length}} ${{filtered.length === 1 ? "Stay" : "Stays"}} · ${{totalNights}} ${{totalNights === 1 ? "Night" : "Nights"}}`;
+
+    const listEl = document.getElementById("staysList");
+    if (filtered.length === 0) {{
+      listEl.innerHTML = `<div style="color:var(--slate-500); font-size:0.88rem; padding:8px 4px; font-weight:600;">No matching stays found.</div>`;
+      return;
+    }}
+
+    listEl.innerHTML = filtered.map(s => {{
+      const isPast = s.end < todayStr;
+      const isLive = s.start <= todayStr && todayStr < s.end;
+      const statusChip = isLive
+        ? `<span class="status-chip live">In Progress</span>`
+        : (isPast ? `<span class="status-chip past">Past</span>` : "");
+      return `
+        <div class="stay-row${{isPast ? " past" : ""}}" onclick="jumpToMonth('${{s.start}}')" title="Jump calendar to ${{formatReadableDate(s.start)}}">
+          <div class="stay-left">
+            <span class="cat-badge ${{s.category}}">${{escapeHtml(s.typeLabel)}}</span>
+            <div class="stay-details">
+              <div class="stay-name">${{escapeHtml(s.label)}} ${{statusChip}}</div>
+              <div class="stay-dates">Check-In: ${{formatReadableDate(s.start)}} &rarr; Check-Out: ${{formatReadableDate(s.end)}}</div>
+            </div>
+          </div>
+          <div class="stay-right">
+            <span class="nights-pill">${{s.nights}} ${{s.nights === 1 ? "Night" : "Nights"}}</span>
+            <span class="jump-hint">View &rarr;</span>
+          </div>
+        </div>
+      `;
+    }}).join("");
+  }}
+
+  function buildDateLookup() {{
+    const map = {{}};
+    allStays.forEach(s => {{
+      const startDt = parseLocal(s.start);
+      const endDt = parseLocal(s.end);
+      let curr = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+      while (curr < endDt) {{
+        const key = `${{curr.getFullYear()}}-${{String(curr.getMonth() + 1).padStart(2, '0')}}-${{String(curr.getDate()).padStart(2, '0')}}`;
+        if (!map[key]) map[key] = {{ am: null, pm: null, checkInStay: null }};
+        if (key === s.start) {{
+          map[key].pm = s;
+          map[key].checkInStay = s;
+        }} else {{
+          map[key].am = s;
+          map[key].pm = s;
+        }}
+        curr.setDate(curr.getDate() + 1);
+      }}
+      const endKey = s.end;
+      if (!map[endKey]) map[endKey] = {{ am: null, pm: null, checkInStay: null }};
+      map[endKey].am = s;
+    }});
+    return map;
+  }}
+
+  const dayLookup = buildDateLookup();
+
+  function colorForStay(stay) {{
+    if (!stay) return CAT_COLORS.open;
+    if (activeFilter !== "all" && stay.category !== activeFilter) return CAT_COLORS.muted;
+    return CAT_COLORS[stay.category] || CAT_COLORS.muted;
+  }}
+
+  function renderCalendar() {{
+    const year = current.getFullYear(), month = current.getMonth();
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("monthLabel").innerText = monthNames[month] + " " + year;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid = document.getElementById("daysGrid");
+    grid.innerHTML = "";
+    let currentMonthHolidays = [];
+
+    for (let i = 0; i < firstDay; i++) {{
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }}
+
+    for (let d = 1; d <= daysInMonth; d++) {{
+      const cell = document.createElement("div");
+      const dateStr = `${{year}}-${{String(month + 1).padStart(2, '0')}}-${{String(d).padStart(2, '0')}}`;
+      const holidayName = holidayCatalog[dateStr] || "";
+      let starHtml = "";
+      if (holidayName) {{
+        starHtml = `<span class="holiday-star" title="${{escapeHtml(holidayName)}}">★</span>`;
+        currentMonthHolidays.push({{ day: d, name: holidayName }});
+      }}
+
+      cell.className = "day-cell" + (dateStr < todayStr ? " is-past" : "");
+      const slot = dayLookup[dateStr] || {{ am: null, pm: null, checkInStay: null }};
+      const amColor = colorForStay(slot.am);
+      const pmColor = colorForStay(slot.pm);
+      const isTurnover = Boolean(slot.am && slot.pm && slot.am !== slot.pm);
+
+      if (isTurnover) {{
+        cell.style.background = `linear-gradient(135deg, ${{amColor}} calc(50% - 0.85px), #64748b calc(50% - 0.85px), #64748b calc(50% + 0.85px), ${{pmColor}} calc(50% + 0.85px))`;
+      }} else if (amColor !== pmColor) {{
+        cell.style.background = `linear-gradient(135deg, ${{amColor}} 50%, ${{pmColor}} 50%)`;
+      }} else {{
+        cell.style.background = pmColor;
+      }}
+
+      const tips = [];
+      if (slot.am && slot.pm && slot.am === slot.pm) {{
+        tips.push(`${{slot.pm.typeLabel}}: ${{slot.pm.label}} (${{slot.pm.start}} to ${{slot.pm.end}})`);
+      }} else {{
+        if (slot.am) tips.push(`Check-Out: ${{slot.am.label}} (${{slot.am.typeLabel}})`);
+        if (slot.pm) tips.push(`Check-In: ${{slot.pm.label}} (${{slot.pm.typeLabel}})`);
+      }}
+      if (holidayName) tips.push(`US Holiday: ${{holidayName}}`);
+      if (tips.length > 0) cell.title = tips.join(" | ");
+
+      let tagHtml = "";
+      const tagStay = slot.checkInStay || (d === 1 && slot.pm ? slot.pm : null);
+      if (tagStay) {{
+        const isMuted = activeFilter !== "all" && tagStay.category !== activeFilter;
+        tagHtml = `<div class="day-tag${{isMuted ? " muted" : ""}}">${{escapeHtml(tagStay.label)}}</div>`;
+      }}
+
+      const isToday = dateStr === todayStr;
+      cell.innerHTML = `<div class="day-top">${{starHtml}}<span class="day-num${{isToday ? " today" : ""}}">${{d}}</span></div>${{tagHtml}}`;
+      grid.appendChild(cell);
+    }}
+
+    const trailingEmpty = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+    for (let i = 0; i < trailingEmpty; i++) {{
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }}
+
+    const holidayContainer = document.getElementById("monthlyHolidays");
+    if (currentMonthHolidays.length > 0) {{
+      holidayContainer.innerHTML = `<div class="holiday-list-title">${{monthNames[month]}} Holidays</div><ul class="holiday-list">${{currentMonthHolidays.map(h => `<li class="holiday-item"><span style="color:var(--star-color);">★</span> ${{monthNames[month]}} ${{h.day}}: ${{escapeHtml(h.name)}}</li>`).join("")}}</ul>`;
+      holidayContainer.style.display = "block";
+    }} else {{
+      holidayContainer.style.display = "none";
+    }}
+  }}
+
+  function changeMonth(delta) {{
+    current = new Date(current.getFullYear(), current.getMonth() + delta, 1);
+    renderCalendar();
+  }}
+  function goToday() {{
+    current = new Date(now.getFullYear(), now.getMonth(), 1);
+    renderCalendar();
+  }}
+  function renderAll() {{
+    renderSummary();
+    renderCalendar();
+  }}
+
+  renderAll();
+</script>
+</body>
+</html>"""
+
+
+# ---------------------------------------------------------------------------
 # Main Execution Pipeline
 # ---------------------------------------------------------------------------
 def main():
@@ -1445,7 +1981,11 @@ def main():
     with open(OUTPUT_CLEANER_HTML, "w", encoding="utf-8") as f:
         f.write(cleaner_html_builder.build_html(combined_event_blocks, raw_booked_dates))
 
-    logger.info("=== All Guest, Cleaner & Direct Booking Calendars Synced Successfully ===")
+    all_bookings_html_builder = AllBookingsCalendarBuilder(title="All Bookings | Mammoth Charm")
+    with open(OUTPUT_ALL_BOOKINGS_HTML, "w", encoding="utf-8") as f:
+        f.write(all_bookings_html_builder.build_html(combined_event_blocks))
+
+    logger.info("=== All Guest, Cleaner, All-Bookings & Direct Booking Calendars Synced Successfully ===")
 
 
 if __name__ == "__main__":
