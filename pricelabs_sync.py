@@ -116,8 +116,8 @@ def load_manual_bookings(filepath: str = MANUAL_BOOKINGS_FILE) -> Tuple[Set[str]
         for item in raw_list:
             s_str = item.get("start", "")
             e_str = item.get("end", "")
-            label = item.get("label", "Direct Booking")
-            stay_type = item.get("type", "Direct Booking")
+            label = item.get("label", "Guest Stay")
+            stay_type = item.get("type", "Guest Stay")
             try:
                 s_date = datetime.strptime(s_str, "%Y-%m-%d").date()
                 e_date = datetime.strptime(e_str, "%Y-%m-%d").date()
@@ -155,7 +155,7 @@ def build_direct_bookings_ics(manual_blocks: List[Dict[str, str]]) -> str:
         e_obj = datetime.strptime(b["end"], "%Y-%m-%d").date()
         dtstart = s_obj.strftime("%Y%m%d")
         dtend = e_obj.strftime("%Y%m%d")
-        summary = f"{b.get('label', 'Direct Booking')} ({b.get('type', 'Direct')})"
+        summary = f"{b.get('label', 'Guest Stay')} ({b.get('type', 'Guest Stay')})"
         uid = f"direct-{dtstart}-{dtend}-{idx}@mammothcharm.com"
         lines.extend([
             "BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{now_utc}",
@@ -538,21 +538,21 @@ class HTMLCalendarBuilder:
   }}
   .admin-nav-bar {{ display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }}
   .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
-  .admin-nav-badge {{ background: #00c4b3; color: #0f172a; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; }}
   .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
-  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }}
+  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; }}
   .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
   .admin-nav-link.active {{ border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }}
 </style>
 </head>
 <body>
 <header class="admin-nav-bar" id="adminNavBar">
-  <div class="admin-nav-brand">MAMMOTH CHARM <span class="admin-nav-badge">GUEST CALENDAR</span></div>
+  <div class="admin-nav-brand">MAMMOTH CHARM</div>
   <div class="admin-nav-actions">
-    <a href="direct_bookings.html" class="admin-nav-link">Direct Bookings Admin</a>
-    <a href="all_bookings.html" class="admin-nav-link">All Bookings</a>
-    <a href="calendar.html" class="admin-nav-link active">Guest Calendar</a>
-    <a href="calendar_cleaner.html" class="admin-nav-link">Cleaning Schedule</a>
+    <a href="direct_bookings.html" class="admin-nav-link">Admin</a>
+    <a href="all_bookings.html" class="admin-nav-link">Bookings</a>
+    <a href="pricing.html" class="admin-nav-link active">Pricing</a>
+    <a href="calendar_cleaner.html" class="admin-nav-link">Cleaning</a>
+    <button type="button" class="admin-nav-link" onclick="signOut()">Sign Out</button>
   </div>
 </header>
 <div class="cal-container">
@@ -912,6 +912,14 @@ class HTMLCalendarBuilder:
     renderCalendar();
   }}
   function goToday() {{ current = new Date(minYear, minMonth, 1); renderCalendar(); }}
+  function signOut() {{
+    try {{
+      localStorage.removeItem("mc_admin_user");
+      localStorage.removeItem("mc_admin_pass");
+      localStorage.removeItem("mc_admin_pat");
+    }} catch (e) {{}}
+    window.location.href = "direct_bookings.html";
+  }}
   try {{
     const isStandalone = (window.self === window.top);
     const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
@@ -1153,21 +1161,21 @@ class CleanerCalendarBuilder:
   }}
   .admin-nav-bar {{ display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
   .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
-  .admin-nav-badge {{ background: #00c4b3; color: #0f172a; font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; }}
   .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
-  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }}
+  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; }}
   .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
   .admin-nav-link.active {{ border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }}
 </style>
 </head>
 <body>
 <header class="admin-nav-bar" id="adminNavBar">
-  <div class="admin-nav-brand">MAMMOTH CHARM <span class="admin-nav-badge">CLEANING SCHEDULE</span></div>
+  <div class="admin-nav-brand">MAMMOTH CHARM</div>
   <div class="admin-nav-actions">
-    <a href="direct_bookings.html" class="admin-nav-link">Direct Bookings Admin</a>
-    <a href="all_bookings.html" class="admin-nav-link">All Bookings</a>
-    <a href="calendar.html" class="admin-nav-link">Guest Calendar</a>
-    <a href="calendar_cleaner.html" class="admin-nav-link active">Cleaning Schedule</a>
+    <a href="direct_bookings.html" class="admin-nav-link">Admin</a>
+    <a href="all_bookings.html" class="admin-nav-link">Bookings</a>
+    <a href="pricing.html" class="admin-nav-link">Pricing</a>
+    <a href="calendar_cleaner.html" class="admin-nav-link active">Cleaning</a>
+    <button type="button" class="admin-nav-link" onclick="signOut()">Sign Out</button>
   </div>
 </header>
 <div class="dashboard-wrap">
@@ -1483,6 +1491,14 @@ class CleanerCalendarBuilder:
     renderCalendar();
   }}
   function goToday() {{ current = new Date(minYear, minMonth, 1); renderCalendar(); }}
+  function signOut() {{
+    try {{
+      localStorage.removeItem("mc_admin_user");
+      localStorage.removeItem("mc_admin_pass");
+      localStorage.removeItem("mc_admin_pat");
+    }} catch (e) {{}}
+    window.location.href = "direct_bookings.html";
+  }}
   try {{
     const isStandalone = (window.self === window.top);
     const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
@@ -1502,7 +1518,7 @@ class CleanerCalendarBuilder:
 # 5. All Bookings Overview Dashboard Builder (all_bookings.html)
 # ---------------------------------------------------------------------------
 class AllBookingsCalendarBuilder:
-    def __init__(self, title: str = "All Bookings | Mammoth Charm"):
+    def __init__(self, title: str = "Bookings | Mammoth Charm"):
         self.title = title
 
     def _normalize_stays(self, event_blocks: List[Dict[str, str]]) -> List[Dict[str, Any]]:
@@ -1525,10 +1541,10 @@ class AllBookingsCalendarBuilder:
                 category = "owner"
                 type_label = "Owner Stay"
                 label = raw_label or "Owner Stay"
-            elif raw_type == "Direct Booking":
+            elif raw_type in ("Guest Stay", "Direct Booking"):
                 category = "direct"
-                type_label = "Direct Booking"
-                label = raw_label or "Direct Booking"
+                type_label = "Guest Stay"
+                label = raw_label or "Guest Stay"
             else:
                 category = "str"
                 type_label = "STR Apps"
@@ -1698,22 +1714,21 @@ class AllBookingsCalendarBuilder:
 <body>
 
   <header class="admin-header">
-    <div class="brand-title">
-      MAMMOTH CHARM <span class="badge-admin">ALL BOOKINGS</span>
-    </div>
+    <div class="brand-title">MAMMOTH CHARM</div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline">Direct Bookings Admin</a>
-      <a href="all_bookings.html" class="btn-outline active">All Bookings</a>
-      <a href="calendar.html" class="btn-outline">Guest Calendar</a>
-      <a href="calendar_cleaner.html" class="btn-outline">Cleaning Schedule</a>
+      <a href="direct_bookings.html" class="btn-outline">Admin</a>
+      <a href="all_bookings.html" class="btn-outline active">Bookings</a>
+      <a href="pricing.html" class="btn-outline">Pricing</a>
+      <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
+      <button type="button" class="btn-outline" onclick="signOut()">Sign Out</button>
     </div>
   </header>
 
   <div class="dashboard-wrap">
 
     <div class="page-banner">
-      <h1 class="page-banner-title">ALL BOOKINGS</h1>
-      <p class="page-banner-sub">Owner Stays, Direct Bookings &amp; STR Apps Calendar</p>
+      <h1 class="page-banner-title">BOOKINGS</h1>
+      <p class="page-banner-sub">Owner Stays, Guest Stays &amp; STR Apps Calendar</p>
     </div>
 
     <div class="summary-card">
@@ -1725,7 +1740,7 @@ class AllBookingsCalendarBuilder:
         <div class="filter-pills" role="group" aria-label="Filter bookings by type">
           <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">All Stays</button>
           <button type="button" class="filter-pill" data-filter="owner" onclick="setFilter('owner')">Owner Stays</button>
-          <button type="button" class="filter-pill" data-filter="direct" onclick="setFilter('direct')">Direct Bookings</button>
+          <button type="button" class="filter-pill" data-filter="direct" onclick="setFilter('direct')">Guest Stays</button>
           <button type="button" class="filter-pill" data-filter="str" onclick="setFilter('str')">STR Apps</button>
         </div>
         <label class="past-toggle">
@@ -1749,7 +1764,7 @@ class AllBookingsCalendarBuilder:
         <div class="legend-items">
           <span class="legend-pill pill-open">Open</span>
           <span class="legend-pill pill-owner">Owner Stay</span>
-          <span class="legend-pill pill-direct">Direct Booking</span>
+          <span class="legend-pill pill-direct">Guest Stay</span>
           <span class="legend-pill pill-str">STR Apps</span>
           <span class="pill-holiday">★ US Holiday</span>
         </div>
@@ -1819,7 +1834,7 @@ class AllBookingsCalendarBuilder:
     const labels = {{
       all: "All Stays",
       owner: "Owner Stays",
-      direct: "Direct Bookings",
+      direct: "Guest Stays",
       str: "STR Apps"
     }};
     document.querySelectorAll(".filter-pill").forEach(btn => {{
@@ -1988,6 +2003,14 @@ class AllBookingsCalendarBuilder:
     current = new Date(now.getFullYear(), now.getMonth(), 1);
     renderCalendar();
   }}
+  function signOut() {{
+    try {{
+      localStorage.removeItem("mc_admin_user");
+      localStorage.removeItem("mc_admin_pass");
+      localStorage.removeItem("mc_admin_pat");
+    }} catch (e) {{}}
+    window.location.href = "direct_bookings.html";
+  }}
   function renderAll() {{
     renderSummary();
     renderCalendar();
@@ -2046,7 +2069,7 @@ def main():
     with open(OUTPUT_CLEANER_HTML, "w", encoding="utf-8") as f:
         f.write(cleaner_html_builder.build_html(combined_event_blocks, raw_booked_dates))
 
-    all_bookings_html_builder = AllBookingsCalendarBuilder(title="All Bookings | Mammoth Charm")
+    all_bookings_html_builder = AllBookingsCalendarBuilder(title="Bookings | Mammoth Charm")
     with open(OUTPUT_ALL_BOOKINGS_HTML, "w", encoding="utf-8") as f:
         f.write(all_bookings_html_builder.build_html(combined_event_blocks))
 

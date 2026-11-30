@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Direct Bookings Admin | Mammoth Charm</title>
+<title>Admin | Mammoth Charm</title>
 <style>
   :root {
     --slate-900: #0f172a;
@@ -82,15 +82,13 @@
 <body>
 
   <header class="admin-header">
-    <div class="brand-title">
-      MAMMOTH CHARM <span class="badge-admin">DIRECT BOOKINGS ADMIN</span>
-    </div>
+    <div class="brand-title">MAMMOTH CHARM</div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline active">Direct Bookings Admin</a>
-      <a href="all_bookings.html" class="btn-outline">All Bookings</a>
-      <a href="calendar.html" class="btn-outline">Guest Calendar</a>
-      <a href="calendar_cleaner.html" class="btn-outline">Cleaning Schedule</a>
-      <button class="btn-outline" id="logoutBtn" onclick="logout()" style="display:none;">Lock / Sign Out</button>
+      <a href="direct_bookings.html" class="btn-outline active">Admin</a>
+      <a href="all_bookings.html" class="btn-outline">Bookings</a>
+      <a href="pricing.html" class="btn-outline">Pricing</a>
+      <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
+      <button type="button" class="btn-outline" id="logoutBtn" onclick="logout()">Sign Out</button>
     </div>
   </header>
 
@@ -125,7 +123,7 @@
     <div id="statusBanner" class="status-banner"></div>
 
     <div class="card">
-      <h2 class="card-title" id="formHeader">Add Direct Booking or Owner Stay</h2>
+      <h2 class="card-title" id="formHeader">Add Direct Booking</h2>
       <p class="card-sub">Adding, editing, or deleting a stay automatically updates <strong>calendar.html</strong>, <strong>calendar_discounted.html</strong>, <strong>calendar_cleaner.html</strong>, <strong>all_bookings.html</strong>, and <strong>direct_bookings.ics</strong> within ~30 seconds.</p>
 
       <form onsubmit="saveBooking(event)">
@@ -138,7 +136,7 @@
           <div>
             <label class="form-label">Stay Type</label>
             <select id="stayType" class="form-select">
-              <option value="Direct Booking">Direct Booking</option>
+              <option value="Guest Stay">Guest Stay</option>
               <option value="Owner Stay">Owner Stay</option>
             </select>
           </div>
@@ -160,7 +158,7 @@
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-        <h2 class="card-title" style="margin:0;">Active Direct Bookings &amp; Owner Stays</h2>
+        <h2 class="card-title" style="margin:0;">Active Direct Bookings</h2>
         <button class="btn-sm btn-edit" onclick="loadBookingsFromGitHub()">&#8635; Refresh List</button>
       </div>
       <p class="card-sub" style="margin-bottom:14px;">Back-to-back stays listed here are kept separate so Same-Day Turnovers always appear on your Cleaning Schedule.</p>
@@ -227,7 +225,6 @@
   function unlockDashboard() {
     document.getElementById("loginView").style.display = "none";
     document.getElementById("dashboardView").style.display = "flex";
-    document.getElementById("logoutBtn").style.display = "inline-block";
     document.getElementById("icsUrlDisplay").innerText = `${window.location.origin}${window.location.pathname.replace(/\/[^\/]*$/, '')}/direct_bookings.ics`;
     loadBookingsFromGitHub();
   }
@@ -238,7 +235,6 @@
     localStorage.removeItem("mc_admin_pat");
     githubToken = "";
     document.getElementById("dashboardView").style.display = "none";
-    document.getElementById("logoutBtn").style.display = "none";
     document.getElementById("loginView").style.display = "block";
   }
 
@@ -292,7 +288,7 @@
     container.innerHTML = currentBookings.map((b, idx) => {
       const isOwner = (b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
       const badgeClass = isOwner ? "owner" : "direct";
-      const badgeText = b.type || (isOwner ? "Owner Stay" : "Direct Booking");
+      const badgeText = isOwner ? "Owner Stay" : "Guest Stay";
       return `
         <div class="booking-item">
           <div class="b-info">
@@ -348,9 +344,10 @@
 
   function editBooking(idx) {
     const b = currentBookings[idx];
+    const isOwner = (b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
     document.getElementById("editIndex").value = idx;
     document.getElementById("stayLabel").value = b.label;
-    document.getElementById("stayType").value = b.type || "Direct Booking";
+    document.getElementById("stayType").value = isOwner ? "Owner Stay" : "Guest Stay";
     document.getElementById("checkIn").value = b.start;
     document.getElementById("checkOut").value = b.end;
     document.getElementById("formHeader").innerText = `Edit Stay: ${b.label}`;
@@ -371,10 +368,10 @@
   function resetForm() {
     document.getElementById("editIndex").value = "-1";
     document.getElementById("stayLabel").value = "";
-    document.getElementById("stayType").value = "Direct Booking";
+    document.getElementById("stayType").value = "Guest Stay";
     document.getElementById("checkIn").value = "";
     document.getElementById("checkOut").value = "";
-    document.getElementById("formHeader").innerText = "Add Direct Booking or Owner Stay";
+    document.getElementById("formHeader").innerText = "Add Direct Booking";
     document.getElementById("saveBtn").innerText = "Add Booking & Sync Calendars";
     document.getElementById("cancelEditBtn").style.display = "none";
   }

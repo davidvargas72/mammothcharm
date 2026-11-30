@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Pricing | Mammoth Charm</title>
+<style>
+  :root {
+    --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155;
+    --slate-500: #64748b; --slate-200: #e2e8f0; --slate-100: #f1f5f9;
+    --cyan-500: #00c4b3; --cyan-600: #00a89a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 0; background: var(--slate-100); color: var(--slate-800); min-height: 100vh; overflow-x: hidden; }
+
+  .admin-header { background: var(--slate-900); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .brand-title { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn-outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .btn-outline:hover { border-color: var(--cyan-500); color: var(--cyan-500); }
+  .btn-outline.active { border-color: var(--cyan-500); color: var(--cyan-500); background: rgba(0, 196, 179, 0.12); }
+
+  .dashboard-wrap { width: 100%; max-width: 928px; margin: 0 auto 48px; padding: 0 14px; display: flex; flex-direction: column; gap: 24px; }
+  .page-banner { text-align: center; padding: 20px 12px 2px; }
+  .page-banner-title { font-size: 1.85rem; font-weight: 900; color: var(--cyan-600); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; }
+  .page-banner-sub { font-size: 0.96rem; color: #475569; font-weight: 600; margin: 0; }
+
+  .cal-section { display: flex; flex-direction: column; gap: 8px; }
+  .section-label-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 0 2px; }
+  .section-heading { font-size: 1.02rem; font-weight: 900; color: var(--slate-900); text-transform: uppercase; letter-spacing: 0.04em; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .rate-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .rate-pill.discounted { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .rate-pill.standard { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+
+  .cal-frame { width: 100%; height: 680px; border: none; display: block; overflow: hidden; background: transparent; }
+
+  @media (max-width: 650px) {
+    .admin-header { padding: 12px 14px; }
+    .brand-title { font-size: 1rem; }
+    .btn-outline { padding: 5px 9px; font-size: 0.74rem; }
+    .page-banner-title { font-size: 1.35rem; }
+    .page-banner-sub { font-size: 0.84rem; }
+    .section-heading { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="brand-title">MAMMOTH CHARM</div>
+    <div class="header-actions">
+      <a href="direct_bookings.html" class="btn-outline">Admin</a>
+      <a href="all_bookings.html" class="btn-outline">Bookings</a>
+      <a href="pricing.html" class="btn-outline active">Pricing</a>
+      <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
+      <button type="button" class="btn-outline" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="dashboard-wrap">
+
+    <div class="page-banner">
+      <h1 class="page-banner-title">PRICING</h1>
+      <p class="page-banner-sub">Direct Rates (15% Off) &amp; STR Standard Rates</p>
+    </div>
+
+    <section class="cal-section">
+      <div class="section-label-row">
+        <h2 class="section-heading">Direct Rates <span class="rate-pill discounted">15% Off</span></h2>
+      </div>
+      <iframe id="discountedFrame" class="cal-frame" scrolling="no" title="Direct Rates (15% Off)"></iframe>
+    </section>
+
+    <section class="cal-section">
+      <div class="section-label-row">
+        <h2 class="section-heading">STR Standard Rates <span class="rate-pill standard">Airbnb / Vrbo Base</span></h2>
+      </div>
+      <iframe id="standardFrame" class="cal-frame" scrolling="no" title="STR Standard Rates"></iframe>
+    </section>
+
+  </div>
+
+<script>
+  function signOut() {
+    try {
+      localStorage.removeItem("mc_admin_user");
+      localStorage.removeItem("mc_admin_pass");
+      localStorage.removeItem("mc_admin_pat");
+    } catch (e) {}
+    window.location.href = "direct_bookings.html";
+  }
+
+  function syncFrameHeight(frame) {
+    try {
+      const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+      if (!doc || !doc.body) return;
+      const cal = doc.querySelector(".cal-container");
+      const h = cal ? Math.ceil(cal.getBoundingClientRect().height) + 12 : doc.body.scrollHeight + 12;
+      if (h > 200) frame.style.height = h + "px";
+    } catch (e) {}
+  }
+
+  function bindAutoResize(frame, baseSrc) {
+    frame.src = `${baseSrc}?t=${Date.now()}`;
+    frame.addEventListener("load", () => {
+      syncFrameHeight(frame);
+      try {
+        const doc = frame.contentDocument || frame.contentWindow.document;
+        if (doc && doc.body) {
+          if (typeof ResizeObserver !== "undefined") {
+            const ro = new ResizeObserver(() => syncFrameHeight(frame));
+            ro.observe(doc.body);
+          }
+          if (typeof MutationObserver !== "undefined") {
+            const mo = new MutationObserver(() => syncFrameHeight(frame));
+            mo.observe(doc.body, { childList: true, subtree: true, attributes: true });
+          }
+        }
+      } catch (e) {}
+      setTimeout(() => syncFrameHeight(frame), 300);
+    });
+  }
+
+  const discountedFrame = document.getElementById("discountedFrame");
+  const standardFrame = document.getElementById("standardFrame");
+  bindAutoResize(discountedFrame, "calendar_discounted.html");
+  bindAutoResize(standardFrame, "calendar.html");
+
+  window.addEventListener("resize", () => {
+    syncFrameHeight(discountedFrame);
+    syncFrameHeight(standardFrame);
+  });
+</script>
+</body>
+</html>
