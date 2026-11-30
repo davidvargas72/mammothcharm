@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>All Bookings | Mammoth Charm</title>
+<title>Bookings | Mammoth Charm</title>
 <style>
   :root {
     --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155;
@@ -139,22 +139,21 @@
 <body>
 
   <header class="admin-header">
-    <div class="brand-title">
-      MAMMOTH CHARM <span class="badge-admin">ALL BOOKINGS</span>
-    </div>
+    <div class="brand-title">MAMMOTH CHARM</div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline">Direct Bookings Admin</a>
-      <a href="all_bookings.html" class="btn-outline active">All Bookings</a>
-      <a href="calendar.html" class="btn-outline">Guest Calendar</a>
-      <a href="calendar_cleaner.html" class="btn-outline">Cleaning Schedule</a>
+      <a href="direct_bookings.html" class="btn-outline">Admin</a>
+      <a href="all_bookings.html" class="btn-outline active">Bookings</a>
+      <a href="pricing.html" class="btn-outline">Pricing</a>
+      <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
+      <button type="button" class="btn-outline" onclick="signOut()">Sign Out</button>
     </div>
   </header>
 
   <div class="dashboard-wrap">
 
     <div class="page-banner">
-      <h1 class="page-banner-title">ALL BOOKINGS</h1>
-      <p class="page-banner-sub">Owner Stays, Direct Bookings &amp; STR Apps Calendar</p>
+      <h1 class="page-banner-title">BOOKINGS</h1>
+      <p class="page-banner-sub">Owner Stays, Guest Stays &amp; STR Apps Calendar</p>
     </div>
 
     <div class="summary-card">
@@ -166,7 +165,7 @@
         <div class="filter-pills" role="group" aria-label="Filter bookings by type">
           <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">All Stays</button>
           <button type="button" class="filter-pill" data-filter="owner" onclick="setFilter('owner')">Owner Stays</button>
-          <button type="button" class="filter-pill" data-filter="direct" onclick="setFilter('direct')">Direct Bookings</button>
+          <button type="button" class="filter-pill" data-filter="direct" onclick="setFilter('direct')">Guest Stays</button>
           <button type="button" class="filter-pill" data-filter="str" onclick="setFilter('str')">STR Apps</button>
         </div>
         <label class="past-toggle">
@@ -190,11 +189,11 @@
         <div class="legend-items">
           <span class="legend-pill pill-open">Open</span>
           <span class="legend-pill pill-owner">Owner Stay</span>
-          <span class="legend-pill pill-direct">Direct Booking</span>
+          <span class="legend-pill pill-direct">Guest Stay</span>
           <span class="legend-pill pill-str">STR Apps</span>
           <span class="pill-holiday">★ US Holiday</span>
         </div>
-        <span class="updated-label">Updated: Nov 30, 2026 at 12:57 pm</span>
+        <span class="updated-label">Updated: Nov 30, 2026 at 2:02 pm</span>
       </div>
       <div class="weekdays">
         <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
@@ -206,7 +205,7 @@
   </div>
 
 <script>
-  const allStays = [{"start": "2026-11-05", "end": "2026-11-22", "nights": 17, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2026-11-25", "end": "2026-11-29", "nights": 4, "label": "Merav Bloch", "category": "direct", "typeLabel": "Direct Booking"}, {"start": "2026-12-04", "end": "2026-12-07", "nights": 3, "label": "David Santos", "category": "direct", "typeLabel": "Direct Booking"}, {"start": "2026-12-07", "end": "2026-12-16", "nights": 9, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2026-12-19", "end": "2026-12-23", "nights": 4, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-24", "end": "2026-12-27", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-27", "end": "2026-12-30", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-30", "end": "2027-01-04", "nights": 5, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-04", "end": "2027-01-08", "nights": 4, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-08", "end": "2027-01-10", "nights": 2, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-15", "end": "2027-01-18", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-22", "end": "2027-01-24", "nights": 2, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-31", "end": "2027-02-12", "nights": 12, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2027-02-12", "end": "2027-02-15", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-03-18", "end": "2027-03-21", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-04-23", "end": "2027-04-26", "nights": 3, "label": "Lana Bazik", "category": "direct", "typeLabel": "Direct Booking"}];
+  const allStays = [{"start": "2026-11-05", "end": "2026-11-22", "nights": 17, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2026-11-25", "end": "2026-11-29", "nights": 4, "label": "Merav Bloch", "category": "direct", "typeLabel": "Guest Stay"}, {"start": "2026-12-04", "end": "2026-12-07", "nights": 3, "label": "David Santos", "category": "direct", "typeLabel": "Guest Stay"}, {"start": "2026-12-07", "end": "2026-12-16", "nights": 9, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2026-12-19", "end": "2026-12-23", "nights": 4, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-24", "end": "2026-12-27", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-27", "end": "2026-12-30", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2026-12-30", "end": "2027-01-04", "nights": 5, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-04", "end": "2027-01-08", "nights": 4, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-08", "end": "2027-01-10", "nights": 2, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-15", "end": "2027-01-18", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-22", "end": "2027-01-24", "nights": 2, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-01-31", "end": "2027-02-12", "nights": 12, "label": "David Vargas", "category": "owner", "typeLabel": "Owner Stay"}, {"start": "2027-02-12", "end": "2027-02-15", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-03-18", "end": "2027-03-21", "nights": 3, "label": "STR App Booking", "category": "str", "typeLabel": "STR Apps"}, {"start": "2027-04-23", "end": "2027-04-26", "nights": 3, "label": "Lana Bazik", "category": "direct", "typeLabel": "Guest Stay"}];
   const holidayCatalog = {"2025-01-01": "New Year's Day", "2025-01-20": "MLK Jr. Day", "2025-02-17": "Presidents' Day", "2025-05-26": "Memorial Day", "2025-06-19": "Juneteenth", "2025-07-04": "4th of July", "2025-09-01": "Labor Day", "2025-10-13": "Columbus Day", "2025-11-11": "Veterans Day", "2025-11-27": "Thanksgiving", "2025-12-25": "Christmas Day", "2026-01-01": "New Year's Day", "2026-01-19": "MLK Jr. Day", "2026-02-16": "Presidents' Day", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth", "2026-07-04": "4th of July", "2026-09-07": "Labor Day", "2026-10-12": "Columbus Day", "2026-11-11": "Veterans Day", "2026-11-26": "Thanksgiving", "2026-12-25": "Christmas Day", "2027-01-01": "New Year's Day", "2027-01-18": "MLK Jr. Day", "2027-02-15": "Presidents' Day", "2027-05-31": "Memorial Day", "2027-06-19": "Juneteenth", "2027-07-04": "4th of July", "2027-09-06": "Labor Day", "2027-10-11": "Columbus Day", "2027-11-11": "Veterans Day", "2027-11-25": "Thanksgiving", "2027-12-25": "Christmas Day", "2028-01-01": "New Year's Day", "2028-01-17": "MLK Jr. Day", "2028-02-21": "Presidents' Day", "2028-05-29": "Memorial Day", "2028-06-19": "Juneteenth", "2028-07-04": "4th of July", "2028-09-04": "Labor Day", "2028-10-09": "Columbus Day", "2028-11-11": "Veterans Day", "2028-11-23": "Thanksgiving", "2028-12-25": "Christmas Day"};
 
   const now = new Date();
@@ -260,7 +259,7 @@
     const labels = {
       all: "All Stays",
       owner: "Owner Stays",
-      direct: "Direct Bookings",
+      direct: "Guest Stays",
       str: "STR Apps"
     };
     document.querySelectorAll(".filter-pill").forEach(btn => {
@@ -428,6 +427,14 @@
   function goToday() {
     current = new Date(now.getFullYear(), now.getMonth(), 1);
     renderCalendar();
+  }
+  function signOut() {
+    try {
+      localStorage.removeItem("mc_admin_user");
+      localStorage.removeItem("mc_admin_pass");
+      localStorage.removeItem("mc_admin_pat");
+    } catch (e) {}
+    window.location.href = "direct_bookings.html";
   }
   function renderAll() {
     renderSummary();
