@@ -30,6 +30,7 @@
   .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .btn-outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }
   .btn-outline:hover { border-color: var(--cyan-500); color: var(--cyan-500); }
+  .btn-outline.active { border-color: var(--cyan-500); color: var(--cyan-500); background: rgba(0, 196, 179, 0.12); }
 
   .login-wrap { max-width: 440px; margin: 60px auto; padding: 0 16px; }
   .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 26px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
@@ -85,9 +86,10 @@
       MAMMOTH CHARM <span class="badge-admin">DIRECT BOOKINGS ADMIN</span>
     </div>
     <div class="header-actions">
+      <a href="direct_bookings.html" class="btn-outline active">Direct Bookings Admin</a>
       <a href="all_bookings.html" class="btn-outline">All Bookings</a>
-      <a href="calendar.html?from=admin" class="btn-outline">Guest Calendar</a>
-      <a href="calendar_cleaner.html?from=admin" class="btn-outline">Cleaning Schedule</a>
+      <a href="calendar.html" class="btn-outline">Guest Calendar</a>
+      <a href="calendar_cleaner.html" class="btn-outline">Cleaning Schedule</a>
       <button class="btn-outline" id="logoutBtn" onclick="logout()" style="display:none;">Lock / Sign Out</button>
     </div>
   </header>

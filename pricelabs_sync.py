@@ -542,15 +542,17 @@ class HTMLCalendarBuilder:
   .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
   .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }}
   .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
+  .admin-nav-link.active {{ border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }}
 </style>
 </head>
 <body>
 <header class="admin-nav-bar" id="adminNavBar">
   <div class="admin-nav-brand">MAMMOTH CHARM <span class="admin-nav-badge">GUEST CALENDAR</span></div>
   <div class="admin-nav-actions">
-    <a href="direct_bookings.html" class="admin-nav-link">&larr; Direct Bookings Admin</a>
+    <a href="direct_bookings.html" class="admin-nav-link">Direct Bookings Admin</a>
     <a href="all_bookings.html" class="admin-nav-link">All Bookings</a>
-    <a href="calendar_cleaner.html?from=admin" class="admin-nav-link">Cleaning Schedule</a>
+    <a href="calendar.html" class="admin-nav-link active">Guest Calendar</a>
+    <a href="calendar_cleaner.html" class="admin-nav-link">Cleaning Schedule</a>
   </div>
 </header>
 <div class="cal-container">
@@ -911,7 +913,9 @@ class HTMLCalendarBuilder:
   }}
   function goToday() {{ current = new Date(minYear, minMonth, 1); renderCalendar(); }}
   try {{
-    if (new URLSearchParams(window.location.search).get("from") === "admin") {{
+    const isStandalone = (window.self === window.top);
+    const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
+    if (isStandalone || fromAdmin) {{
       document.getElementById("adminNavBar").style.display = "flex";
       document.body.style.background = "#f1f5f9";
       document.body.style.paddingBottom = "40px";
@@ -1153,15 +1157,17 @@ class CleanerCalendarBuilder:
   .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
   .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }}
   .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
+  .admin-nav-link.active {{ border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }}
 </style>
 </head>
 <body>
 <header class="admin-nav-bar" id="adminNavBar">
   <div class="admin-nav-brand">MAMMOTH CHARM <span class="admin-nav-badge">CLEANING SCHEDULE</span></div>
   <div class="admin-nav-actions">
-    <a href="direct_bookings.html" class="admin-nav-link">&larr; Direct Bookings Admin</a>
+    <a href="direct_bookings.html" class="admin-nav-link">Direct Bookings Admin</a>
     <a href="all_bookings.html" class="admin-nav-link">All Bookings</a>
-    <a href="calendar.html?from=admin" class="admin-nav-link">Guest Calendar</a>
+    <a href="calendar.html" class="admin-nav-link">Guest Calendar</a>
+    <a href="calendar_cleaner.html" class="admin-nav-link active">Cleaning Schedule</a>
   </div>
 </header>
 <div class="dashboard-wrap">
@@ -1478,7 +1484,9 @@ class CleanerCalendarBuilder:
   }}
   function goToday() {{ current = new Date(minYear, minMonth, 1); renderCalendar(); }}
   try {{
-    if (new URLSearchParams(window.location.search).get("from") === "admin") {{
+    const isStandalone = (window.self === window.top);
+    const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
+    if (isStandalone || fromAdmin) {{
       document.getElementById("adminNavBar").style.display = "flex";
       document.body.style.background = "#f1f5f9";
       document.body.style.paddingBottom = "40px";
@@ -1577,6 +1585,7 @@ class AllBookingsCalendarBuilder:
   .header-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
   .btn-outline {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }}
   .btn-outline:hover {{ border-color: var(--cyan-500); color: var(--cyan-500); }}
+  .btn-outline.active {{ border-color: var(--cyan-500); color: var(--cyan-500); background: rgba(0, 196, 179, 0.12); }}
 
   .dashboard-wrap {{ width: 100%; max-width: 960px; margin: 0 auto 48px; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }}
   .page-banner {{ text-align: center; padding: 20px 12px 2px; }}
@@ -1693,9 +1702,10 @@ class AllBookingsCalendarBuilder:
       MAMMOTH CHARM <span class="badge-admin">ALL BOOKINGS</span>
     </div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline">&larr; Direct Bookings Admin</a>
-      <a href="calendar.html?from=admin" class="btn-outline">Guest Calendar</a>
-      <a href="calendar_cleaner.html?from=admin" class="btn-outline">Cleaning Schedule</a>
+      <a href="direct_bookings.html" class="btn-outline">Direct Bookings Admin</a>
+      <a href="all_bookings.html" class="btn-outline active">All Bookings</a>
+      <a href="calendar.html" class="btn-outline">Guest Calendar</a>
+      <a href="calendar_cleaner.html" class="btn-outline">Cleaning Schedule</a>
     </div>
   </header>
 
