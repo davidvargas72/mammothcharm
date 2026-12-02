@@ -8,6 +8,7 @@ on:
     paths:
       - 'pricelabs_sync.py'
       - 'direct_bookings.json'
+      - 'pricing_settings.json'
 
 permissions:
   contents: write
