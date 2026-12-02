@@ -49,6 +49,7 @@ AIRBNB_ICAL_URL = os.getenv(
 
 MANUAL_BOOKINGS_FILE = "direct_bookings.json"
 CLEANING_STATUS_FILE = "cleaning_status.json"
+PRICING_SETTINGS_FILE = "pricing_settings.json"
 OUTPUT_DIRECT_BOOKINGS_ICS = "direct_bookings.ics"
 
 OUTPUT_STANDARD_FILENAME = os.getenv("OUTPUT_ICS_FILENAME", "pricelabs_pricing.ics")
@@ -61,7 +62,8 @@ OUTPUT_ALL_BOOKINGS_HTML = "all_bookings.html"
 OUTPUT_PRICING_HTML = "pricing.html"
 
 TIMEZONE_STR = "America/Los_Angeles"
-DISCOUNT_MULTIPLIER = 0.85  # 15% reduction
+DEFAULT_DIRECT_DISCOUNT_PCT = 15
+DISCOUNT_MULTIPLIER = 1.0 - (DEFAULT_DIRECT_DISCOUNT_PCT / 100.0)
 CLEANING_FEE = 250          # $250 flat cleaning fee per stay
 
 WEB3FORMS_ACCESS_KEY = "323b43c5-dc22-4126-b48a-add7e5609c26"
@@ -96,6 +98,24 @@ def calculate_us_holidays(year: int) -> Dict[str, str]:
         nth_weekday(11, 3, 4): "Thanksgiving",
         f"{year}-12-25": "Christmas Day",
     }
+
+
+def load_pricing_settings(filepath: str = PRICING_SETTINGS_FILE) -> float:
+    pct = float(DEFAULT_DIRECT_DISCOUNT_PCT)
+    if not os.path.exists(filepath):
+        logger.info(f"No {filepath} found. Using default Direct Rate discount ({DEFAULT_DIRECT_DISCOUNT_PCT}%).")
+        return pct
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and "direct_discount_pct" in data:
+            val = float(data["direct_discount_pct"])
+            if 0.0 <= val <= 90.0:
+                pct = val
+                logger.info(f"Loaded Direct Rate discount from {filepath}: {pct}% off.")
+    except Exception as e:
+        logger.warning(f"Failed to read {filepath} ({e}). Using default {DEFAULT_DIRECT_DISCOUNT_PCT}%.")
+    return pct
 
 
 # ---------------------------------------------------------------------------
@@ -260,11 +280,13 @@ class AirbnbICalExtractor:
 class PriceLabsExtractor:
     API_BASE_URL = "https://api.pricelabs.co/v1"
 
-    def __init__(self, api_key: str, listing_id: str, pms: str = "airbnb", external_blocked: Set[str] = None):
+    def __init__(self, api_key: str, listing_id: str, pms: str = "airbnb", external_blocked: Set[str] = None, discount_pct: float = DEFAULT_DIRECT_DISCOUNT_PCT):
         self.api_key = api_key
         self.listing_id = listing_id
         self.pms = pms
         self.external_blocked = external_blocked or set()
+        self.discount_pct = discount_pct
+        self.discount_multiplier = 1.0 - (discount_pct / 100.0)
 
     def fetch_pricing(self) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Set[str]]:
         if not self.api_key:
@@ -370,7 +392,7 @@ class PriceLabsExtractor:
             try:
                 base_price = float(raw_price)
                 std_price = round(base_price)
-                disc_price = round(base_price * DISCOUNT_MULTIPLIER)
+                disc_price = round(base_price * self.discount_multiplier)
             except (ValueError, TypeError):
                 std_price, disc_price = 0, 0
 
@@ -2215,7 +2237,8 @@ class CombinedPricingCalendarBuilder:
     def build_html(
         self,
         standard_records: List[Dict[str, Any]],
-        discounted_records: List[Dict[str, Any]]
+        discounted_records: List[Dict[str, Any]],
+        direct_discount_pct: float = DEFAULT_DIRECT_DISCOUNT_PCT
     ) -> str:
         disc_map = {r["date"]: r["price"] for r in discounted_records}
         combined_records: List[Dict[str, Any]] = []
@@ -2238,6 +2261,7 @@ class CombinedPricingCalendarBuilder:
         for y in range(now_local.year, now_local.year + 3):
             holiday_map.update(calculate_us_holidays(y))
         holidays_json = json.dumps(holiday_map)
+        pct_num = int(direct_discount_pct) if direct_discount_pct == int(direct_discount_pct) else round(direct_discount_pct, 2)
 
         return f"""<!DOCTYPE html>
 <html lang="en">
@@ -2252,7 +2276,7 @@ class CombinedPricingCalendarBuilder:
     --slate-500: #64748b; --slate-200: #e2e8f0; --slate-100: #f1f5f9;
     --cyan-500: #00c4b3; --cyan-600: #00a89a;
     --bg-avail: #dcfce7; --border-avail: #86efac; --text-direct: #166534;
-    --text-standard: #1d4ed8;
+    --text-standard: #1d4ed8; --text-custom: #6d28d9;
     --bg-unavail: #e2e8f0; --border-unavail: #94a3b8; --bg-past: #f8fafc;
     --header-bg: #00c4b3; --header-text: #0f172a; --star-color: #0f172a;
   }}
@@ -2270,6 +2294,21 @@ class CombinedPricingCalendarBuilder:
   .page-banner {{ text-align: center; padding: 20px 12px 2px; }}
   .page-banner-title {{ font-size: 1.85rem; font-weight: 900; color: var(--cyan-600); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; }}
   .page-banner-sub {{ font-size: 0.96rem; color: #475569; font-weight: 600; margin: 0; }}
+
+  .discount-bar {{ display: none; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }}
+  .discount-bar-left {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 700; color: var(--slate-800); }}
+  .pct-input {{ width: 64px; padding: 5px 8px; border: 1.5px solid #94a3b8; border-radius: 5px; font-size: 0.88rem; font-weight: 800; color: var(--slate-900); text-align: center; }}
+  .pct-input:focus {{ outline: 2px solid var(--cyan-500); border-color: transparent; }}
+  .discount-bar-actions {{ display: flex; align-items: center; gap: 8px; }}
+  .btn-save-pct {{ background: var(--cyan-500); color: var(--slate-900); border: none; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; cursor: pointer; transition: background 0.15s; }}
+  .btn-save-pct:hover {{ background: var(--cyan-600); }}
+  .btn-save-pct:disabled {{ opacity: 0.55; cursor: wait; }}
+  .btn-reset-pct {{ display: none; background: #f1f5f9; color: var(--slate-700); border: 1px solid #cbd5e1; padding: 6px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }}
+  .btn-reset-pct:hover {{ border-color: var(--slate-700); }}
+  .preview-pill {{ display: none; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }}
+  .pricing-toast {{ display: none; padding: 9px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; }}
+  .pricing-toast.ok {{ display: block; background: #f0fdf4; color: #166534; border: 1px solid #86efac; }}
+  .pricing-toast.err {{ display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }}
 
   .cal-container {{ width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); background: #ffffff; }}
   .cal-header {{ display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--slate-900); color: #ffffff; }}
@@ -2321,22 +2360,28 @@ class CombinedPricingCalendarBuilder:
   .endpoint-badge {{ font-size: 0.62rem; font-weight: 800; text-transform: uppercase; background: #0f172a; color: #fff; padding: 2px 5px; border-radius: 3px; display: inline-block; margin-top: 2px; white-space: nowrap; letter-spacing: 0.02em; }}
 
   .quote-card {{ background: #f8fafc; border-top: 2px solid var(--header-bg); padding: 14px 18px; display: none; }}
-  .quote-grid {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }}
-  .quote-dates-col {{ font-size: 0.9rem; color: #334155; line-height: 1.45; }}
-  .quote-compare {{ display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }}
-  .rate-box {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 14px; min-width: 155px; display: flex; flex-direction: column; gap: 2px; }}
+  .quote-grid {{ display: flex; flex-direction: column; gap: 12px; }}
+  .quote-dates-col {{ font-size: 0.9rem; color: #334155; line-height: 1.4; }}
+  .quote-compare {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }}
+  .rate-box {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }}
+  .rate-box.custom {{ border-color: #c4b5fd; background: #f5f3ff; }}
   .rate-box.direct {{ border-color: #86efac; background: #f0fdf4; }}
   .rate-box.standard {{ border-color: #93c5fd; background: #eff6ff; }}
-  .rate-box.savings {{ border-color: #0f172a; background: #0f172a; color: #ffffff; min-width: 120px; justify-content: center; text-align: center; }}
-  .rate-box-label {{ font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }}
+  .rate-box.savings {{ border-color: #0f172a; background: #0f172a; color: #ffffff; }}
+  .rate-box-label {{ font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }}
+  .rate-box.custom .rate-box-label {{ color: var(--text-custom); }}
   .rate-box.direct .rate-box-label {{ color: var(--text-direct); }}
   .rate-box.standard .rate-box-label {{ color: var(--text-standard); }}
   .rate-box.savings .rate-box-label {{ color: #94a3b8; }}
-  .rate-box-total {{ font-size: 1.2rem; font-weight: 900; line-height: 1.15; }}
+  .custom-pct-inline {{ width: 46px; padding: 1px 4px; border: 1.5px solid #a78bfa; border-radius: 4px; font-size: 0.74rem; font-weight: 800; color: var(--text-custom); background: #ffffff; text-align: center; }}
+  .custom-pct-inline:focus {{ outline: 2px solid var(--text-custom); border-color: transparent; }}
+  .rate-box-total {{ font-size: 1.22rem; font-weight: 900; line-height: 1.15; }}
+  .rate-box.custom .rate-box-total {{ color: var(--text-custom); }}
   .rate-box.direct .rate-box-total {{ color: var(--text-direct); }}
   .rate-box.standard .rate-box-total {{ color: var(--text-standard); }}
   .rate-box.savings .rate-box-total {{ color: var(--cyan-500); }}
   .rate-box-sub {{ font-size: 0.72rem; font-weight: 600; color: #475569; }}
+  .rate-box.savings .rate-box-sub {{ color: #cbd5e1; }}
   .quote-error {{ color: #be123c; font-size: 0.85rem; font-weight: 700; }}
 
   .monthly-holidays {{ background: #f8fafc; padding: 12px 18px; font-size: 0.85rem; color: #334155; border-top: 1px solid #cbd5e1; }}
@@ -2344,12 +2389,16 @@ class CombinedPricingCalendarBuilder:
   .holiday-list {{ margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; }}
   .holiday-item {{ display: flex; align-items: center; gap: 6px; font-weight: 500; }}
 
+  @media (max-width: 720px) {{
+    .quote-compare {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  }}
   @media (max-width: 650px) {{
     .admin-header {{ padding: 12px 14px; }}
     .brand-title {{ font-size: 1rem; }}
     .btn-outline {{ padding: 5px 9px; font-size: 0.74rem; }}
     .page-banner-title {{ font-size: 1.35rem; }}
     .page-banner-sub {{ font-size: 0.84rem; }}
+    .discount-bar {{ padding: 9px 12px; }}
     .cal-header {{ padding: 10px 12px; gap: 6px; }}
     .cal-title {{ font-size: 1.05rem; }}
     .nav-btns {{ gap: 4px; }}
@@ -2371,10 +2420,8 @@ class CombinedPricingCalendarBuilder:
     .endpoint-badge {{ font-size: 0.44rem; padding: 1px 2px; letter-spacing: 0; }}
     .day-cell.unavail.checkout-eligible {{ outline-width: 2px; outline-offset: -2px; }}
     .quote-card {{ padding: 10px 12px; }}
-    .quote-grid {{ flex-direction: column; align-items: stretch; gap: 10px; }}
-    .quote-compare {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }}
-    .rate-box {{ min-width: 0; padding: 8px 10px; }}
-    .rate-box.savings {{ grid-column: 1 / -1; }}
+    .rate-box {{ padding: 8px 10px; }}
+    .rate-box-total {{ font-size: 1.08rem; }}
     .monthly-holidays {{ padding: 8px 10px; font-size: 0.74rem; }}
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
@@ -2397,8 +2444,22 @@ class CombinedPricingCalendarBuilder:
 
     <div class="page-banner">
       <h1 class="page-banner-title">PRICING</h1>
-      <p class="page-banner-sub">Direct Rates (15% Off) &amp; Standard STR Rates</p>
+      <p class="page-banner-sub">Direct Rates &amp; Standard STR Rates</p>
     </div>
+
+    <div class="discount-bar" id="discountBar">
+      <div class="discount-bar-left">
+        <label for="directPctInput">Direct Rate Discount:</label>
+        <input type="number" id="directPctInput" class="pct-input" min="0" max="90" step="1" value="{pct_num}" oninput="previewDirectDiscount()">
+        <span>% off Standard</span>
+        <span class="preview-pill" id="previewPill">Unsaved Preview</span>
+      </div>
+      <div class="discount-bar-actions">
+        <button type="button" class="btn-reset-pct" id="resetPctBtn" onclick="resetDirectDiscount()">Reset</button>
+        <button type="button" class="btn-save-pct" id="savePctBtn" onclick="saveDirectDiscount()">Save &amp; Sync</button>
+      </div>
+    </div>
+    <div id="pricingToast" class="pricing-toast"></div>
 
     <div class="cal-container">
       <div class="cal-header">
@@ -2413,14 +2474,14 @@ class CombinedPricingCalendarBuilder:
         <div class="legend-items">
           <span class="legend-pill pill-avail">Available</span>
           <span class="legend-pill pill-unavail">Unavailable</span>
-          <span class="legend-pill pill-direct-rate">$ Direct Rate (15% Off)</span>
+          <span class="legend-pill pill-direct-rate">$ Direct Rate</span>
           <span class="legend-pill pill-standard-rate">$ Standard Rate</span>
           <span class="pill-holiday">★ US Holiday</span>
         </div>
         <span class="updated-label">Updated: {updated_str}</span>
       </div>
       <div class="quote-prompt">
-        <span id="promptText">Click an available Check-In and Check-Out date to compare Direct vs. Standard totals.</span>
+        <span id="promptText">Click an available Check-In and Check-Out date to compare rates.</span>
         <button class="clear-btn" id="clearBtn" onclick="clearSelection()">Clear Dates</button>
       </div>
       <div class="weekdays">
@@ -2432,7 +2493,32 @@ class CombinedPricingCalendarBuilder:
         <div id="quoteError" class="quote-error" style="display: none;"></div>
         <div class="quote-grid" id="quoteGrid">
           <div class="quote-dates-col" id="quoteDetails"></div>
-          <div class="quote-compare" id="quoteCompare"></div>
+          <div class="quote-compare">
+            <div class="rate-box custom">
+              <span class="rate-box-label">
+                <span>Custom</span>
+                <input type="number" id="customPctInput" class="custom-pct-inline" min="0" max="90" step="1" value="25" oninput="handleCustomPctChange()" aria-label="Custom discount percentage">
+                <span>% Off</span>
+              </span>
+              <span class="rate-box-total" id="customTotal">$0</span>
+              <span class="rate-box-sub" id="customSub"></span>
+            </div>
+            <div class="rate-box direct">
+              <span class="rate-box-label" id="directBoxLabel">Direct Rate</span>
+              <span class="rate-box-total" id="directTotal">$0</span>
+              <span class="rate-box-sub" id="directSub"></span>
+            </div>
+            <div class="rate-box standard">
+              <span class="rate-box-label">Standard Rate</span>
+              <span class="rate-box-total" id="stdTotal">$0</span>
+              <span class="rate-box-sub" id="stdSub"></span>
+            </div>
+            <div class="rate-box savings">
+              <span class="rate-box-label">Direct Savings</span>
+              <span class="rate-box-total" id="directSavingsTotal">$0</span>
+              <span class="rate-box-sub" id="customSavingsSub"></span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2445,6 +2531,23 @@ class CombinedPricingCalendarBuilder:
   const rawData = {records_json};
   const holidayCatalog = {holidays_json};
   const CLEANING_FEE = {CLEANING_FEE};
+  const GITHUB_OWNER = "davidvargas72";
+  const GITHUB_REPO = "mammothcharm";
+  const PRICING_SETTINGS_PATH = "pricing_settings.json";
+  const CUSTOM_PCT_STORAGE_KEY = "mc_custom_discount_pct";
+
+  let savedDirectPct = {pct_num};
+  let activeDirectPct = {pct_num};
+  let customPct = 25;
+  let pricingSettingsSha = null;
+  let pricingToastTimer = null;
+
+  try {{
+    const savedCustom = parseFloat(localStorage.getItem(CUSTOM_PCT_STORAGE_KEY));
+    if (!isNaN(savedCustom) && savedCustom >= 0 && savedCustom <= 90) customPct = savedCustom;
+  }} catch (e) {{}}
+  document.getElementById("customPctInput").value = customPct;
+
   const dataMap = {{}};
   rawData.forEach(item => {{ dataMap[item.date] = item; }});
 
@@ -2452,6 +2555,147 @@ class CombinedPricingCalendarBuilder:
   const minYear = now.getFullYear(), minMonth = now.getMonth();
   let current = new Date(minYear, minMonth, 1);
   let checkInDate = null, checkOutDate = null;
+
+  function getAdminPat() {{
+    try {{ return localStorage.getItem("mc_admin_pat") || ""; }} catch (e) {{ return ""; }}
+  }}
+  function formatPctLabel(val) {{
+    return Number.isInteger(val) ? String(val) : String(Math.round(val * 100) / 100);
+  }}
+  function calcDirectPrice(stdPrice) {{
+    return Math.round(parseFloat(stdPrice || 0) * (1 - activeDirectPct / 100));
+  }}
+  function calcCustomPrice(stdPrice) {{
+    return Math.round(parseFloat(stdPrice || 0) * (1 - customPct / 100));
+  }}
+  function showPricingToast(msg, isError) {{
+    const el = document.getElementById("pricingToast");
+    el.className = "pricing-toast " + (isError ? "err" : "ok");
+    el.innerText = msg;
+    if (pricingToastTimer) clearTimeout(pricingToastTimer);
+    pricingToastTimer = setTimeout(() => {{ el.className = "pricing-toast"; }}, 7000);
+  }}
+  function updateDiscountBarState() {{
+    const isDirty = Math.abs(activeDirectPct - savedDirectPct) > 0.001;
+    document.getElementById("previewPill").style.display = isDirty ? "inline-block" : "none";
+    document.getElementById("resetPctBtn").style.display = isDirty ? "inline-block" : "none";
+  }}
+  function previewDirectDiscount() {{
+    const val = parseFloat(document.getElementById("directPctInput").value);
+    if (isNaN(val) || val < 0 || val > 90) return;
+    activeDirectPct = val;
+    updateDiscountBarState();
+    renderCalendar();
+    if (checkInDate && checkOutDate) calculateQuote();
+  }}
+  function resetDirectDiscount() {{
+    activeDirectPct = savedDirectPct;
+    document.getElementById("directPctInput").value = savedDirectPct;
+    updateDiscountBarState();
+    renderCalendar();
+    if (checkInDate && checkOutDate) calculateQuote();
+  }}
+  async function loadPricingSettingsFromGitHub() {{
+    const pat = getAdminPat();
+    if (!pat) return;
+    document.getElementById("discountBar").style.display = "flex";
+    try {{
+      const url = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}?t=${{Date.now()}}`;
+      const res = await fetch(url, {{
+        headers: {{ "Authorization": `Bearer ${{pat}}`, "Accept": "application/vnd.github+json" }}
+      }});
+      if (res.status === 404) {{
+        pricingSettingsSha = null;
+        return;
+      }}
+      if (res.ok) {{
+        const data = await res.json();
+        pricingSettingsSha = data.sha;
+        const decoded = atob(data.content.replace(/\\n/g, ""));
+        const parsed = JSON.parse(decoded || "{{}}");
+        if (parsed && typeof parsed.direct_discount_pct === "number" && parsed.direct_discount_pct >= 0 && parsed.direct_discount_pct <= 90) {{
+          savedDirectPct = parsed.direct_discount_pct;
+          activeDirectPct = savedDirectPct;
+          document.getElementById("directPctInput").value = savedDirectPct;
+          updateDiscountBarState();
+          renderCalendar();
+          if (checkInDate && checkOutDate) calculateQuote();
+        }}
+      }}
+    }} catch (e) {{}}
+  }}
+  async function saveDirectDiscount() {{
+    const pat = getAdminPat();
+    if (!pat) return;
+    const rawVal = parseFloat(document.getElementById("directPctInput").value);
+    if (isNaN(rawVal) || rawVal < 0 || rawVal > 90) {{
+      showPricingToast("Please enter a discount percentage between 0 and 90.", true);
+      return;
+    }}
+    const newPct = Math.round(rawVal * 100) / 100;
+    const btn = document.getElementById("savePctBtn");
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+    try {{
+      const getUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}?t=${{Date.now()}}`;
+      const getRes = await fetch(getUrl, {{
+        headers: {{ "Authorization": `Bearer ${{pat}}`, "Accept": "application/vnd.github+json" }}
+      }});
+      let latestSha = pricingSettingsSha;
+      if (getRes.status === 404) {{
+        latestSha = null;
+      }} else if (getRes.ok) {{
+        const data = await getRes.json();
+        latestSha = data.sha;
+      }} else {{
+        throw new Error(`GitHub API error (${{getRes.status}}). Sign in again via Admin.`);
+      }}
+
+      const jsonStr = JSON.stringify({{ direct_discount_pct: newPct, updated_at: new Date().toISOString() }}, null, 2) + "\\n";
+      const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+      const payload = {{
+        message: `Update Direct Rate discount to ${{formatPctLabel(newPct)}}% off`,
+        content: base64Content
+      }};
+      if (latestSha) payload.sha = latestSha;
+
+      const putUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}`;
+      const putRes = await fetch(putUrl, {{
+        method: "PUT",
+        headers: {{
+          "Authorization": `Bearer ${{pat}}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        }},
+        body: JSON.stringify(payload)
+      }});
+      if (!putRes.ok) {{
+        const errData = await putRes.json().catch(() => ({{}}));
+        throw new Error(errData.message || `Failed to save settings (${{putRes.status}})`);
+      }}
+      const result = await putRes.json();
+      pricingSettingsSha = result.content.sha;
+      savedDirectPct = newPct;
+      activeDirectPct = newPct;
+      document.getElementById("directPctInput").value = newPct;
+      updateDiscountBarState();
+      renderCalendar();
+      if (checkInDate && checkOutDate) calculateQuote();
+      showPricingToast(`Saved Direct Rate discount (${{formatPctLabel(newPct)}}% off)! GitHub Actions is rebuilding your GoDaddy Direct Rates calendar (~30-60 seconds).`, false);
+    }} catch (err) {{
+      showPricingToast("Error: " + err.message, true);
+    }} finally {{
+      btn.disabled = false;
+      btn.innerText = "Save & Sync";
+    }}
+  }}
+  function handleCustomPctChange() {{
+    const val = parseFloat(document.getElementById("customPctInput").value);
+    if (isNaN(val) || val < 0 || val > 90) return;
+    customPct = val;
+    try {{ localStorage.setItem(CUSTOM_PCT_STORAGE_KEY, String(customPct)); }} catch (e) {{}}
+    if (checkInDate && checkOutDate) calculateQuote();
+  }}
 
   function parseLocal(dateStr) {{
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -2531,7 +2775,7 @@ class CombinedPricingCalendarBuilder:
   function clearSelection() {{
     checkInDate = null;
     checkOutDate = null;
-    document.getElementById("promptText").innerText = "Click an available Check-In and Check-Out date to compare Direct vs. Standard totals.";
+    document.getElementById("promptText").innerText = "Click an available Check-In and Check-Out date to compare rates.";
     document.getElementById("clearBtn").style.display = "none";
     document.getElementById("quoteCard").style.display = "none";
     renderCalendar();
@@ -2540,7 +2784,7 @@ class CombinedPricingCalendarBuilder:
     const startObj = parseLocal(checkInDate);
     const endObj = parseLocal(checkOutDate);
     let curr = new Date(startObj);
-    let nights = 0, directSubtotal = 0, stdSubtotal = 0, hasBlocked = false;
+    let nights = 0, directSubtotal = 0, stdSubtotal = 0, customSubtotal = 0, hasBlocked = false;
     const checkInInfo = dataMap[checkInDate];
     let requiredMinStay = parseInt(checkInInfo.min_stay, 10) || 1;
     let maxMinStayDate = checkInDate;
@@ -2551,8 +2795,10 @@ class CombinedPricingCalendarBuilder:
       if (!dayData || !dayData.available) {{ hasBlocked = true; break; }}
       const dayMinStay = parseInt(dayData.min_stay, 10) || 1;
       if (dayMinStay > requiredMinStay) {{ requiredMinStay = dayMinStay; maxMinStayDate = dKey; }}
-      directSubtotal += parseFloat(dayData.disc_price) || 0;
-      stdSubtotal += parseFloat(dayData.std_price) || 0;
+      const stdP = parseFloat(dayData.std_price) || 0;
+      stdSubtotal += stdP;
+      directSubtotal += calcDirectPrice(stdP);
+      customSubtotal += calcCustomPrice(stdP);
       nights++;
       curr.setDate(curr.getDate() + 1);
     }}
@@ -2579,27 +2825,22 @@ class CombinedPricingCalendarBuilder:
 
     errorBox.style.display = "none";
     quoteGrid.style.display = "flex";
+    const customTotal = customSubtotal + CLEANING_FEE;
     const directTotal = directSubtotal + CLEANING_FEE;
     const stdTotal = stdSubtotal + CLEANING_FEE;
-    const savings = Math.max(0, stdTotal - directTotal);
+    const directSavings = Math.max(0, stdTotal - directTotal);
+    const customSavings = Math.max(0, stdTotal - customTotal);
 
-    document.getElementById("quoteDetails").innerHTML = `<strong>${{formatDisplayDate(checkInDate)}} &rarr; ${{formatDisplayDate(checkOutDate)}}</strong><br>${{nights}} ${{nights === 1 ? "Night" : "Nights"}} &middot; Includes $${{CLEANING_FEE}} cleaning fee`;
-    document.getElementById("quoteCompare").innerHTML = `
-      <div class="rate-box direct">
-        <span class="rate-box-label">Direct Rate (15% Off)</span>
-        <span class="rate-box-total">$${{directTotal.toLocaleString()}}</span>
-        <span class="rate-box-sub">$${{directSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean</span>
-      </div>
-      <div class="rate-box standard">
-        <span class="rate-box-label">Standard Rate</span>
-        <span class="rate-box-total">$${{stdTotal.toLocaleString()}}</span>
-        <span class="rate-box-sub">$${{stdSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean</span>
-      </div>
-      <div class="rate-box savings">
-        <span class="rate-box-label">Direct Savings</span>
-        <span class="rate-box-total">$${{savings.toLocaleString()}}</span>
-      </div>
-    `;
+    document.getElementById("quoteDetails").innerHTML = `<strong>${{formatDisplayDate(checkInDate)}} &rarr; ${{formatDisplayDate(checkOutDate)}}</strong> &middot; ${{nights}} ${{nights === 1 ? "Night" : "Nights"}} &middot; Includes $${{CLEANING_FEE}} cleaning fee`;
+    document.getElementById("customTotal").innerText = `$${{customTotal.toLocaleString()}}`;
+    document.getElementById("customSub").innerText = `$${{customSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean`;
+    document.getElementById("directBoxLabel").innerText = `Direct Rate (${{formatPctLabel(activeDirectPct)}}% Off)`;
+    document.getElementById("directTotal").innerText = `$${{directTotal.toLocaleString()}}`;
+    document.getElementById("directSub").innerText = `$${{directSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean`;
+    document.getElementById("stdTotal").innerText = `$${{stdTotal.toLocaleString()}}`;
+    document.getElementById("stdSub").innerText = `$${{stdSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean`;
+    document.getElementById("directSavingsTotal").innerText = `$${{directSavings.toLocaleString()}}`;
+    document.getElementById("customSavingsSub").innerText = `Custom saves $${{customSavings.toLocaleString()}}`;
   }}
   function renderCalendar() {{
     const year = current.getFullYear(), month = current.getMonth();
@@ -2666,7 +2907,8 @@ class CombinedPricingCalendarBuilder:
         if (isCheckIn) {{ cell.classList.add("selected-endpoint"); subLabel = `<span class="endpoint-badge">CHECK-IN</span>`; }}
         else if (isCheckOut) {{ cell.classList.add("selected-endpoint"); subLabel = `<span class="endpoint-badge">CHECK-OUT</span>`; }}
         else if (isInRange) {{ cell.classList.add("in-range"); }}
-        contentHtml = `<div class="day-content"><span class="price-line price-direct">$${{info.disc_price}}</span><span class="price-line price-standard">$${{info.std_price}}</span>${{subLabel}}</div>`;
+        const directPrice = calcDirectPrice(info.std_price);
+        contentHtml = `<div class="day-content"><span class="price-line price-direct">$${{directPrice}}</span><span class="price-line price-standard">$${{info.std_price}}</span>${{subLabel}}</div>`;
       }}
       cell.innerHTML = `<div class="day-top">${{starHtml}}<span class="day-num">${{d}}</span></div>${{contentHtml}}`;
       grid.appendChild(cell);
@@ -2703,6 +2945,7 @@ class CombinedPricingCalendarBuilder:
     window.location.href = "direct_bookings.html";
   }}
   renderCalendar();
+  loadPricingSettingsFromGitHub();
 </script>
 </body>
 </html>"""
@@ -2713,6 +2956,9 @@ class CombinedPricingCalendarBuilder:
 # ---------------------------------------------------------------------------
 def main():
     logger.info("=== Starting PriceLabs + Airbnb iCal + Direct Bookings Sync ===")
+
+    direct_discount_pct = load_pricing_settings(PRICING_SETTINGS_FILE)
+    pct_label = int(direct_discount_pct) if direct_discount_pct == int(direct_discount_pct) else round(direct_discount_pct, 2)
 
     manual_blocked_dates, manual_blocks = load_manual_bookings(MANUAL_BOOKINGS_FILE)
     direct_ics = build_direct_bookings_ics(manual_blocks)
@@ -2731,7 +2977,8 @@ def main():
         api_key=PRICELABS_API_KEY,
         listing_id=PRICELABS_LISTING_ID,
         pms=PRICELABS_PMS_NAME,
-        external_blocked=all_external_blocked
+        external_blocked=all_external_blocked,
+        discount_pct=direct_discount_pct
     )
     standard_records, discounted_records, raw_booked_dates = extractor.fetch_pricing()
 
@@ -2747,7 +2994,7 @@ def main():
     with open(OUTPUT_STANDARD_HTML, "w", encoding="utf-8") as f:
         f.write(std_html_builder.build_html(standard_records))
 
-    disc_html_builder = HTMLCalendarBuilder(title="Mammoth Charm - Direct Rates (15% Off)")
+    disc_html_builder = HTMLCalendarBuilder(title=f"Mammoth Charm - Direct Rates ({pct_label}% Off)")
     with open(OUTPUT_DISCOUNTED_HTML, "w", encoding="utf-8") as f:
         f.write(disc_html_builder.build_html(discounted_records))
 
@@ -2761,7 +3008,7 @@ def main():
 
     pricing_html_builder = CombinedPricingCalendarBuilder(title="Pricing | Mammoth Charm")
     with open(OUTPUT_PRICING_HTML, "w", encoding="utf-8") as f:
-        f.write(pricing_html_builder.build_html(standard_records, discounted_records))
+        f.write(pricing_html_builder.build_html(standard_records, discounted_records, direct_discount_pct=direct_discount_pct))
 
     logger.info("=== All Guest, Cleaner, Bookings, Pricing & Direct Booking Calendars Synced Successfully ===")
 
