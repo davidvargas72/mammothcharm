@@ -10,6 +10,10 @@
     --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155;
     --slate-500: #64748b; --slate-200: #e2e8f0; --slate-100: #f1f5f9;
     --cyan-500: #00c4b3; --cyan-600: #00a89a;
+    --bg-avail: #dcfce7; --border-avail: #86efac; --text-direct: #166534;
+    --text-standard: #1d4ed8;
+    --bg-unavail: #e2e8f0; --border-unavail: #94a3b8; --bg-past: #f8fafc;
+    --header-bg: #00c4b3; --header-text: #0f172a; --star-color: #0f172a;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; padding: 0; background: var(--slate-100); color: var(--slate-800); min-height: 100vh; overflow-x: hidden; }
@@ -21,19 +25,83 @@
   .btn-outline:hover { border-color: var(--cyan-500); color: var(--cyan-500); }
   .btn-outline.active { border-color: var(--cyan-500); color: var(--cyan-500); background: rgba(0, 196, 179, 0.12); }
 
-  .dashboard-wrap { width: 100%; max-width: 928px; margin: 0 auto 48px; padding: 0 14px; display: flex; flex-direction: column; gap: 24px; }
+  .dashboard-wrap { width: 100%; max-width: 960px; margin: 0 auto 48px; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
   .page-banner { text-align: center; padding: 20px 12px 2px; }
   .page-banner-title { font-size: 1.85rem; font-weight: 900; color: var(--cyan-600); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; }
   .page-banner-sub { font-size: 0.96rem; color: #475569; font-weight: 600; margin: 0; }
 
-  .cal-section { display: flex; flex-direction: column; gap: 8px; }
-  .section-label-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 0 2px; }
-  .section-heading { font-size: 1.02rem; font-weight: 900; color: var(--slate-900); text-transform: uppercase; letter-spacing: 0.04em; margin: 0; display: flex; align-items: center; gap: 8px; }
-  .rate-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
-  .rate-pill.discounted { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-  .rate-pill.standard { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+  .cal-container { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); background: #ffffff; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--slate-900); color: #ffffff; }
+  .cal-title { font-size: 1.35rem; font-weight: 800; margin: 0; color: #ffffff; letter-spacing: -0.01em; }
+  .nav-btns { display: flex; gap: 8px; align-items: center; }
+  .nav-btn { background: var(--cyan-500); border: none; color: var(--slate-900); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.88rem; transition: background 0.15s; white-space: nowrap; }
+  .nav-btn:hover { background: var(--cyan-600); }
 
-  .cal-frame { width: 100%; height: 680px; border: none; display: block; overflow: hidden; background: transparent; }
+  .legend { display: flex; gap: 10px; padding: 10px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .legend-items { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .legend-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 800; }
+  .pill-avail { background: var(--bg-avail); color: var(--text-direct); border: 1px solid var(--border-avail); }
+  .pill-unavail { background: var(--bg-unavail); color: #334155; border: 1px solid var(--border-unavail); }
+  .pill-direct-rate { background: #ffffff; color: var(--text-direct); border: 1.5px solid #86efac; }
+  .pill-standard-rate { background: #ffffff; color: var(--text-standard); border: 1.5px solid #93c5fd; }
+  .pill-holiday { background: transparent; color: var(--star-color); font-weight: 800; font-size: 0.82rem; padding: 0 2px; }
+  .updated-label { color: #64748b; font-size: 0.74rem; font-weight: 500; }
+
+  .quote-prompt { background: #f0fdfa; border-bottom: 1px solid #ccfbf1; padding: 6px 18px; font-size: 0.8rem; font-weight: 600; color: #0f766e; display: flex; justify-content: space-between; align-items: center; min-height: 36px; gap: 8px; }
+  .clear-btn { background: #ffffff; border: 1px solid #0f766e; color: #0f766e; border-radius: 4px; padding: 3px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: none; margin-left: auto; transition: all 0.15s; white-space: nowrap; }
+  .clear-btn:hover { background: #0f766e; color: #ffffff; }
+
+  .weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #f1f5f9; border-bottom: 1px solid #e2e8f0; text-align: center; font-weight: 700; font-size: 0.8rem; padding: 8px 0; color: #334155; }
+  .days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: #cbd5e1; }
+  .day-cell { min-height: 86px; background: #fff; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; transition: background 0.12s; user-select: none; min-width: 0; overflow: hidden; }
+  .day-cell.empty { background: var(--bg-past); }
+  .day-cell.avail { background: var(--bg-avail); cursor: pointer; }
+  .day-cell.avail:hover { filter: brightness(0.96); }
+  .day-cell.unavail { background: var(--bg-unavail); }
+  .day-cell.unavail.turnaround-checkin-booked { background: linear-gradient(135deg, var(--bg-avail) 50%, var(--bg-unavail) 50%); }
+  .day-cell.unavail.turnaround-past-booked { background: linear-gradient(135deg, var(--bg-past) 50%, var(--bg-unavail) 50%); }
+  .day-cell.avail.turnaround-checkout-avail { background: linear-gradient(135deg, var(--bg-unavail) 50%, var(--bg-avail) 50%); }
+  .day-cell.unavail.checkout-eligible { cursor: pointer; outline: 2.5px dashed #0d9488; outline-offset: -2.5px; }
+  .day-cell.unavail.checkout-eligible:hover { filter: brightness(0.95); }
+  .day-cell.selected-endpoint { background: var(--header-bg) !important; color: var(--header-text) !important; outline: none !important; }
+  .day-cell.selected-endpoint .price-direct { color: #0f172a !important; }
+  .day-cell.selected-endpoint .price-standard { color: #1e3a8a !important; }
+  .day-cell.selected-endpoint .min-stay, .day-cell.selected-endpoint .day-num { color: var(--header-text) !important; }
+  .day-cell.in-range { background: #ccfbf1 !important; }
+
+  .day-top { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; height: 16px; }
+  .holiday-star { font-size: 0.98rem; color: var(--star-color); line-height: 1; }
+  .day-num { font-size: 0.84rem; font-weight: 700; text-align: right; color: #475569; margin-left: auto; line-height: 1; }
+  .day-content { text-align: center; margin: auto 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .price-line { font-size: 0.94rem; font-weight: 800; display: block; line-height: 1.15; white-space: nowrap; }
+  .price-direct { color: var(--text-direct); }
+  .price-standard { color: var(--text-standard); }
+  .min-stay { font-size: 0.7rem; color: #334155; display: block; margin-top: 2px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+  .endpoint-badge { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; background: #0f172a; color: #fff; padding: 2px 5px; border-radius: 3px; display: inline-block; margin-top: 2px; white-space: nowrap; letter-spacing: 0.02em; }
+
+  .quote-card { background: #f8fafc; border-top: 2px solid var(--header-bg); padding: 14px 18px; display: none; }
+  .quote-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+  .quote-dates-col { font-size: 0.9rem; color: #334155; line-height: 1.45; }
+  .quote-compare { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+  .rate-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 14px; min-width: 155px; display: flex; flex-direction: column; gap: 2px; }
+  .rate-box.direct { border-color: #86efac; background: #f0fdf4; }
+  .rate-box.standard { border-color: #93c5fd; background: #eff6ff; }
+  .rate-box.savings { border-color: #0f172a; background: #0f172a; color: #ffffff; min-width: 120px; justify-content: center; text-align: center; }
+  .rate-box-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+  .rate-box.direct .rate-box-label { color: var(--text-direct); }
+  .rate-box.standard .rate-box-label { color: var(--text-standard); }
+  .rate-box.savings .rate-box-label { color: #94a3b8; }
+  .rate-box-total { font-size: 1.2rem; font-weight: 900; line-height: 1.15; }
+  .rate-box.direct .rate-box-total { color: var(--text-direct); }
+  .rate-box.standard .rate-box-total { color: var(--text-standard); }
+  .rate-box.savings .rate-box-total { color: var(--cyan-500); }
+  .rate-box-sub { font-size: 0.72rem; font-weight: 600; color: #475569; }
+  .quote-error { color: #be123c; font-size: 0.85rem; font-weight: 700; }
+
+  .monthly-holidays { background: #f8fafc; padding: 12px 18px; font-size: 0.85rem; color: #334155; border-top: 1px solid #cbd5e1; }
+  .holiday-list-title { font-weight: 800; margin-bottom: 6px; color: #0f172a; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+  .holiday-list { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .holiday-item { display: flex; align-items: center; gap: 6px; font-weight: 500; }
 
   @media (max-width: 650px) {
     .admin-header { padding: 12px 14px; }
@@ -41,7 +109,33 @@
     .btn-outline { padding: 5px 9px; font-size: 0.74rem; }
     .page-banner-title { font-size: 1.35rem; }
     .page-banner-sub { font-size: 0.84rem; }
-    .section-heading { font-size: 0.9rem; }
+    .cal-header { padding: 10px 12px; gap: 6px; }
+    .cal-title { font-size: 1.05rem; }
+    .nav-btns { gap: 4px; }
+    .nav-btn { padding: 6px 9px; font-size: 0.74rem; border-radius: 5px; }
+    .legend { padding: 8px 10px; gap: 6px; }
+    .legend-items { gap: 5px; }
+    .legend-pill { padding: 3px 6px; font-size: 0.65rem; }
+    .pill-holiday { font-size: 0.7rem; }
+    .updated-label { font-size: 0.65rem; width: 100%; }
+    .quote-prompt { padding: 5px 10px; font-size: 0.68rem; min-height: 30px; }
+    .clear-btn { padding: 2px 8px; font-size: 0.68rem; }
+    .weekdays { font-size: 0.68rem; padding: 5px 0; }
+    .day-cell { min-height: 60px; padding: 3px 2px; }
+    .day-top { height: 12px; }
+    .holiday-star { font-size: 0.72rem; }
+    .day-num { font-size: 0.68rem; }
+    .price-line { font-size: 0.68rem; letter-spacing: -0.02em; }
+    .min-stay { font-size: 0.48rem; letter-spacing: -0.02em; margin-top: 1px; }
+    .endpoint-badge { font-size: 0.44rem; padding: 1px 2px; letter-spacing: 0; }
+    .day-cell.unavail.checkout-eligible { outline-width: 2px; outline-offset: -2px; }
+    .quote-card { padding: 10px 12px; }
+    .quote-grid { flex-direction: column; align-items: stretch; gap: 10px; }
+    .quote-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rate-box { min-width: 0; padding: 8px 10px; }
+    .rate-box.savings { grid-column: 1 / -1; }
+    .monthly-holidays { padding: 8px 10px; font-size: 0.74rem; }
+    .holiday-list { flex-direction: column; gap: 3px; }
   }
 </style>
 </head>
@@ -62,26 +156,303 @@
 
     <div class="page-banner">
       <h1 class="page-banner-title">PRICING</h1>
-      <p class="page-banner-sub">Direct Rates (15% Off) &amp; STR Standard Rates</p>
+      <p class="page-banner-sub">Direct Rates (15% Off) &amp; Standard STR Rates</p>
     </div>
 
-    <section class="cal-section">
-      <div class="section-label-row">
-        <h2 class="section-heading">Direct Rates <span class="rate-pill discounted">15% Off</span></h2>
+    <div class="cal-container">
+      <div class="cal-header">
+        <h2 class="cal-title" id="monthLabel">Loading...</h2>
+        <div class="nav-btns">
+          <button class="nav-btn" id="prevBtn" onclick="changeMonth(-1)" style="display: none;">&#8592; Prev</button>
+          <button class="nav-btn" onclick="goToday()">Today</button>
+          <button class="nav-btn" onclick="changeMonth(1)">Next &#8594;</button>
+        </div>
       </div>
-      <iframe id="discountedFrame" class="cal-frame" scrolling="no" title="Direct Rates (15% Off)"></iframe>
-    </section>
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-pill pill-avail">Available</span>
+          <span class="legend-pill pill-unavail">Unavailable</span>
+          <span class="legend-pill pill-direct-rate">$ Direct Rate (15% Off)</span>
+          <span class="legend-pill pill-standard-rate">$ Standard Rate</span>
+          <span class="pill-holiday">★ US Holiday</span>
+        </div>
+        <span class="updated-label">Updated: Dec 02, 2026 at 9:03 am</span>
+      </div>
+      <div class="quote-prompt">
+        <span id="promptText">Click an available Check-In and Check-Out date to compare Direct vs. Standard totals.</span>
+        <button class="clear-btn" id="clearBtn" onclick="clearSelection()">Clear Dates</button>
+      </div>
+      <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
 
-    <section class="cal-section">
-      <div class="section-label-row">
-        <h2 class="section-heading">STR Standard Rates <span class="rate-pill standard">Airbnb / Vrbo Base</span></h2>
+      <div class="quote-card" id="quoteCard">
+        <div id="quoteError" class="quote-error" style="display: none;"></div>
+        <div class="quote-grid" id="quoteGrid">
+          <div class="quote-dates-col" id="quoteDetails"></div>
+          <div class="quote-compare" id="quoteCompare"></div>
+        </div>
       </div>
-      <iframe id="standardFrame" class="cal-frame" scrolling="no" title="STR Standard Rates"></iframe>
-    </section>
+
+      <div class="monthly-holidays" id="monthlyHolidays" style="display: none;"></div>
+    </div>
 
   </div>
 
 <script>
+  const rawData = [{"date": "2026-12-04", "std_price": "465", "disc_price": "395", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-05", "std_price": "487", "disc_price": "414", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-06", "std_price": "369", "disc_price": "314", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-07", "std_price": "367", "disc_price": "312", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-08", "std_price": "373", "disc_price": "317", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-09", "std_price": "381", "disc_price": "324", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-10", "std_price": "493", "disc_price": "419", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-11", "std_price": "715", "disc_price": "608", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-12", "std_price": "834", "disc_price": "709", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-13", "std_price": "547", "disc_price": "465", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-14", "std_price": "534", "disc_price": "454", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-15", "std_price": "526", "disc_price": "447", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-16", "std_price": "534", "disc_price": "454", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2026-12-17", "std_price": "576", "disc_price": "490", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2026-12-18", "std_price": "770", "disc_price": "654", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2026-12-19", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-20", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-21", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-22", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-23", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-24", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2026-12-25", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": "Christmas Day"}, {"date": "2026-12-26", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2026-12-27", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-28", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-29", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2026-12-30", "std_price": "900", "disc_price": "765", "min_stay": "4", "available": false, "holiday": ""}, {"date": "2026-12-31", "std_price": "900", "disc_price": "765", "min_stay": "4", "available": false, "holiday": ""}, {"date": "2027-01-01", "std_price": "900", "disc_price": "765", "min_stay": "4", "available": false, "holiday": "New Year's Day"}, {"date": "2027-01-02", "std_price": "900", "disc_price": "765", "min_stay": "4", "available": false, "holiday": ""}, {"date": "2027-01-03", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-04", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-05", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-06", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-07", "std_price": "886", "disc_price": "753", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-08", "std_price": "781", "disc_price": "664", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-09", "std_price": "844", "disc_price": "717", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-10", "std_price": "561", "disc_price": "477", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-11", "std_price": "537", "disc_price": "456", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-12", "std_price": "549", "disc_price": "467", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-13", "std_price": "555", "disc_price": "472", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-14", "std_price": "676", "disc_price": "575", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-15", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2027-01-16", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2027-01-17", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2027-01-18", "std_price": "448", "disc_price": "381", "min_stay": "2", "available": true, "holiday": "MLK Jr. Day"}, {"date": "2027-01-19", "std_price": "412", "disc_price": "350", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-20", "std_price": "450", "disc_price": "382", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-21", "std_price": "702", "disc_price": "597", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-22", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-23", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-01-24", "std_price": "580", "disc_price": "493", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-25", "std_price": "606", "disc_price": "515", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-26", "std_price": "600", "disc_price": "510", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-27", "std_price": "612", "disc_price": "520", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-28", "std_price": "702", "disc_price": "597", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-29", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-30", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-01-31", "std_price": "693", "disc_price": "589", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-01", "std_price": "513", "disc_price": "436", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-02", "std_price": "508", "disc_price": "432", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-03", "std_price": "547", "disc_price": "465", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-04", "std_price": "822", "disc_price": "699", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-05", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-06", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-07", "std_price": "817", "disc_price": "694", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-08", "std_price": "641", "disc_price": "545", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-09", "std_price": "637", "disc_price": "541", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-10", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-11", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-12", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2027-02-13", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2027-02-14", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": false, "holiday": ""}, {"date": "2027-02-15", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": "Presidents' Day"}, {"date": "2027-02-16", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-17", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-18", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-19", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-20", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-02-21", "std_price": "862", "disc_price": "733", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-22", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-23", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-24", "std_price": "862", "disc_price": "733", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-25", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-26", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-27", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-02-28", "std_price": "641", "disc_price": "545", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-01", "std_price": "560", "disc_price": "476", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-02", "std_price": "705", "disc_price": "599", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-03", "std_price": "568", "disc_price": "483", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-04", "std_price": "858", "disc_price": "729", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-05", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-06", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-07", "std_price": "848", "disc_price": "721", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-08", "std_price": "565", "disc_price": "480", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-09", "std_price": "566", "disc_price": "481", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-10", "std_price": "739", "disc_price": "628", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-11", "std_price": "840", "disc_price": "714", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-12", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-13", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-14", "std_price": "682", "disc_price": "580", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-15", "std_price": "586", "disc_price": "498", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-16", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-17", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-18", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-03-19", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-03-20", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-03-21", "std_price": "851", "disc_price": "723", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-22", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-23", "std_price": "885", "disc_price": "752", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-24", "std_price": "810", "disc_price": "688", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-25", "std_price": "875", "disc_price": "744", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-26", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-03-27", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-03-28", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-03-29", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-30", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-03-31", "std_price": "808", "disc_price": "687", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-01", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-02", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-03", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-04", "std_price": "791", "disc_price": "672", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-05", "std_price": "689", "disc_price": "586", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-06", "std_price": "683", "disc_price": "581", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-07", "std_price": "729", "disc_price": "620", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-08", "std_price": "900", "disc_price": "765", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-09", "std_price": "817", "disc_price": "694", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-10", "std_price": "752", "disc_price": "639", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-11", "std_price": "511", "disc_price": "434", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-12", "std_price": "547", "disc_price": "465", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-13", "std_price": "532", "disc_price": "452", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-14", "std_price": "529", "disc_price": "450", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-15", "std_price": "591", "disc_price": "502", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-16", "std_price": "635", "disc_price": "540", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-17", "std_price": "549", "disc_price": "467", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-18", "std_price": "411", "disc_price": "349", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-19", "std_price": "357", "disc_price": "303", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-20", "std_price": "355", "disc_price": "302", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-21", "std_price": "366", "disc_price": "311", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-22", "std_price": "412", "disc_price": "350", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-23", "std_price": "489", "disc_price": "416", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-04-24", "std_price": "448", "disc_price": "381", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-04-25", "std_price": "359", "disc_price": "305", "min_stay": "2", "available": false, "holiday": ""}, {"date": "2027-04-26", "std_price": "321", "disc_price": "273", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-27", "std_price": "315", "disc_price": "268", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-28", "std_price": "336", "disc_price": "286", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-29", "std_price": "347", "disc_price": "295", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-04-30", "std_price": "423", "disc_price": "360", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-01", "std_price": "419", "disc_price": "356", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-02", "std_price": "351", "disc_price": "298", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-03", "std_price": "359", "disc_price": "305", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-04", "std_price": "348", "disc_price": "296", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-05", "std_price": "358", "disc_price": "304", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-06", "std_price": "365", "disc_price": "310", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-07", "std_price": "420", "disc_price": "357", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-08", "std_price": "407", "disc_price": "346", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-09", "std_price": "371", "disc_price": "315", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-10", "std_price": "343", "disc_price": "292", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-11", "std_price": "346", "disc_price": "294", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-12", "std_price": "358", "disc_price": "304", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-13", "std_price": "384", "disc_price": "326", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-14", "std_price": "434", "disc_price": "369", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-15", "std_price": "429", "disc_price": "365", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-16", "std_price": "396", "disc_price": "337", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-17", "std_price": "364", "disc_price": "309", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-18", "std_price": "353", "disc_price": "300", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-19", "std_price": "374", "disc_price": "318", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-20", "std_price": "391", "disc_price": "332", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-21", "std_price": "440", "disc_price": "374", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-22", "std_price": "429", "disc_price": "365", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-23", "std_price": "390", "disc_price": "332", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-24", "std_price": "351", "disc_price": "298", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-25", "std_price": "363", "disc_price": "309", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-26", "std_price": "372", "disc_price": "316", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-27", "std_price": "377", "disc_price": "320", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-05-28", "std_price": "613", "disc_price": "521", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-05-29", "std_price": "642", "disc_price": "546", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-05-30", "std_price": "627", "disc_price": "533", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-05-31", "std_price": "381", "disc_price": "324", "min_stay": "2", "available": true, "holiday": "Memorial Day"}, {"date": "2027-06-01", "std_price": "370", "disc_price": "314", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-02", "std_price": "382", "disc_price": "325", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-03", "std_price": "389", "disc_price": "331", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-04", "std_price": "409", "disc_price": "348", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-05", "std_price": "412", "disc_price": "350", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-06", "std_price": "377", "disc_price": "320", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-07", "std_price": "392", "disc_price": "333", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-08", "std_price": "400", "disc_price": "340", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-09", "std_price": "403", "disc_price": "343", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-10", "std_price": "419", "disc_price": "356", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-11", "std_price": "447", "disc_price": "380", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-12", "std_price": "443", "disc_price": "377", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-13", "std_price": "425", "disc_price": "361", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-14", "std_price": "403", "disc_price": "343", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-15", "std_price": "371", "disc_price": "315", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-16", "std_price": "396", "disc_price": "337", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-17", "std_price": "524", "disc_price": "445", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-18", "std_price": "528", "disc_price": "449", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-19", "std_price": "545", "disc_price": "463", "min_stay": "2", "available": true, "holiday": "Juneteenth"}, {"date": "2027-06-20", "std_price": "457", "disc_price": "388", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-21", "std_price": "423", "disc_price": "360", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-22", "std_price": "443", "disc_price": "377", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-23", "std_price": "458", "disc_price": "389", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-24", "std_price": "562", "disc_price": "478", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-25", "std_price": "651", "disc_price": "553", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-26", "std_price": "666", "disc_price": "566", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-27", "std_price": "520", "disc_price": "442", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-28", "std_price": "456", "disc_price": "388", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-29", "std_price": "418", "disc_price": "355", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-06-30", "std_price": "443", "disc_price": "377", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-01", "std_price": "587", "disc_price": "499", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-02", "std_price": "897", "disc_price": "762", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-03", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-04", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": "4th of July"}, {"date": "2027-07-05", "std_price": "510", "disc_price": "434", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-06", "std_price": "513", "disc_price": "436", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-07", "std_price": "519", "disc_price": "441", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-08", "std_price": "614", "disc_price": "522", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-09", "std_price": "654", "disc_price": "556", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-10", "std_price": "670", "disc_price": "570", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-11", "std_price": "503", "disc_price": "428", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-12", "std_price": "484", "disc_price": "411", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-13", "std_price": "472", "disc_price": "401", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-14", "std_price": "481", "disc_price": "409", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-15", "std_price": "582", "disc_price": "495", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-16", "std_price": "657", "disc_price": "558", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-17", "std_price": "684", "disc_price": "581", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-18", "std_price": "532", "disc_price": "452", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-19", "std_price": "514", "disc_price": "437", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-20", "std_price": "512", "disc_price": "435", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-21", "std_price": "515", "disc_price": "438", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-22", "std_price": "594", "disc_price": "505", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-23", "std_price": "694", "disc_price": "590", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-24", "std_price": "660", "disc_price": "561", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-25", "std_price": "525", "disc_price": "446", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-26", "std_price": "509", "disc_price": "433", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-27", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-28", "std_price": "513", "disc_price": "436", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-29", "std_price": "595", "disc_price": "506", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-07-30", "std_price": "694", "disc_price": "590", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-07-31", "std_price": "673", "disc_price": "572", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-08-01", "std_price": "500", "disc_price": "425", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-02", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-03", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-04", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-05", "std_price": "557", "disc_price": "473", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-06", "std_price": "604", "disc_price": "513", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-07", "std_price": "605", "disc_price": "514", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-08", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-09", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-10", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-11", "std_price": "495", "disc_price": "421", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-12", "std_price": "504", "disc_price": "428", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-13", "std_price": "556", "disc_price": "473", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-14", "std_price": "536", "disc_price": "456", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-15", "std_price": "408", "disc_price": "347", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-16", "std_price": "384", "disc_price": "326", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-17", "std_price": "377", "disc_price": "320", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-18", "std_price": "381", "disc_price": "324", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-19", "std_price": "425", "disc_price": "361", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-20", "std_price": "486", "disc_price": "413", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-21", "std_price": "510", "disc_price": "434", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-22", "std_price": "440", "disc_price": "374", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-23", "std_price": "354", "disc_price": "301", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-24", "std_price": "353", "disc_price": "300", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-25", "std_price": "356", "disc_price": "303", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-26", "std_price": "410", "disc_price": "348", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-27", "std_price": "469", "disc_price": "399", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-28", "std_price": "502", "disc_price": "427", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-29", "std_price": "422", "disc_price": "359", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-30", "std_price": "355", "disc_price": "302", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-08-31", "std_price": "389", "disc_price": "331", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-01", "std_price": "390", "disc_price": "332", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-02", "std_price": "398", "disc_price": "338", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-03", "std_price": "806", "disc_price": "685", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-04", "std_price": "805", "disc_price": "684", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-05", "std_price": "802", "disc_price": "682", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-06", "std_price": "383", "disc_price": "326", "min_stay": "2", "available": true, "holiday": "Labor Day"}, {"date": "2027-09-07", "std_price": "379", "disc_price": "322", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-08", "std_price": "380", "disc_price": "323", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-09", "std_price": "413", "disc_price": "351", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-10", "std_price": "478", "disc_price": "406", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-11", "std_price": "462", "disc_price": "393", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-12", "std_price": "420", "disc_price": "357", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-13", "std_price": "355", "disc_price": "302", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-14", "std_price": "354", "disc_price": "301", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-15", "std_price": "371", "disc_price": "315", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-16", "std_price": "411", "disc_price": "349", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-17", "std_price": "475", "disc_price": "404", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-18", "std_price": "460", "disc_price": "391", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-19", "std_price": "360", "disc_price": "306", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-20", "std_price": "343", "disc_price": "292", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-21", "std_price": "365", "disc_price": "310", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-22", "std_price": "375", "disc_price": "319", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-23", "std_price": "390", "disc_price": "332", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-24", "std_price": "455", "disc_price": "387", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-25", "std_price": "456", "disc_price": "388", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-26", "std_price": "380", "disc_price": "323", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-27", "std_price": "343", "disc_price": "292", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-28", "std_price": "338", "disc_price": "287", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-29", "std_price": "351", "disc_price": "298", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-09-30", "std_price": "399", "disc_price": "339", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-01", "std_price": "459", "disc_price": "390", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-02", "std_price": "477", "disc_price": "405", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-03", "std_price": "387", "disc_price": "329", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-04", "std_price": "361", "disc_price": "307", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-05", "std_price": "361", "disc_price": "307", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-06", "std_price": "330", "disc_price": "280", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-07", "std_price": "374", "disc_price": "318", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-08", "std_price": "451", "disc_price": "383", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-09", "std_price": "454", "disc_price": "386", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-10", "std_price": "458", "disc_price": "389", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-11", "std_price": "333", "disc_price": "283", "min_stay": "2", "available": true, "holiday": "Columbus Day"}, {"date": "2027-10-12", "std_price": "344", "disc_price": "292", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-13", "std_price": "343", "disc_price": "292", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-14", "std_price": "376", "disc_price": "320", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-15", "std_price": "402", "disc_price": "342", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-16", "std_price": "394", "disc_price": "335", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-17", "std_price": "348", "disc_price": "296", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-18", "std_price": "320", "disc_price": "272", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-19", "std_price": "334", "disc_price": "284", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-20", "std_price": "330", "disc_price": "280", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-21", "std_price": "347", "disc_price": "295", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-22", "std_price": "375", "disc_price": "319", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-23", "std_price": "360", "disc_price": "306", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-24", "std_price": "343", "disc_price": "292", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-25", "std_price": "312", "disc_price": "265", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-26", "std_price": "327", "disc_price": "278", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-27", "std_price": "329", "disc_price": "280", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-28", "std_price": "342", "disc_price": "291", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-29", "std_price": "361", "disc_price": "307", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-30", "std_price": "364", "disc_price": "309", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-10-31", "std_price": "352", "disc_price": "299", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-01", "std_price": "325", "disc_price": "276", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-02", "std_price": "336", "disc_price": "286", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-03", "std_price": "339", "disc_price": "288", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-04", "std_price": "347", "disc_price": "295", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-05", "std_price": "390", "disc_price": "332", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-06", "std_price": "392", "disc_price": "333", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-07", "std_price": "367", "disc_price": "312", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-08", "std_price": "339", "disc_price": "288", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-09", "std_price": "340", "disc_price": "289", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-10", "std_price": "345", "disc_price": "293", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-11", "std_price": "373", "disc_price": "317", "min_stay": "2", "available": true, "holiday": "Veterans Day"}, {"date": "2027-11-12", "std_price": "474", "disc_price": "403", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-13", "std_price": "519", "disc_price": "441", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-14", "std_price": "497", "disc_price": "422", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-15", "std_price": "492", "disc_price": "418", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-16", "std_price": "486", "disc_price": "413", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-17", "std_price": "344", "disc_price": "292", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-18", "std_price": "355", "disc_price": "302", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-19", "std_price": "592", "disc_price": "503", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-20", "std_price": "556", "disc_price": "473", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-21", "std_price": "630", "disc_price": "536", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-22", "std_price": "690", "disc_price": "586", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-23", "std_price": "797", "disc_price": "677", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-24", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-11-25", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": "Thanksgiving"}, {"date": "2027-11-26", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-11-27", "std_price": "900", "disc_price": "765", "min_stay": "3", "available": true, "holiday": ""}, {"date": "2027-11-28", "std_price": "679", "disc_price": "577", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-29", "std_price": "664", "disc_price": "564", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-11-30", "std_price": "514", "disc_price": "437", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-12-01", "std_price": "555", "disc_price": "472", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-12-02", "std_price": "665", "disc_price": "565", "min_stay": "2", "available": true, "holiday": ""}, {"date": "2027-12-03", "std_price": "827", "disc_price": "703", "min_stay": "3", "available": true, "holiday": ""}];
+  const holidayCatalog = {"2026-01-01": "New Year's Day", "2026-01-19": "MLK Jr. Day", "2026-02-16": "Presidents' Day", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth", "2026-07-04": "4th of July", "2026-09-07": "Labor Day", "2026-10-12": "Columbus Day", "2026-11-11": "Veterans Day", "2026-11-26": "Thanksgiving", "2026-12-25": "Christmas Day", "2027-01-01": "New Year's Day", "2027-01-18": "MLK Jr. Day", "2027-02-15": "Presidents' Day", "2027-05-31": "Memorial Day", "2027-06-19": "Juneteenth", "2027-07-04": "4th of July", "2027-09-06": "Labor Day", "2027-10-11": "Columbus Day", "2027-11-11": "Veterans Day", "2027-11-25": "Thanksgiving", "2027-12-25": "Christmas Day", "2028-01-01": "New Year's Day", "2028-01-17": "MLK Jr. Day", "2028-02-21": "Presidents' Day", "2028-05-29": "Memorial Day", "2028-06-19": "Juneteenth", "2028-07-04": "4th of July", "2028-09-04": "Labor Day", "2028-10-09": "Columbus Day", "2028-11-11": "Veterans Day", "2028-11-23": "Thanksgiving", "2028-12-25": "Christmas Day"};
+  const CLEANING_FEE = 250;
+  const dataMap = {};
+  rawData.forEach(item => { dataMap[item.date] = item; });
+
+  const now = new Date();
+  const minYear = now.getFullYear(), minMonth = now.getMonth();
+  let current = new Date(minYear, minMonth, 1);
+  let checkInDate = null, checkOutDate = null;
+
+  function parseLocal(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function formatDisplayDate(dateStr) {
+    return parseLocal(dateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function getPrevDateStr(dateStr) {
+    const dt = parseLocal(dateStr);
+    dt.setDate(dt.getDate() - 1);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+  function getOpenWindowAfter(startDateStr) {
+    let curr = parseLocal(startDateStr), openNightsCount = 0, maxMinStayInWindow = 1;
+    for (let i = 0; i < 60; i++) {
+      const k = `${curr.getFullYear()}-${String(curr.getMonth() + 1).padStart(2, '0')}-${String(curr.getDate()).padStart(2, '0')}`;
+      const dayData = dataMap[k];
+      if (!dayData || !dayData.available) {
+        return { openNightsCount, firstUnavailableDate: dayData ? k : null, maxMinStayInWindow };
+      }
+      const dMin = parseInt(dayData.min_stay, 10) || 1;
+      if (dMin > maxMinStayInWindow) maxMinStayInWindow = dMin;
+      openNightsCount++;
+      curr.setDate(curr.getDate() + 1);
+    }
+    return { openNightsCount, firstUnavailableDate: null, maxMinStayInWindow };
+  }
+  function validateCheckInSelection(dateStr) {
+    const checkInInfo = dataMap[dateStr];
+    const reqMin = parseInt(checkInInfo.min_stay, 10) || 2;
+    const winInfo = getOpenWindowAfter(dateStr);
+    const quoteCard = document.getElementById("quoteCard");
+    const quoteGrid = document.getElementById("quoteGrid");
+    const errorBox = document.getElementById("quoteError");
+    if (winInfo.openNightsCount < reqMin) {
+      quoteCard.style.display = "block";
+      quoteGrid.style.display = "none";
+      errorBox.style.display = "block";
+      errorBox.innerText = `Only ${winInfo.openNightsCount} open night${winInfo.openNightsCount === 1 ? '' : 's'} available starting ${formatDisplayDate(dateStr)}, which is below the ${reqMin}-night minimum stay.`;
+      return false;
+    }
+    quoteCard.style.display = "none";
+    return true;
+  }
+  function handleDayClick(dateStr) {
+    const info = dataMap[dateStr];
+    if (!info) return;
+    if (!checkInDate || (checkInDate && checkOutDate)) {
+      if (!info.available) return;
+      checkInDate = dateStr;
+      checkOutDate = null;
+      document.getElementById("promptText").innerText = "Now click a Check-Out date.";
+      document.getElementById("clearBtn").style.display = "inline-block";
+      validateCheckInSelection(checkInDate);
+      renderCalendar();
+      return;
+    }
+    if (checkInDate && !checkOutDate) {
+      if (parseLocal(dateStr) <= parseLocal(checkInDate)) {
+        if (info.available) {
+          checkInDate = dateStr;
+          document.getElementById("promptText").innerText = "Now click a Check-Out date.";
+          validateCheckInSelection(checkInDate);
+        } else {
+          clearSelection();
+        }
+        renderCalendar();
+        return;
+      }
+      checkOutDate = dateStr;
+      document.getElementById("promptText").innerText = "";
+      calculateQuote();
+      renderCalendar();
+    }
+  }
+  function clearSelection() {
+    checkInDate = null;
+    checkOutDate = null;
+    document.getElementById("promptText").innerText = "Click an available Check-In and Check-Out date to compare Direct vs. Standard totals.";
+    document.getElementById("clearBtn").style.display = "none";
+    document.getElementById("quoteCard").style.display = "none";
+    renderCalendar();
+  }
+  function calculateQuote() {
+    const startObj = parseLocal(checkInDate);
+    const endObj = parseLocal(checkOutDate);
+    let curr = new Date(startObj);
+    let nights = 0, directSubtotal = 0, stdSubtotal = 0, hasBlocked = false;
+    const checkInInfo = dataMap[checkInDate];
+    let requiredMinStay = parseInt(checkInInfo.min_stay, 10) || 1;
+    let maxMinStayDate = checkInDate;
+
+    while (curr < endObj) {
+      const dKey = `${curr.getFullYear()}-${String(curr.getMonth() + 1).padStart(2, '0')}-${String(curr.getDate()).padStart(2, '0')}`;
+      const dayData = dataMap[dKey];
+      if (!dayData || !dayData.available) { hasBlocked = true; break; }
+      const dayMinStay = parseInt(dayData.min_stay, 10) || 1;
+      if (dayMinStay > requiredMinStay) { requiredMinStay = dayMinStay; maxMinStayDate = dKey; }
+      directSubtotal += parseFloat(dayData.disc_price) || 0;
+      stdSubtotal += parseFloat(dayData.std_price) || 0;
+      nights++;
+      curr.setDate(curr.getDate() + 1);
+    }
+
+    const quoteCard = document.getElementById("quoteCard");
+    const quoteGrid = document.getElementById("quoteGrid");
+    const errorBox = document.getElementById("quoteError");
+    quoteCard.style.display = "block";
+
+    if (hasBlocked) {
+      quoteGrid.style.display = "none";
+      errorBox.style.display = "block";
+      errorBox.innerText = "Selected range includes nights that are already unavailable. Please select an open date range.";
+      return;
+    }
+    if (nights < requiredMinStay) {
+      quoteGrid.style.display = "none";
+      errorBox.style.display = "block";
+      errorBox.innerText = maxMinStayDate === checkInDate
+        ? `Minimum stay starting on ${formatDisplayDate(checkInDate)} is ${requiredMinStay} nights (you selected ${nights} night${nights > 1 ? 's' : ''}).`
+        : `Minimum stay for your selected dates is ${requiredMinStay} nights because ${formatDisplayDate(maxMinStayDate)} requires a ${requiredMinStay}-night minimum stay (you selected ${nights} night${nights > 1 ? 's' : ''}).`;
+      return;
+    }
+
+    errorBox.style.display = "none";
+    quoteGrid.style.display = "flex";
+    const directTotal = directSubtotal + CLEANING_FEE;
+    const stdTotal = stdSubtotal + CLEANING_FEE;
+    const savings = Math.max(0, stdTotal - directTotal);
+
+    document.getElementById("quoteDetails").innerHTML = `<strong>${formatDisplayDate(checkInDate)} &rarr; ${formatDisplayDate(checkOutDate)}</strong><br>${nights} ${nights === 1 ? "Night" : "Nights"} &middot; Includes $${CLEANING_FEE} cleaning fee`;
+    document.getElementById("quoteCompare").innerHTML = `
+      <div class="rate-box direct">
+        <span class="rate-box-label">Direct Rate (15% Off)</span>
+        <span class="rate-box-total">$${directTotal.toLocaleString()}</span>
+        <span class="rate-box-sub">$${directSubtotal.toLocaleString()} nightly + $${CLEANING_FEE} clean</span>
+      </div>
+      <div class="rate-box standard">
+        <span class="rate-box-label">Standard Rate</span>
+        <span class="rate-box-total">$${stdTotal.toLocaleString()}</span>
+        <span class="rate-box-sub">$${stdSubtotal.toLocaleString()} nightly + $${CLEANING_FEE} clean</span>
+      </div>
+      <div class="rate-box savings">
+        <span class="rate-box-label">Direct Savings</span>
+        <span class="rate-box-total">$${savings.toLocaleString()}</span>
+      </div>
+    `;
+  }
+  function renderCalendar() {
+    const year = current.getFullYear(), month = current.getMonth();
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("monthLabel").innerText = monthNames[month] + " " + year;
+    document.getElementById("prevBtn").style.display = (year < minYear || (year === minYear && month <= minMonth)) ? "none" : "inline-block";
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid = document.getElementById("daysGrid");
+    grid.innerHTML = "";
+    let currentMonthHolidays = [];
+
+    let eligibleTurnaroundDate = null;
+    if (checkInDate && !checkOutDate && dataMap[checkInDate]) {
+      const reqMin = parseInt(dataMap[checkInDate].min_stay, 10) || 2;
+      const winInfo = getOpenWindowAfter(checkInDate);
+      if (winInfo.openNightsCount >= Math.max(reqMin, winInfo.maxMinStayInWindow || reqMin)) {
+        eligibleTurnaroundDate = winInfo.firstUnavailableDate;
+      }
+    }
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cell = document.createElement("div");
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const info = dataMap[dateStr];
+      const prevInfo = dataMap[getPrevDateStr(dateStr)];
+      const holidayName = (info && info.holiday) ? info.holiday : (holidayCatalog[dateStr] || "");
+      let contentHtml = "", starHtml = "";
+
+      if (holidayName) {
+        starHtml = `<span class="holiday-star" title="${holidayName}">★</span>`;
+        currentMonthHolidays.push({ day: d, name: holidayName });
+      }
+
+      const isCheckIn = (dateStr === checkInDate), isCheckOut = (dateStr === checkOutDate);
+      const isInRange = (checkInDate && checkOutDate) && (parseLocal(dateStr) > parseLocal(checkInDate) && parseLocal(dateStr) < parseLocal(checkOutDate));
+
+      if (!info) {
+        cell.className = "day-cell empty";
+      } else if (!info.available) {
+        cell.className = "day-cell unavail";
+        if (prevInfo && prevInfo.available) cell.classList.add("turnaround-checkin-booked");
+        else if (!prevInfo) cell.classList.add("turnaround-past-booked");
+        if (dateStr === eligibleTurnaroundDate) {
+          cell.classList.add("checkout-eligible");
+          cell.onclick = () => handleDayClick(dateStr);
+        }
+        if (isCheckOut) {
+          cell.classList.add("selected-endpoint");
+          contentHtml = `<div class="day-content"><span class="endpoint-badge">CHECK-OUT</span></div>`;
+        }
+      } else {
+        cell.className = "day-cell avail";
+        cell.onclick = () => handleDayClick(dateStr);
+        if (prevInfo && !prevInfo.available) cell.classList.add("turnaround-checkout-avail");
+        let subLabel = `<span class="min-stay">${info.min_stay} Night Min</span>`;
+        if (isCheckIn) { cell.classList.add("selected-endpoint"); subLabel = `<span class="endpoint-badge">CHECK-IN</span>`; }
+        else if (isCheckOut) { cell.classList.add("selected-endpoint"); subLabel = `<span class="endpoint-badge">CHECK-OUT</span>`; }
+        else if (isInRange) { cell.classList.add("in-range"); }
+        contentHtml = `<div class="day-content"><span class="price-line price-direct">$${info.disc_price}</span><span class="price-line price-standard">$${info.std_price}</span>${subLabel}</div>`;
+      }
+      cell.innerHTML = `<div class="day-top">${starHtml}<span class="day-num">${d}</span></div>${contentHtml}`;
+      grid.appendChild(cell);
+    }
+
+    const trailingEmpty = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+    for (let i = 0; i < trailingEmpty; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    const holidayContainer = document.getElementById("monthlyHolidays");
+    if (currentMonthHolidays.length > 0) {
+      holidayContainer.innerHTML = `<div class="holiday-list-title">${monthNames[month]} Holidays</div><ul class="holiday-list">${currentMonthHolidays.map(h => `<li class="holiday-item"><span style="color:var(--star-color);">★</span> ${monthNames[month]} ${h.day}: ${h.name}</li>`).join("")}</ul>`;
+      holidayContainer.style.display = "block";
+    } else {
+      holidayContainer.style.display = "none";
+    }
+  }
+  function changeMonth(delta) {
+    const nextDate = new Date(current.getFullYear(), current.getMonth() + delta, 1);
+    if (nextDate.getFullYear() < minYear || (nextDate.getFullYear() === minYear && nextDate.getMonth() < minMonth)) return;
+    current = nextDate;
+    renderCalendar();
+  }
+  function goToday() { current = new Date(minYear, minMonth, 1); renderCalendar(); }
   function signOut() {
     try {
       localStorage.removeItem("mc_admin_user");
@@ -90,81 +461,7 @@
     } catch (e) {}
     window.location.href = "direct_bookings.html";
   }
-
-  function syncFrameHeight(frame) {
-    try {
-      const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
-      if (!doc || !doc.body) return;
-      const cal = doc.querySelector(".cal-container");
-      const h = cal ? Math.ceil(cal.getBoundingClientRect().height) + 12 : doc.body.scrollHeight + 12;
-      if (h > 200) frame.style.height = h + "px";
-    } catch (e) {}
-  }
-
-  let isSyncing = false;
-
-  function wireFrameSync(sourceFrame, peerFrame) {
-    try {
-      const win = sourceFrame.contentWindow;
-      if (!win || win.__mcSynced) return;
-      win.__mcSynced = true;
-
-      ["changeMonth", "goToday", "handleDayClick", "clearSelection"].forEach(fnName => {
-        const origFn = win[fnName];
-        if (typeof origFn !== "function") return;
-        win[fnName] = function(...args) {
-          const result = origFn.apply(this, args);
-          if (!isSyncing) {
-            isSyncing = true;
-            try {
-              const peerWin = peerFrame.contentWindow;
-              if (peerWin && typeof peerWin[fnName] === "function") {
-                peerWin[fnName].apply(peerWin, args);
-              }
-            } catch (e) {}
-            finally {
-              isSyncing = false;
-            }
-            syncFrameHeight(sourceFrame);
-            syncFrameHeight(peerFrame);
-          }
-          return result;
-        };
-      });
-    } catch (e) {}
-  }
-
-  function bindAutoResize(frame, peerFrame, baseSrc) {
-    frame.src = `${baseSrc}?t=${Date.now()}`;
-    frame.addEventListener("load", () => {
-      syncFrameHeight(frame);
-      wireFrameSync(frame, peerFrame);
-      try {
-        const doc = frame.contentDocument || frame.contentWindow.document;
-        if (doc && doc.body) {
-          if (typeof ResizeObserver !== "undefined") {
-            const ro = new ResizeObserver(() => syncFrameHeight(frame));
-            ro.observe(doc.body);
-          }
-          if (typeof MutationObserver !== "undefined") {
-            const mo = new MutationObserver(() => syncFrameHeight(frame));
-            mo.observe(doc.body, { childList: true, subtree: true, attributes: true });
-          }
-        }
-      } catch (e) {}
-      setTimeout(() => syncFrameHeight(frame), 300);
-    });
-  }
-
-  const discountedFrame = document.getElementById("discountedFrame");
-  const standardFrame = document.getElementById("standardFrame");
-  bindAutoResize(discountedFrame, standardFrame, "calendar_discounted.html");
-  bindAutoResize(standardFrame, discountedFrame, "calendar.html");
-
-  window.addEventListener("resize", () => {
-    syncFrameHeight(discountedFrame);
-    syncFrameHeight(standardFrame);
-  });
+  renderCalendar();
 </script>
 </body>
 </html>
