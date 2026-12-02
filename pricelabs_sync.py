@@ -2362,26 +2362,26 @@ class CombinedPricingCalendarBuilder:
   .quote-card {{ background: #f8fafc; border-top: 2px solid var(--header-bg); padding: 14px 18px; display: none; }}
   .quote-grid {{ display: flex; flex-direction: column; gap: 12px; }}
   .quote-dates-col {{ font-size: 0.9rem; color: #334155; line-height: 1.4; }}
-  .quote-compare {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }}
-  .rate-box {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }}
+  .quote-compare {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }}
+  .rate-box {{ background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 11px 14px; display: flex; flex-direction: column; gap: 4px; }}
   .rate-box.custom {{ border-color: #c4b5fd; background: #f5f3ff; }}
   .rate-box.direct {{ border-color: #86efac; background: #f0fdf4; }}
   .rate-box.standard {{ border-color: #93c5fd; background: #eff6ff; }}
-  .rate-box.savings {{ border-color: #0f172a; background: #0f172a; color: #ffffff; }}
-  .rate-box-label {{ font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }}
+  .rate-box-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }}
+  .rate-box-label {{ font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }}
   .rate-box.custom .rate-box-label {{ color: var(--text-custom); }}
   .rate-box.direct .rate-box-label {{ color: var(--text-direct); }}
   .rate-box.standard .rate-box-label {{ color: var(--text-standard); }}
-  .rate-box.savings .rate-box-label {{ color: #94a3b8; }}
+  .save-pill {{ font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }}
+  .save-pill.custom {{ background: #e9d5ff; color: #5b21b6; }}
+  .save-pill.direct {{ background: #bbf7d0; color: #14532d; }}
   .custom-pct-inline {{ width: 46px; padding: 1px 4px; border: 1.5px solid #a78bfa; border-radius: 4px; font-size: 0.74rem; font-weight: 800; color: var(--text-custom); background: #ffffff; text-align: center; }}
   .custom-pct-inline:focus {{ outline: 2px solid var(--text-custom); border-color: transparent; }}
-  .rate-box-total {{ font-size: 1.22rem; font-weight: 900; line-height: 1.15; }}
+  .rate-box-total {{ font-size: 1.28rem; font-weight: 900; line-height: 1.15; }}
   .rate-box.custom .rate-box-total {{ color: var(--text-custom); }}
   .rate-box.direct .rate-box-total {{ color: var(--text-direct); }}
   .rate-box.standard .rate-box-total {{ color: var(--text-standard); }}
-  .rate-box.savings .rate-box-total {{ color: var(--cyan-500); }}
-  .rate-box-sub {{ font-size: 0.72rem; font-weight: 600; color: #475569; }}
-  .rate-box.savings .rate-box-sub {{ color: #cbd5e1; }}
+  .rate-box-sub {{ font-size: 0.74rem; font-weight: 600; color: #475569; }}
   .quote-error {{ color: #be123c; font-size: 0.85rem; font-weight: 700; }}
 
   .monthly-holidays {{ background: #f8fafc; padding: 12px 18px; font-size: 0.85rem; color: #334155; border-top: 1px solid #cbd5e1; }}
@@ -2389,8 +2389,8 @@ class CombinedPricingCalendarBuilder:
   .holiday-list {{ margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; }}
   .holiday-item {{ display: flex; align-items: center; gap: 6px; font-weight: 500; }}
 
-  @media (max-width: 720px) {{
-    .quote-compare {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  @media (max-width: 760px) {{
+    .quote-compare {{ grid-template-columns: 1fr; }}
   }}
   @media (max-width: 650px) {{
     .admin-header {{ padding: 12px 14px; }}
@@ -2495,28 +2495,31 @@ class CombinedPricingCalendarBuilder:
           <div class="quote-dates-col" id="quoteDetails"></div>
           <div class="quote-compare">
             <div class="rate-box custom">
-              <span class="rate-box-label">
-                <span>Custom</span>
-                <input type="number" id="customPctInput" class="custom-pct-inline" min="0" max="90" step="1" value="25" oninput="handleCustomPctChange()" aria-label="Custom discount percentage">
-                <span>% Off</span>
-              </span>
+              <div class="rate-box-top">
+                <span class="rate-box-label">
+                  <span>Custom</span>
+                  <input type="number" id="customPctInput" class="custom-pct-inline" min="0" max="90" step="1" value="25" oninput="handleCustomPctChange()" aria-label="Custom discount percentage">
+                  <span>% Off</span>
+                </span>
+                <span class="save-pill custom" id="customSavePill"></span>
+              </div>
               <span class="rate-box-total" id="customTotal">$0</span>
               <span class="rate-box-sub" id="customSub"></span>
             </div>
             <div class="rate-box direct">
-              <span class="rate-box-label" id="directBoxLabel">Direct Rate</span>
+              <div class="rate-box-top">
+                <span class="rate-box-label" id="directBoxLabel">Direct Rate</span>
+                <span class="save-pill direct" id="directSavePill"></span>
+              </div>
               <span class="rate-box-total" id="directTotal">$0</span>
               <span class="rate-box-sub" id="directSub"></span>
             </div>
             <div class="rate-box standard">
-              <span class="rate-box-label">Standard Rate</span>
+              <div class="rate-box-top">
+                <span class="rate-box-label">Standard Rate</span>
+              </div>
               <span class="rate-box-total" id="stdTotal">$0</span>
               <span class="rate-box-sub" id="stdSub"></span>
-            </div>
-            <div class="rate-box savings">
-              <span class="rate-box-label">Direct Savings</span>
-              <span class="rate-box-total" id="directSavingsTotal">$0</span>
-              <span class="rate-box-sub" id="customSavingsSub"></span>
             </div>
           </div>
         </div>
@@ -2831,16 +2834,22 @@ class CombinedPricingCalendarBuilder:
     const directSavings = Math.max(0, stdTotal - directTotal);
     const customSavings = Math.max(0, stdTotal - customTotal);
 
-    document.getElementById("quoteDetails").innerHTML = `<strong>${{formatDisplayDate(checkInDate)}} &rarr; ${{formatDisplayDate(checkOutDate)}}</strong> &middot; ${{nights}} ${{nights === 1 ? "Night" : "Nights"}} &middot; Includes $${{CLEANING_FEE}} cleaning fee`;
+    document.getElementById("quoteDetails").innerHTML = `<strong>${{formatDisplayDate(checkInDate)}} &mdash; ${{formatDisplayDate(checkOutDate)}}</strong> &middot; ${{nights}} ${{nights === 1 ? "Night" : "Nights"}} &middot; Includes $${{CLEANING_FEE}} cleaning fee`;
     document.getElementById("customTotal").innerText = `$${{customTotal.toLocaleString()}}`;
     document.getElementById("customSub").innerText = `$${{customSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean`;
+    const customSavePill = document.getElementById("customSavePill");
+    customSavePill.innerText = `Save $${{customSavings.toLocaleString()}} vs. Standard`;
+    customSavePill.style.display = customSavings > 0 ? "inline-block" : "none";
+
     document.getElementById("directBoxLabel").innerText = `Direct Rate (${{formatPctLabel(activeDirectPct)}}% Off)`;
     document.getElementById("directTotal").innerText = `$${{directTotal.toLocaleString()}}`;
     document.getElementById("directSub").innerText = `$${{directSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean`;
+    const directSavePill = document.getElementById("directSavePill");
+    directSavePill.innerText = `Save $${{directSavings.toLocaleString()}} vs. Standard`;
+    directSavePill.style.display = directSavings > 0 ? "inline-block" : "none";
+
     document.getElementById("stdTotal").innerText = `$${{stdTotal.toLocaleString()}}`;
     document.getElementById("stdSub").innerText = `$${{stdSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean`;
-    document.getElementById("directSavingsTotal").innerText = `$${{directSavings.toLocaleString()}}`;
-    document.getElementById("customSavingsSub").innerText = `Custom saves $${{customSavings.toLocaleString()}}`;
   }}
   function renderCalendar() {{
     const year = current.getFullYear(), month = current.getMonth();

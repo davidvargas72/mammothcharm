@@ -58,11 +58,18 @@
 
   .bookings-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
   .booking-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--slate-50); flex-wrap: wrap; gap: 12px; }
+  .booking-item.past { opacity: 0.72; }
+  .list-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .past-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; user-select: none; }
+  .past-toggle input { width: 15px; height: 15px; accent-color: var(--cyan-600); cursor: pointer; }
   .b-info { display: flex; flex-direction: column; gap: 3px; }
-  .b-label { font-size: 1rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 8px; }
+  .b-label { font-size: 1rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .b-type { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; }
   .b-type.direct { background: #dcfce7; color: #166534; }
   .b-type.owner { background: #e0f2fe; color: #0369a1; }
+  .b-status { font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+  .b-status.live { background: #16a34a; color: #ffffff; }
+  .b-status.past { background: #e2e8f0; color: #475569; }
   .b-dates { font-size: 0.88rem; color: var(--slate-700); font-weight: 600; }
   .b-actions { display: flex; gap: 8px; }
   .btn-sm { padding: 6px 12px; border-radius: 5px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
@@ -158,8 +165,14 @@
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-        <h2 class="card-title" style="margin:0;">Active Direct Bookings</h2>
-        <button class="btn-sm btn-edit" onclick="loadBookingsFromGitHub()">&#8635; Refresh List</button>
+        <h2 class="card-title" id="listHeader" style="margin:0;">Active Direct Bookings</h2>
+        <div class="list-controls">
+          <label class="past-toggle">
+            <input type="checkbox" id="showPastToggle" onchange="renderBookingsList()">
+            Show Past Stays
+          </label>
+          <button class="btn-sm btn-edit" onclick="loadBookingsFromGitHub()">&#8635; Refresh List</button>
+        </div>
       </div>
       <p class="card-sub" style="margin-bottom:14px;">Back-to-back stays listed here are kept separate so Same-Day Turnovers always appear on your Cleaning Schedule.</p>
 
@@ -278,23 +291,45 @@
     return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
   }
 
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
   function renderBookingsList() {
     const container = document.getElementById("bookingsContainer");
-    if (!currentBookings || currentBookings.length === 0) {
-      container.innerHTML = `<div style="color:var(--slate-500); font-size:0.9rem; padding:8px 0;">No manual direct bookings or owner stays currently scheduled.</div>`;
+    const showPastEl = document.getElementById("showPastToggle");
+    const showPast = Boolean(showPastEl && showPastEl.checked);
+    const todayStr = getTodayStr();
+    const listHeader = document.getElementById("listHeader");
+    if (listHeader) {
+      listHeader.innerText = showPast ? "All Direct Bookings (Including Past)" : "Active Direct Bookings";
+    }
+
+    const indexed = (currentBookings || []).map((b, idx) => ({ b, idx }));
+    const visible = showPast ? indexed : indexed.filter(item => item.b.end >= todayStr);
+
+    if (visible.length === 0) {
+      container.innerHTML = `<div style="color:var(--slate-500); font-size:0.9rem; padding:8px 0;">${showPast ? "No direct bookings currently recorded." : "No active or upcoming direct bookings currently scheduled."}</div>`;
       return;
     }
 
-    container.innerHTML = currentBookings.map((b, idx) => {
+    container.innerHTML = visible.map(({ b, idx }) => {
       const isOwner = (b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
       const badgeClass = isOwner ? "owner" : "direct";
       const badgeText = isOwner ? "Owner Stay" : "Guest Stay";
+      const isPast = b.end < todayStr;
+      const isLive = b.start <= todayStr && todayStr < b.end;
+      const statusChip = isLive
+        ? `<span class="b-status live">In Progress</span>`
+        : (isPast ? `<span class="b-status past">Past</span>` : "");
       return `
-        <div class="booking-item">
+        <div class="booking-item${isPast ? " past" : ""}">
           <div class="b-info">
             <div class="b-label">
               <span>${b.label}</span>
               <span class="b-type ${badgeClass}">${badgeText}</span>
+              ${statusChip}
             </div>
             <div class="b-dates">
               Check-In: ${formatReadableDate(b.start)} &rarr; Check-Out: ${formatReadableDate(b.end)}
