@@ -1,0 +1,51 @@
+name: PriceLabs Daily Pricing Sync
+
+on:
+  schedule:
+    - cron: '0 */1 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'pricelabs_sync.py'
+      - 'direct_bookings.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calendar-sync
+  cancel-in-progress: true
+
+jobs:
+  sync-pricing:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests boto3
+
+      - name: Run PriceLabs Calendar Sync
+        env:
+          PRICELABS_API_KEY: ${{ secrets.PRICELABS_API_KEY }}
+          PRICELABS_LISTING_ID: ${{ secrets.PRICELABS_LISTING_ID }}
+          PRICELABS_PMS_NAME: ${{ secrets.PRICELABS_PMS_NAME }}
+          OUTPUT_ICS_FILENAME: 'pricelabs_pricing.ics'
+        run: |
+          python pricelabs_sync.py
+
+      - name: Commit and push updated calendar
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add calendar.html calendar_discounted.html calendar_cleaner.html all_bookings.html pricing.html *.ics
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Automated update of calendars and iCal feeds" && git pull --rebase origin main && git push)
