@@ -48,6 +48,7 @@ AIRBNB_ICAL_URL = os.getenv(
 )
 
 MANUAL_BOOKINGS_FILE = "direct_bookings.json"
+CLEANING_STATUS_FILE = "cleaning_status.json"
 OUTPUT_DIRECT_BOOKINGS_ICS = "direct_bookings.ics"
 
 OUTPUT_STANDARD_FILENAME = os.getenv("OUTPUT_ICS_FILENAME", "pricelabs_pricing.ics")
@@ -1052,6 +1053,17 @@ class CleanerCalendarBuilder:
             holiday_map.update(calculate_us_holidays(y))
         holidays_json = json.dumps(holiday_map)
 
+        cleaning_status_data: Dict[str, Any] = {}
+        if os.path.exists(CLEANING_STATUS_FILE):
+            try:
+                with open(CLEANING_STATUS_FILE, "r", encoding="utf-8") as cf:
+                    loaded_cs = json.load(cf)
+                if isinstance(loaded_cs, dict):
+                    cleaning_status_data = loaded_cs
+            except Exception as e:
+                logger.warning(f"Failed to read {CLEANING_STATUS_FILE}: {e}")
+        cleaning_status_json = json.dumps(cleaning_status_data)
+
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1083,12 +1095,23 @@ class CleanerCalendarBuilder:
   .window-row {{ display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; gap: 10px; flex-wrap: wrap; }}
   .window-row.urgent {{ background: #fffbeb; border: 1.5px solid #f59e0b; }}
   .window-row.ready {{ background: #f0fdf4; border: 1.5px solid #22c55e; }}
+  .window-row.cleaned {{ background: #f1f5f9; border: 1px solid #cbd5e1; }}
   .win-badge {{ font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }}
   .win-badge.urgent {{ background: #f59e0b; color: #0f172a; }}
   .win-badge.ready {{ background: #16a34a; color: #ffffff; }}
+  .win-badge.cleaned {{ background: #0f766e; color: #ffffff; }}
   .win-badge.normal {{ background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }}
   .win-details {{ font-size: 0.86rem; color: #1e293b; font-weight: 600; flex: 1; min-width: 200px; }}
+  .win-right {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
   .win-meta {{ font-size: 0.78rem; color: #475569; font-weight: 700; white-space: nowrap; }}
+  .win-action-btn {{ border: 1px solid #0f766e; background: #ffffff; color: #0f766e; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }}
+  .win-action-btn:hover {{ background: #0f766e; color: #ffffff; }}
+  .win-action-btn.undo {{ border-color: #94a3b8; color: #475569; }}
+  .win-action-btn.undo:hover {{ background: #475569; color: #ffffff; }}
+  .win-action-btn:disabled {{ opacity: 0.55; cursor: wait; }}
+  .clean-toast {{ display: none; margin: 10px 16px 0; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }}
+  .clean-toast.ok {{ display: block; background: #f0fdf4; color: #166534; border: 1px solid #86efac; }}
+  .clean-toast.err {{ display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }}
   .cal-container {{ width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); background: #ffffff; }}
   .cal-header {{ display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #0f172a; color: #ffffff; }}
   .cal-title {{ font-size: 1.35rem; font-weight: 800; margin: 0; color: #ffffff; letter-spacing: -0.01em; }}
@@ -1193,6 +1216,7 @@ class CleanerCalendarBuilder:
     <div class="windows-header">
       <h2 class="windows-title" id="windowsTitle">Cleaning Schedule</h2>
     </div>
+    <div id="cleanToast" class="clean-toast"></div>
     <div class="windows-list" id="windowsList"></div>
   </div>
 
@@ -1228,6 +1252,13 @@ class CleanerCalendarBuilder:
   const upcomingWindows = {windows_json};
   const holidayCatalog = {holidays_json};
   const updatedText = {updated_json};
+  const initialCleaningStatus = {cleaning_status_json};
+  const GITHUB_OWNER = "davidvargas72";
+  const GITHUB_REPO = "mammothcharm";
+  const CLEANING_STATUS_PATH = "cleaning_status.json";
+  let cleaningStatus = Object.assign({{}}, initialCleaningStatus);
+  let cleaningStatusSha = null;
+  let toastTimer = null;
   const dataMap = {{}};
   rawData.forEach(item => {{ dataMap[item.date] = item; }});
 
@@ -1253,10 +1284,18 @@ class CleanerCalendarBuilder:
       sameDayTodayBadge: "SAME-DAY TODAY",
       dueTodayBadge: "DUE TODAY",
       readyToCleanBadge: "READY TO CLEAN",
+      cleanedBadge: "CLEANED \u2713",
       sameDayClean: "Clean between",
       sameDayMeta: "Guests Check-In at 4 pm",
       dueTodayMeta: "Guests Check-In today at 4 pm",
       cleanByMeta: (dateText) => `Clean by ${{dateText}} at 4 pm`,
+      cleanedMeta: "Cleaned & Ready",
+      cleanedBeforeMeta: (dateText) => `Cleaned \u00b7 Check-In ${{dateText}} at 4 pm`,
+      markCleanedBtn: "Mark Cleaned \u2713",
+      undoCleanedBtn: "Undo",
+      savingBtn: "Saving...",
+      toastCleaned: "Marked as CLEANED. All viewers will see the update within ~30 seconds.",
+      toastUndone: "Reverted to Ready to Clean. All viewers will see the update within ~30 seconds.",
       dayWindowBadge: (n) => `${{n}}-DAY WINDOW`,
       checkOutLabel: "Check-Out:",
       checkInLabel: "Check-In:",
@@ -1290,10 +1329,18 @@ class CleanerCalendarBuilder:
       sameDayTodayBadge: "HOY MISMO D\u00cdA",
       dueTodayBadge: "VENCE HOY",
       readyToCleanBadge: "LISTO PARA LIMPIAR",
+      cleanedBadge: "LIMPIO \u2713",
       sameDayClean: "Limpiar entre",
       sameDayMeta: "Hu\u00e9spedes entran a las 4 pm",
       dueTodayMeta: "Hu\u00e9spedes entran hoy a las 4 pm",
       cleanByMeta: (dateText) => `Limpiar antes del ${{dateText}} a las 4 pm`,
+      cleanedMeta: "Limpio y Listo",
+      cleanedBeforeMeta: (dateText) => `Limpio \u00b7 Entrada ${{dateText}} a las 4 pm`,
+      markCleanedBtn: "Marcar Limpio \u2713",
+      undoCleanedBtn: "Deshacer",
+      savingBtn: "Guardando...",
+      toastCleaned: "Marcado como LIMPIO. Todos ver\u00e1n el cambio en ~30 segundos.",
+      toastUndone: "Revertido a Listo para Limpiar. Todos ver\u00e1n el cambio en ~30 segundos.",
       dayWindowBadge: (n) => `VENTANA DE ${{n}} ${{n === 1 ? "D\u00cdA" : "D\u00cdAS"}}`,
       checkOutLabel: "Salida:",
       checkInLabel: "Entrada:",
@@ -1390,10 +1437,128 @@ class CleanerCalendarBuilder:
     renderWindowsList();
     renderCalendar();
   }}
+  function getAdminPat() {{
+    try {{ return localStorage.getItem("mc_admin_pat") || ""; }} catch (e) {{ return ""; }}
+  }}
+  function isAdminMode() {{
+    try {{ return (window.self === window.top) && Boolean(getAdminPat()); }} catch (e) {{ return false; }}
+  }}
+  function showCleanToast(msg, isError) {{
+    const el = document.getElementById("cleanToast");
+    if (!el) return;
+    el.className = "clean-toast " + (isError ? "err" : "ok");
+    el.innerText = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {{ el.className = "clean-toast"; }}, 6000);
+  }}
+  async function loadCleaningStatus() {{
+    const pat = isAdminMode() ? getAdminPat() : "";
+    try {{
+      if (pat) {{
+        const url = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{CLEANING_STATUS_PATH}}?t=${{Date.now()}}`;
+        const res = await fetch(url, {{
+          headers: {{ "Authorization": `Bearer ${{pat}}`, "Accept": "application/vnd.github+json" }}
+        }});
+        if (res.status === 404) {{
+          cleaningStatus = {{}};
+          cleaningStatusSha = null;
+          renderWindowsList();
+          return;
+        }}
+        if (res.ok) {{
+          const data = await res.json();
+          cleaningStatusSha = data.sha;
+          const decoded = atob(data.content.replace(/\n/g, ""));
+          const parsed = JSON.parse(decoded || "{{}}");
+          if (parsed && typeof parsed === "object") cleaningStatus = parsed;
+          renderWindowsList();
+        }}
+      }} else {{
+        const res = await fetch(`${{CLEANING_STATUS_PATH}}?t=${{Date.now()}}`);
+        if (res.ok) {{
+          const parsed = await res.json();
+          if (parsed && typeof parsed === "object") {{
+            cleaningStatus = parsed;
+            renderWindowsList();
+          }}
+        }}
+      }}
+    }} catch (e) {{}}
+  }}
+  async function toggleCleaned(checkoutDate, btnEl) {{
+    if (!isAdminMode()) return;
+    const pat = getAdminPat();
+    const t = I18N[currentLang];
+    if (btnEl) {{ btnEl.disabled = true; btnEl.innerText = t.savingBtn; }}
+    try {{
+      // Fetch latest file SHA first to prevent multi-device conflicts
+      const getUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{CLEANING_STATUS_PATH}}?t=${{Date.now()}}`;
+      const getRes = await fetch(getUrl, {{
+        headers: {{ "Authorization": `Bearer ${{pat}}`, "Accept": "application/vnd.github+json" }}
+      }});
+      let latestStatus = Object.assign({{}}, cleaningStatus);
+      let latestSha = cleaningStatusSha;
+      if (getRes.status === 404) {{
+        latestStatus = {{}};
+        latestSha = null;
+      }} else if (getRes.ok) {{
+        const data = await getRes.json();
+        latestSha = data.sha;
+        const decoded = atob(data.content.replace(/\n/g, ""));
+        latestStatus = JSON.parse(decoded || "{{}}") || {{}};
+      }} else {{
+        throw new Error(`GitHub API error (${{getRes.status}}). Sign in again via Admin.`);
+      }}
+
+      const wasCleaned = Boolean(latestStatus[checkoutDate] && latestStatus[checkoutDate].cleaned);
+      if (wasCleaned) {{
+        delete latestStatus[checkoutDate];
+      }} else {{
+        latestStatus[checkoutDate] = {{ cleaned: true, updated_at: new Date().toISOString() }};
+      }}
+
+      // Prune entries older than 60 days to keep cleaning_status.json compact
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 60);
+      const cutoffStr = `${{cutoff.getFullYear()}}-${{String(cutoff.getMonth() + 1).padStart(2, '0')}}-${{String(cutoff.getDate()).padStart(2, '0')}}`;
+      Object.keys(latestStatus).forEach(k => {{ if (k < cutoffStr) delete latestStatus[k]; }});
+
+      const jsonStr = JSON.stringify(latestStatus, null, 2) + "\n";
+      const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+      const payload = {{
+        message: wasCleaned ? `Undo cleaned status for ${{checkoutDate}}` : `Mark ${{checkoutDate}} turnover as cleaned`,
+        content: base64Content
+      }};
+      if (latestSha) payload.sha = latestSha;
+
+      const putUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{CLEANING_STATUS_PATH}}`;
+      const putRes = await fetch(putUrl, {{
+        method: "PUT",
+        headers: {{
+          "Authorization": `Bearer ${{pat}}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        }},
+        body: JSON.stringify(payload)
+      }});
+      if (!putRes.ok) {{
+        const errData = await putRes.json().catch(() => ({{}}));
+        throw new Error(errData.message || `Failed to save status (${{putRes.status}})`);
+      }}
+      const result = await putRes.json();
+      cleaningStatusSha = result.content.sha;
+      cleaningStatus = latestStatus;
+      renderWindowsList();
+      showCleanToast(wasCleaned ? t.toastUndone : t.toastCleaned, false);
+    }} catch (err) {{
+      showCleanToast("Error: " + err.message, true);
+      renderWindowsList();
+    }}
+  }}
   function renderWindowsList() {{
     const t = I18N[currentLang];
     const container = document.getElementById("windowsList");
     const todayStr = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-${{String(now.getDate()).padStart(2, '0')}}`;
+    const adminOn = isAdminMode();
     const activeWindows = (upcomingWindows || []).filter(w => {{
       if (w.type === "SAME_DAY") return w.checkout_date >= todayStr;
       if (w.type === "WINDOW") return w.next_checkin_date >= todayStr;
@@ -1404,23 +1569,39 @@ class CleanerCalendarBuilder:
       return;
     }}
     container.innerHTML = activeWindows.map(w => {{
+      const isCleaned = Boolean(cleaningStatus && cleaningStatus[w.checkout_date] && cleaningStatus[w.checkout_date].cleaned);
+      const canToggle = adminOn && (w.checkout_date <= todayStr || isCleaned);
+      const actionBtn = canToggle
+        ? `<button type="button" class="win-action-btn${{isCleaned ? " undo" : ""}}" onclick="toggleCleaned('${{w.checkout_date}}', this)">${{isCleaned ? t.undoCleanedBtn : t.markCleanedBtn}}</button>`
+        : "";
+
+      if (isCleaned) {{
+        const detailsHtml = w.type === "SAME_DAY"
+          ? `<strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} <strong>10 am &ndash; 4 pm</strong>`
+          : (w.type === "WINDOW"
+            ? `<strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm`
+            : `<strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; ${{t.openAfterward}}`);
+        const metaHtml = w.next_checkin_date ? t.cleanedBeforeMeta(formatShortDate(w.next_checkin_date)) : t.cleanedMeta;
+        return `<div class="window-row cleaned"><span class="win-badge cleaned">${{t.cleanedBadge}}</span><div class="win-details">${{detailsHtml}}</div><div class="win-right"><span class="win-meta">${{metaHtml}}</span>${{actionBtn}}</div></div>`;
+      }}
+
       if (w.type === "SAME_DAY") {{
         const badge = (w.checkout_date === todayStr) ? t.sameDayTodayBadge : t.sameDayBadge;
         const meta = (w.checkout_date === todayStr) ? t.dueTodayMeta : t.sameDayMeta;
-        return `<div class="window-row urgent"><span class="win-badge urgent">${{badge}}</span><div class="win-details"><strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} <strong>10 am &ndash; 4 pm</strong></div><span class="win-meta">${{meta}}</span></div>`;
+        return `<div class="window-row urgent"><span class="win-badge urgent">${{badge}}</span><div class="win-details"><strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} <strong>10 am &ndash; 4 pm</strong></div><div class="win-right"><span class="win-meta">${{meta}}</span>${{actionBtn}}</div></div>`;
       }} else if (w.type === "WINDOW") {{
         if (w.next_checkin_date === todayStr) {{
-          return `<div class="window-row urgent"><span class="win-badge urgent">${{t.dueTodayBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><span class="win-meta">${{t.dueTodayMeta}}</span></div>`;
+          return `<div class="window-row urgent"><span class="win-badge urgent">${{t.dueTodayBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><div class="win-right"><span class="win-meta">${{t.dueTodayMeta}}</span>${{actionBtn}}</div></div>`;
         }} else if (w.checkout_date <= todayStr && todayStr < w.next_checkin_date) {{
-          return `<div class="window-row ready"><span class="win-badge ready">${{t.readyToCleanBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><span class="win-meta">${{t.cleanByMeta(formatShortDate(w.next_checkin_date))}}</span></div>`;
+          return `<div class="window-row ready"><span class="win-badge ready">${{t.readyToCleanBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><div class="win-right"><span class="win-meta">${{t.cleanByMeta(formatShortDate(w.next_checkin_date))}}</span>${{actionBtn}}</div></div>`;
         }}
-        return `<div class="window-row"><span class="win-badge normal">${{t.dayWindowBadge(w.gap_days)}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><span class="win-meta">${{t.daysAvailableMeta(w.gap_days)}}</span></div>`;
+        return `<div class="window-row"><span class="win-badge normal">${{t.dayWindowBadge(w.gap_days)}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><div class="win-right"><span class="win-meta">${{t.daysAvailableMeta(w.gap_days)}}</span>${{actionBtn}}</div></div>`;
       }} else {{
         const isReady = w.checkout_date <= todayStr;
         const rowCls = isReady ? "window-row ready" : "window-row";
         const badgeCls = isReady ? "win-badge ready" : "win-badge normal";
         const badgeTxt = isReady ? t.readyToCleanBadge : t.openWindowBadge;
-        return `<div class="${{rowCls}}"><span class="${{badgeCls}}">${{badgeTxt}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; ${{t.openAfterward}}</div><span class="win-meta">${{t.flexibleClean}}</span></div>`;
+        return `<div class="${{rowCls}}"><span class="${{badgeCls}}">${{badgeTxt}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; ${{t.openAfterward}}</div><div class="win-right"><span class="win-meta">${{t.flexibleClean}}</span>${{actionBtn}}</div></div>`;
       }}
     }}).join("");
   }}
@@ -1509,6 +1690,7 @@ class CleanerCalendarBuilder:
     }}
   }} catch (e) {{}}
   applyLanguage();
+  loadCleaningStatus();
 </script>
 </body>
 </html>"""
