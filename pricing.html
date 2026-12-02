@@ -101,10 +101,44 @@
     } catch (e) {}
   }
 
-  function bindAutoResize(frame, baseSrc) {
+  let isSyncing = false;
+
+  function wireFrameSync(sourceFrame, peerFrame) {
+    try {
+      const win = sourceFrame.contentWindow;
+      if (!win || win.__mcSynced) return;
+      win.__mcSynced = true;
+
+      ["changeMonth", "goToday", "handleDayClick", "clearSelection"].forEach(fnName => {
+        const origFn = win[fnName];
+        if (typeof origFn !== "function") return;
+        win[fnName] = function(...args) {
+          const result = origFn.apply(this, args);
+          if (!isSyncing) {
+            isSyncing = true;
+            try {
+              const peerWin = peerFrame.contentWindow;
+              if (peerWin && typeof peerWin[fnName] === "function") {
+                peerWin[fnName].apply(peerWin, args);
+              }
+            } catch (e) {}
+            finally {
+              isSyncing = false;
+            }
+            syncFrameHeight(sourceFrame);
+            syncFrameHeight(peerFrame);
+          }
+          return result;
+        };
+      });
+    } catch (e) {}
+  }
+
+  function bindAutoResize(frame, peerFrame, baseSrc) {
     frame.src = `${baseSrc}?t=${Date.now()}`;
     frame.addEventListener("load", () => {
       syncFrameHeight(frame);
+      wireFrameSync(frame, peerFrame);
       try {
         const doc = frame.contentDocument || frame.contentWindow.document;
         if (doc && doc.body) {
@@ -124,8 +158,8 @@
 
   const discountedFrame = document.getElementById("discountedFrame");
   const standardFrame = document.getElementById("standardFrame");
-  bindAutoResize(discountedFrame, "calendar_discounted.html");
-  bindAutoResize(standardFrame, "calendar.html");
+  bindAutoResize(discountedFrame, standardFrame, "calendar_discounted.html");
+  bindAutoResize(standardFrame, discountedFrame, "calendar.html");
 
   window.addEventListener("resize", () => {
     syncFrameHeight(discountedFrame);
