@@ -1468,7 +1468,7 @@ class CleanerCalendarBuilder:
         if (res.ok) {{
           const data = await res.json();
           cleaningStatusSha = data.sha;
-          const decoded = atob(data.content.replace(/\n/g, ""));
+          const decoded = atob(data.content.replace(/\\n/g, ""));
           const parsed = JSON.parse(decoded || "{{}}");
           if (parsed && typeof parsed === "object") cleaningStatus = parsed;
           renderWindowsList();
@@ -1504,7 +1504,7 @@ class CleanerCalendarBuilder:
       }} else if (getRes.ok) {{
         const data = await getRes.json();
         latestSha = data.sha;
-        const decoded = atob(data.content.replace(/\n/g, ""));
+        const decoded = atob(data.content.replace(/\\n/g, ""));
         latestStatus = JSON.parse(decoded || "{{}}") || {{}};
       }} else {{
         throw new Error(`GitHub API error (${{getRes.status}}). Sign in again via Admin.`);
@@ -1522,7 +1522,7 @@ class CleanerCalendarBuilder:
       const cutoffStr = `${{cutoff.getFullYear()}}-${{String(cutoff.getMonth() + 1).padStart(2, '0')}}-${{String(cutoff.getDate()).padStart(2, '0')}}`;
       Object.keys(latestStatus).forEach(k => {{ if (k < cutoffStr) delete latestStatus[k]; }});
 
-      const jsonStr = JSON.stringify(latestStatus, null, 2) + "\n";
+      const jsonStr = JSON.stringify(latestStatus, null, 2) + "\\n";
       const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
       const payload = {{
         message: wasCleaned ? `Undo cleaned status for ${{checkoutDate}}` : `Mark ${{checkoutDate}} turnover as cleaned`,
