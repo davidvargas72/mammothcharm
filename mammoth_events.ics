@@ -4,62 +4,6 @@ PRODID:-//Mika Data Solutions//Mammoth Mountain Events//EN
 X-WR-CALNAME:Mammoth Mountain Events
 X-WR-TIMEZONE:America/Los_Angeles
 BEGIN:VEVENT
-SUMMARY:Far West Masters Camp & Opener\, 2 GS
-DTSTART;VALUE=DATE:20261201
-DTEND;VALUE=DATE:20261207
-UID:farwestmasterscampopener2gs-20261201@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 1 (8:00 AM) - Dec 6 (4:00 PM)\n\nDetails: Dec
-  1 Tue Far West Masters Camp & Opener\, 2 GS Dec 1 / 8:00 AM - Dec 6 / 4:0
- 0 PM Kick-start the race season at the Masters Race Camp\, followed by the
-  Masters Opener GS. This event is open to the public. Masters Opener\n\nEv
- ent Link: https://www.mammothmountain.com/things-to-do/events/race-departm
- ent/dec-01-masters-camp-and-opener
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
- c-01-masters-camp-and-opener
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Carv Sessions
-DTSTART;VALUE=DATE:20261205
-DTEND;VALUE=DATE:20261207
-UID:carvsessions-20261205@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 5 (8:30 AM) - Dec 6 (4:00 PM)\n\nDetails: Dec
-  5 Sat Carv Sessions Dec 5 / 8:30 AM - Dec 6 / 4:00 PM Meet the Carv team 
- at Mammoth and discover how real-time\, personalized coaching can elevate 
- your skiing. Carv Sessions\n\nEvent Link: https://www.mammothmountain.com/
- things-to-do/events/carv-sessions/dec-05
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/carv-sessions/dec-
- 05
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Kids Ski Free Week
-DTSTART;VALUE=DATE:20261205
-DTEND;VALUE=DATE:20261212
-UID:kidsskifreeweek-20261205@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 5 (8:30 AM) - Dec 11 (4:00 PM)\n\nDetails: De
- c 5 Sat Kids Ski Free Week Dec 5 / 8:30 AM - Dec 11 / 4:00 PM Children 12 
- and under ski free at Mammoth Mountain during Kids Ski Free Week in Decemb
- er. KIDS SKI FREE WEEK\n\nEvent Link: https://www.mammothmountain.com/plan
- -your-trip/deals-and-packages/kids-ski-free-week
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/plan-your-trip/deals-and-packages/kids
- -ski-free-week
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Night of Lights
-DTSTART;VALUE=DATE:20261212
-DTEND;VALUE=DATE:20261213
-UID:nightoflights-20261212@mikadatasolutions.com
-DESCRIPTION:Event Hours: 5:00 PM - 10:00 PM\n\nDetails: Dec 12 Sat Night o
- f Lights Dec 12 / 5:00 PM - 10:00 PM Celebrate the magic of the holiday se
- asons with live music\, fireworks\, kids activities and more. Night of Lig
- hts\n\nEvent Link: https://www.mammothmountain.com/things-to-do/events/nig
- ht-of-lights
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/night-of-lights
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:WR FIS Open\, 2 SL / 2 GS
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261219
@@ -74,18 +18,18 @@ URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
  c-15-wr-fis-open
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:June Mountain Opening Day
-DTSTART;VALUE=DATE:20261219
+SUMMARY:Meet Santa and Woolly
+DTSTART;VALUE=DATE:20261218
 DTEND;VALUE=DATE:20261220
-UID:junemountainopeningday-20261219@mikadatasolutions.com
-DESCRIPTION:Event Hours: 7:30 AM - 4:00 PM\n\nDetails: Dec 19 Sat June Mou
- ntain Opening Day Dec 19 / 7:30 AM - 4:00 PM Join all the fun as June Moun
- tain opens for the 25/26 winter season. Kids ski and ride free. June Mount
- ain Opening Day\n\nEvent Link: https://www.mammothmountain.com/things-to-d
- o/events/june-mountain-opening-day
+UID:meetsantaandwoolly-20261218@mikadatasolutions.com
+DESCRIPTION:Event Hours: Dec 18 (3:00 PM) - Dec 19 (5:00 PM)\n\nDetails: D
+ ec 18 Fri Meet Santa and Woolly Dec 18 / 3:00 PM - Dec 19 / 5:00 PM Meet S
+ anta at Woolly’s Adventure Summit and enjoy snowy adventures\, s’mores
+ \, hot cocoa\, and festive family fun. Meet Santa & Woolly\n\nEvent Link: 
+ https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woolly
 LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/june-mountain-open
- ing-day
+URL:https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woo
+ lly
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Clifford Mann Classic FW Open\, 2 GS
@@ -101,20 +45,6 @@ DESCRIPTION:Event Hours: Dec 19 (8:00 AM) - Dec 20 (4:00 PM)\n\nDetails: D
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
  c-19-clifford-mann-classic
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Meet Santa and Woolly
-DTSTART;VALUE=DATE:20261219
-DTEND;VALUE=DATE:20261221
-UID:meetsantaandwoolly-20261219@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 19 (3:00 PM) - Dec 20 (5:00 PM)\n\nDetails: D
- ec 19 Sat Meet Santa and Woolly Dec 19 / 3:00 PM - Dec 20 / 5:00 PM Meet S
- anta at Woolly’s Adventure Summit and enjoy snowy adventures\, s’mores
- \, hot cocoa\, and festive family fun. Meet Santa & Woolly\n\nEvent Link: 
- https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woolly
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woo
- lly
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
