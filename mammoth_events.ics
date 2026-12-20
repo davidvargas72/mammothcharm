@@ -4,44 +4,31 @@ PRODID:-//Mika Data Solutions//Mammoth Mountain Events//EN
 X-WR-CALNAME:Mammoth Mountain Events
 X-WR-TIMEZONE:America/Los_Angeles
 BEGIN:VEVENT
-SUMMARY:WR FIS Open\, 2 SL / 2 GS
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261219
-UID:wrfisopen2sl2gs-20261215@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 15 (8:00 AM) - Dec 18 (4:00 PM)\n\nDetails: D
- ec 15 Tue WR FIS Open\, 2 SL / 2 GS Dec 15 / 8:00 AM - Dec 18 / 4:00 PM U.
- S. Ski and Snowboarding & Far West Skiing are hosting the WR FIS Open at M
- ammoth Mountain. WR FIS Open\n\nEvent Link: https://www.mammothmountain.co
- m/things-to-do/events/race-department/dec-15-wr-fis-open
+SUMMARY:Cancelled Clifford Mann Classic FW Open\, 2 GS
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261221
+UID:cancelledcliffordmannclassicfwopen2gs-20261219@mikadatasolutions.com
+DESCRIPTION:Event Hours: Dec 19 (8:00 AM) - Dec 20 (4:00 PM)\n\nDetails: D
+ ec 19 Sat Cancelled Clifford Mann Classic FW Open\, 2 GS Dec 19 / 8:00 AM 
+ - Dec 20 / 4:00 PM U.S. Ski and Snowboarding & Far West Skiing host the Cl
+ ifford Mann Classic ski race at Mammoth Mountain. Clifford Mann Classic\n
+ \nEvent Link: https://www.mammothmountain.com/things-to-do/events/race-dep
+ artment/dec-19-clifford-mann-classic
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
- c-15-wr-fis-open
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Meet Santa and Woolly
-DTSTART;VALUE=DATE:20261218
-DTEND;VALUE=DATE:20261220
-UID:meetsantaandwoolly-20261218@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 18 (3:00 PM) - Dec 19 (5:00 PM)\n\nDetails: D
- ec 18 Fri Meet Santa and Woolly Dec 18 / 3:00 PM - Dec 19 / 5:00 PM Meet S
- anta at Woolly’s Adventure Summit and enjoy snowy adventures\, s’mores
- \, hot cocoa\, and festive family fun. Meet Santa & Woolly\n\nEvent Link: 
- https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woolly
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/meet-santa-and-woo
- lly
+ c-19-clifford-mann-classic
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Clifford Mann Classic FW Open\, 2 GS
 DTSTART;VALUE=DATE:20261219
 DTEND;VALUE=DATE:20261221
 UID:cliffordmannclassicfwopen2gs-20261219@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 19 (8:00 AM) - Dec 20 (4:00 PM)\n\nDetails: D
- ec 19 Sat Clifford Mann Classic FW Open\, 2 GS Dec 19 / 8:00 AM - Dec 20 /
-  4:00 PM U.S. Ski and Snowboarding & Far West Skiing host the Clifford Man
- n Classic ski race at Mammoth Mountain. Clifford Mann Classic\n\nEvent Lin
- k: https://www.mammothmountain.com/things-to-do/events/race-department/dec
- -19-clifford-mann-classic
+DESCRIPTION:Event Hours: Dec 19 (8:00 AM) - Dec 20 (4:00 PM)\n\nDetails: C
+ lifford Mann Classic FW Open\, 2 GS Dec 19 / 8:00 AM - Dec 20 / 4:00 PM U.
+ S. Ski and Snowboarding & Far West Skiing host the Clifford Mann Classic s
+ ki race at Mammoth Mountain. Clifford Mann Classic\n\nEvent Link: https://
+ www.mammothmountain.com/things-to-do/events/race-department/dec-19-cliffor
+ d-mann-classic
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
  c-19-clifford-mann-classic
@@ -208,6 +195,20 @@ URL:https://www.mammothmountain.com/things-to-do/events/new-years-celebrat
  ion
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+UID:weekendaprsparty-20270101@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 1 Fri Weekend A
+ près Party Jan 1 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/jan-01
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-01
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
@@ -220,6 +221,20 @@ DESCRIPTION:Event Hours: 3:00 PM - 4:45 PM\n\nDetails: Jan 1 Fri Sunset Sn
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
  owshoe-tours
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+UID:weekendaprsparty-20270102@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 2 Sat Weekend A
+ près Party Jan 2 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/jan-02
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-02
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Unbound Series Slopestyle 1
@@ -252,6 +267,76 @@ URL:https://www.mammothmountain.com/things-to-do/events/race-department/ja
  n-08-minaret-challenge
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Après All Day with Athletic Brewing Co
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270110
+UID:aprsalldaywithathleticbrewingco-20270108@mikadatasolutions.com
+DESCRIPTION:Event Hours: Jan 8 (11:00 AM) - Jan 9 (4:00 PM)\n\nDetails: Ja
+ n 8 Fri Après All Day with Athletic Brewing Co. Jan 8 / 11:00 AM - Jan 9 
+ / 4:00 PM Stop by the Mill for free samples from Athletic Brewing Co\, dri
+ nk specials\, a DJ and more. Give Dry a Try\n\nEvent Link: https://www.mam
+ mothmountain.com/things-to-do/events/athletic-all-day
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/athletic-all-day
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+UID:weekendaprsparty-20270108@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 8 Fri Weekend A
+ près Party Jan 8 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/jan-08
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-08
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+UID:weekendaprsparty-20270109@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 9 Sat Weekend A
+ près Party Jan 9 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/jan-09
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-09
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+UID:woollysdanceparty-20270109@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Jan 9 Sat Woolly's 
+ Dance Party Jan 9 / 3:45 PM - 4:30 PM Join Woolly and friends from our Ski
+  & Snowboard School for music\, a dance party through The Village Plaza. A
+  must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link: 
+ https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/ja
+ n-09
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/jan-09
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+UID:weekendaprsparty-20270115@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 15 Fri Weekend 
+ Après Party Jan 15 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/jan-15
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-15
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Unbound Series Slopestyle 2
 DTSTART;VALUE=DATE:20270116
 DTEND;VALUE=DATE:20270117
@@ -267,6 +352,20 @@ URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/slo
  pestyle-2
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+UID:weekendaprsparty-20270116@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 16 Sat Weekend 
+ Après Party Jan 16 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/jan-16
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-16
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
 DTSTART;VALUE=DATE:20270116
 DTEND;VALUE=DATE:20270117
@@ -279,6 +378,21 @@ DESCRIPTION:Event Hours: 3:00 PM - 4:45 PM\n\nDetails: Jan 16 Sat Sunset S
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
  owshoe-tours
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+UID:woollysdanceparty-20270116@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Jan 16 Sat Woolly's
+  Dance Party Jan 16 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ jan-16
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/jan-16
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Woolly's After Hours
@@ -309,6 +423,20 @@ DESCRIPTION:Event Hours: 8:30 AM - 4:30 PM\n\nDetails: Jan 17 Sun Unbound
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/sla
  lom-gs-1
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+UID:weekendaprsparty-20270117@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 17 Sun Weekend 
+ Après Party Jan 17 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/jan-17
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-17
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
@@ -385,6 +513,20 @@ URL:https://www.mammothmountain.com/things-to-do/events/race-department/ja
  n-22-masters-dave-mccoy-memorial
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+UID:weekendaprsparty-20270122@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 22 Fri Weekend 
+ Après Party Jan 22 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/jan-22
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-22
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:LA Kings Watch Party
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
@@ -398,6 +540,49 @@ DESCRIPTION:Event Hours: 1:30 PM - 4:30 PM\n\nDetails: Jan 23 Sat LA Kings
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/la-kings-watch-par
  ty
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+UID:weekendaprsparty-20270123@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 23 Sat Weekend 
+ Après Party Jan 23 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/jan-23
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-23
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+UID:woollysdanceparty-20270123@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Jan 23 Sat Woolly's
+  Dance Party Jan 23 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ jan-23
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/jan-23
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+UID:weekendaprsparty-20270129@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 29 Fri Weekend 
+ Après Party Jan 29 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/jan-29
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-29
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Unbound Series Slalom & Giant Slalom 2
@@ -429,6 +614,35 @@ URL:https://www.mammothmountain.com/things-to-do/events/carv-sessions/jan-
  30
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+UID:weekendaprsparty-20270130@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Jan 30 Sat Weekend 
+ Après Party Jan 30 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/jan-30
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/jan-30
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+UID:woollysdanceparty-20270130@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Jan 30 Sat Woolly's
+  Dance Party Jan 30 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ jan-30
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/jan-30
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Ikon Pass Holder Early Ups Presented by AG1
 DTSTART;VALUE=DATE:20270131
 DTEND;VALUE=DATE:20270201
@@ -458,6 +672,20 @@ URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/hal
  fpipe-1
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+UID:weekendaprsparty-20270205@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 5 Fri Weekend A
+ près Party Feb 5 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/feb-05
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-05
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Unbound Series Slopestyle 3
 DTSTART;VALUE=DATE:20270206
 DTEND;VALUE=DATE:20270207
@@ -471,6 +699,78 @@ DESCRIPTION:Event Hours: 8:30 AM - 4:30 PM\n\nDetails: Feb 6 Sat Unbound S
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/slo
  pestyle-3
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+UID:weekendaprsparty-20270206@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 6 Sat Weekend A
+ près Party Feb 6 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/feb-06
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-06
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+UID:woollysdanceparty-20270206@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Feb 6 Sat Woolly's 
+ Dance Party Feb 6 / 3:45 PM - 4:30 PM Join Woolly and friends from our Ski
+  & Snowboard School for music\, a dance party through The Village Plaza. A
+  must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link: 
+ https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/fe
+ b-06
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/feb-06
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+UID:weekendaprsparty-20270212@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 12 Fri Weekend 
+ Après Party Feb 12 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/feb-12
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-12
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+UID:weekendaprsparty-20270213@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 13 Sat Weekend 
+ Après Party Feb 13 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/feb-13
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-13
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+UID:woollysdanceparty-20270213@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Feb 13 Sat Woolly's
+  Dance Party Feb 13 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ feb-13
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/feb-13
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
@@ -500,6 +800,20 @@ DESCRIPTION:Event Hours: 8:30 AM - 4:30 PM\n\nDetails: Feb 14 Sun Unbound
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/hal
  fpipe-2
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270215
+UID:weekendaprsparty-20270214@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 14 Sun Weekend 
+ Après Party Feb 14 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/feb-14
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-14
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
@@ -575,6 +889,20 @@ LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/arcteryx-academy
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+UID:weekendaprsparty-20270219@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 19 Fri Weekend 
+ Après Party Feb 19 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/feb-19
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-19
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
 DTSTART;VALUE=DATE:20270219
 DTEND;VALUE=DATE:20270220
@@ -603,6 +931,34 @@ DESCRIPTION:Event Hours: 8:30 AM - 4:30 PM\n\nDetails: Feb 20 Sat Unbound
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/hal
  fpipe-3
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Birthday Party
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+UID:woollysbirthdayparty-20270220@mikadatasolutions.com
+DESCRIPTION:Event Hours: 12:00 PM - 3:00 PM\n\nDetails: Feb 20 Sat Woolly'
+ s Birthday Party Feb 20 / 12:00 PM - 3:00 PM Join Woolly and friends from 
+ our Ski & Snowboard School to celebrate Woolly's Birthday. A must-attend k
+ ids event for all ages. Woolly's Dance Party\n\nEvent Link: https://www.ma
+ mmothmountain.com/things-to-do/events/woollys-dance-party/feb-20
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/feb-20
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+UID:weekendaprsparty-20270220@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 20 Sat Weekend 
+ Après Party Feb 20 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/feb-20
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-20
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
@@ -679,6 +1035,20 @@ URL:https://www.mammothmountain.com/things-to-do/events/unbound-series/boa
  rdercross-ski-cross-2
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+UID:weekendaprsparty-20270226@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 26 Fri Weekend 
+ Après Party Feb 26 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/feb-26
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-26
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Far West Sierra Cup\, 2 Big G
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270301
@@ -691,6 +1061,35 @@ DESCRIPTION:Event Hours: Feb 27 (8:00 AM) - Feb 28 (4:00 PM)\n\nDetails: F
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/race-department/fe
  b-28-sierra-cup
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+UID:weekendaprsparty-20270227@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Feb 27 Sat Weekend 
+ Après Party Feb 27 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/feb-27
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/feb-27
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+UID:woollysdanceparty-20270227@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Feb 27 Sat Woolly's
+  Dance Party Feb 27 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ feb-27
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/feb-27
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
@@ -722,6 +1121,20 @@ LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/jla-banked-slalom
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+UID:weekendaprsparty-20270305@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 5 Fri Weekend A
+ près Party Mar 5 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/mar-05
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-05
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Sunset Snowshoe Tour
 DTSTART;VALUE=DATE:20270305
 DTEND;VALUE=DATE:20270306
@@ -734,6 +1147,49 @@ DESCRIPTION:Event Hours: 4:00 PM - 4:45 PM\n\nDetails: Mar 5 Fri Sunset Sn
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
  owshoe-tours
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+UID:weekendaprsparty-20270306@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 6 Sat Weekend A
+ près Party Mar 6 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/mar-06
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-06
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+UID:woollysdanceparty-20270306@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Mar 6 Sat Woolly's 
+ Dance Party Mar 6 / 3:45 PM - 4:30 PM Join Woolly and friends from our Ski
+  & Snowboard School for music\, a dance party through The Village Plaza. A
+  must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link: 
+ https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/ma
+ r-06
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/mar-06
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+UID:weekendaprsparty-20270312@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 12 Fri Weekend 
+ Après Party Mar 12 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/mar-12
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-12
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Carv Sessions
@@ -750,6 +1206,78 @@ URL:https://www.mammothmountain.com/things-to-do/events/carv-sessions/mar-
  13
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+UID:weekendaprsparty-20270313@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 13 Sat Weekend 
+ Après Party Mar 13 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/mar-13
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-13
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270314
+DTEND;VALUE=DATE:20270315
+UID:woollysdanceparty-20270314@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Mar 14 Sun Woolly's
+  Dance Party Mar 14 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ mar-13
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/mar-13
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+UID:weekendaprsparty-20270319@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 19 Fri Weekend 
+ Après Party Mar 19 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/mar-19
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-19
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+UID:weekendaprsparty-20270320@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 20 Sat Weekend 
+ Après Party Mar 20 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/mar-20
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-20
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+UID:woollysdanceparty-20270320@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Mar 20 Sat Woolly's
+  Dance Party Mar 20 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ mar-20
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/mar-20
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Ikon Pass Holder Early Ups Presented by AG1
 DTSTART;VALUE=DATE:20270321
 DTEND;VALUE=DATE:20270322
@@ -762,6 +1290,49 @@ DESCRIPTION:Event Hours: 7:30 AM - 9:30 AM\n\nDetails: Mar 21 Sun Ikon Pas
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/ikon-pass-holder-e
  arly-ups/mar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+UID:weekendaprsparty-20270326@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 26 Fri Weekend 
+ Après Party Mar 26 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/mar-26
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-26
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+UID:weekendaprsparty-20270327@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Mar 27 Sat Weekend 
+ Après Party Mar 27 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/mar-27
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/mar-27
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Woolly's Dance Party
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+UID:woollysdanceparty-20270327@mikadatasolutions.com
+DESCRIPTION:Event Hours: 3:45 PM - 4:30 PM\n\nDetails: Mar 27 Sat Woolly's
+  Dance Party Mar 27 / 3:45 PM - 4:30 PM Join Woolly and friends from our S
+ ki & Snowboard School for music\, a dance party through The Village Plaza.
+  A must-attend kids event for all ages. Woolly's Dance Party\n\nEvent Link
+ : https://www.mammothmountain.com/things-to-do/events/woollys-dance-party/
+ mar-27
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/woollys-dance-part
+ y/mar-27
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:U
@@ -777,6 +1348,76 @@ DESCRIPTION:Event Hours: Mar 31 (8:30 AM) - Apr 7 (4:00 PM)\n\nDetails: Ma
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/race-department/ma
  r-31-us-alpine-championships
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+UID:weekendaprsparty-20270402@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Apr 2 Fri Weekend A
+ près Party Apr 2 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/apr-02
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/apr-02
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+UID:weekendaprsparty-20270403@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Apr 3 Sat Weekend A
+ près Party Apr 3 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/apr-03
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/apr-03
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270409
+DTEND;VALUE=DATE:20270410
+UID:weekendaprsparty-20270409@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Apr 9 Fri Weekend A
+ près Party Apr 9 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck eve
+ ry Friday and Saturday to enjoy a DJ spinning tunes from the elevated gond
+ ola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thing
+ s-to-do/events/weekend-apres-party/apr-09
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/apr-09
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+UID:weekendaprsparty-20270410@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Apr 10 Sat Weekend 
+ Après Party Apr 10 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/apr-10
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/apr-10
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weekend Après Party
+DTSTART;VALUE=DATE:20270411
+DTEND;VALUE=DATE:20270412
+UID:weekendaprsparty-20270411@mikadatasolutions.com
+DESCRIPTION:Event Hours: 2:00 PM - 5:00 PM\n\nDetails: Apr 11 Sun Weekend 
+ Après Party Apr 11 / 2:00 PM - 5:00 PM Head to the Canyon Lodge Sundeck e
+ very Friday and Saturday to enjoy a DJ spinning tunes from the elevated go
+ ndola car. Après Party\n\nEvent Link: https://www.mammothmountain.com/thi
+ ngs-to-do/events/weekend-apres-party/apr-11
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/weekend-apres-part
+ y/apr-11
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Far West Women's Super G Finals\, U14 TR / 2 SG
@@ -809,16 +1450,30 @@ URL:https://www.mammothmountain.com/things-to-do/events/race-department/ap
  r-19-mens-super-g-finals
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:HOTEL DEAL Mammoth Trailfest
+DTSTART;VALUE=DATE:20270923
+DTEND;VALUE=DATE:20270927
+UID:hoteldealmammothtrailfest-20270923@mikadatasolutions.com
+DESCRIPTION:Event Hours: Sep 23 (8:00 AM) - Sep 26 (9:00 PM)\n\nDetails: S
+ ep 23 Thu HOTEL DEAL Mammoth Trailfest. Presented by Craft Sep 23 / 8:00 A
+ M - Sep 26 / 9:00 PM Enjoy a weekend of community focused trail running ac
+ ross the top of California\, including a 50K\, 26K\, 10K\, Dragon's Back A
+ scent\, and Kid's 1K. Mammoth Trailfest\n\nEvent Link: https://www.mammoth
+ mountain.com/things-to-do/events/mammoth-trail-fest
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/mammoth-trail-fest
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Mammoth Trailfest
 DTSTART;VALUE=DATE:20270923
 DTEND;VALUE=DATE:20270927
 UID:mammothtrailfest-20270923@mikadatasolutions.com
-DESCRIPTION:Event Hours: Sep 23 (8:00 AM) - Sep 26 (9:00 PM)\n\nDetails: S
- ep 23 Thu Mammoth Trailfest. Presented by Craft Sep 23 / 8:00 AM - Sep 26 
- / 9:00 PM Enjoy a weekend of community focused trail running across the to
- p of California\, including a 50K\, 26K\, 10K\, Dragon's Back Ascent\, and
-  Kid's 1K. Mammoth Trailfest\n\nEvent Link: https://www.mammothmountain.co
- m/things-to-do/events/mammoth-trail-fest
+DESCRIPTION:Event Hours: Sep 23 (8:00 AM) - Sep 26 (9:00 PM)\n\nDetails: M
+ ammoth Trailfest. Presented by Craft Sep 23 / 8:00 AM - Sep 26 / 9:00 PM E
+ njoy a weekend of community focused trail running across the top of Califo
+ rnia\, including a 50K\, 26K\, 10K\, Dragon's Back Ascent\, and Kid's 1K. 
+ Mammoth Trailfest\n\nEvent Link: https://www.mammothmountain.com/things-to
+ -do/events/mammoth-trail-fest
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/mammoth-trail-fest
 END:VEVENT
