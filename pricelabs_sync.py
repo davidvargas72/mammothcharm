@@ -46,6 +46,10 @@ AIRBNB_ICAL_URL = os.getenv(
     "AIRBNB_ICAL_URL",
     "https://www.airbnb.com/calendar/ical/1089448089629471493.ics?t=8d0abb3562d14c34a55f64514154b318"
 )
+VRBO_ICAL_URL = os.getenv(
+    "VRBO_ICAL_URL",
+    "https://www.vrbo.com/icalendar/1693114cdce440359b6af6987766b9a5.ics?includeTentative=true&ref=b3a5bd01-919f-4206-af1a-25729a601e15"
+)
 
 MANUAL_BOOKINGS_FILE = "direct_bookings.json"
 CLEANING_STATUS_FILE = "cleaning_status.json"
@@ -189,28 +193,32 @@ def build_direct_bookings_ics(manual_blocks: List[Dict[str, str]]) -> str:
 
 
 def merge_airbnb_and_manual_blocks(
-    airbnb_blocks: List[Dict[str, str]],
+    ota_blocks: List[Dict[str, str]],
     manual_blocks: List[Dict[str, str]],
     manual_blocked_dates: Set[str]
 ) -> List[Dict[str, str]]:
     combined: List[Dict[str, str]] = list(manual_blocks)
-    for ab in airbnb_blocks:
-        s_date = datetime.strptime(ab["start"], "%Y-%m-%d").date()
-        e_date = datetime.strptime(ab["end"], "%Y-%m-%d").date()
+    occupied: Set[str] = set(manual_blocked_dates)
+    for ob in ota_blocks:
+        s_date = datetime.strptime(ob["start"], "%Y-%m-%d").date()
+        e_date = datetime.strptime(ob["end"], "%Y-%m-%d").date()
+        ob_label = ob.get("label", "STR App Booking")
+        ob_type = ob.get("type", "STR Apps")
         curr = s_date
         seg_start = None
         while curr < e_date:
             d_str = curr.strftime("%Y-%m-%d")
-            if d_str not in manual_blocked_dates:
+            if d_str not in occupied:
+                occupied.add(d_str)
                 if seg_start is None:
                     seg_start = curr
             else:
                 if seg_start is not None:
-                    combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": curr.strftime("%Y-%m-%d"), "label": "STR App Booking", "type": "STR Apps"})
+                    combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": curr.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type})
                     seg_start = None
             curr += timedelta(days=1)
         if seg_start is not None:
-            combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": e_date.strftime("%Y-%m-%d"), "label": "STR App Booking", "type": "STR Apps"})
+            combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": e_date.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type})
     combined.sort(key=lambda x: (x["start"], x["end"]))
     return combined
 
@@ -260,7 +268,7 @@ class AirbnbICalExtractor:
                                 continue
                             if start_date >= today_local + timedelta(days=363):
                                 continue
-                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "STR App Booking", "type": "STR Apps"})
+                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "Airbnb Booking", "type": "STR Apps"})
                         curr = start_date
                         while curr < end_date:
                             blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -271,6 +279,62 @@ class AirbnbICalExtractor:
             logger.info(f"Successfully parsed {len(blocked_dates)} booked nights across {len(event_blocks)} reservation blocks from Airbnb iCal.")
         except Exception as e:
             logger.warning(f"Failed to fetch Airbnb iCal ({e}). Falling back to PriceLabs availability.")
+        return blocked_dates, event_blocks
+
+
+# ---------------------------------------------------------------------------
+# 0C. Direct Vrbo iCalendar (.ics) Availability & Turnover Extractor
+# ---------------------------------------------------------------------------
+class VrboICalExtractor:
+    def __init__(self, ical_url: str):
+        self.ical_url = ical_url
+
+    def fetch_ical_data(self) -> Tuple[Set[str], List[Dict[str, str]]]:
+        blocked_dates: Set[str] = set()
+        event_blocks: List[Dict[str, str]] = []
+        if not self.ical_url:
+            return blocked_dates, event_blocks
+
+        headers = {"User-Agent": "Mozilla/5.0 (compatible; MammothCharmCalendarSync/4.4.1; +https://mammothcharm.com)"}
+        try:
+            logger.info("Fetching live availability directly from Vrbo iCal feed...")
+            response = requests.get(self.ical_url, headers=headers, timeout=20)
+            if response.status_code != 200:
+                logger.warning(f"Vrbo iCal returned HTTP {response.status_code}. Continuing without Vrbo feed.")
+                return blocked_dates, event_blocks
+
+            raw_ics = response.text.replace("\r\n ", "").replace("\r\n\t", "").replace("\n ", "")
+            events = re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", raw_ics, re.DOTALL)
+            for event_block in events:
+                dtstart_match = re.search(r"DTSTART(?:;[^:]*)?:(\d{8})", event_block)
+                dtend_match = re.search(r"DTEND(?:;[^:]*)?:(\d{8})", event_block)
+                summary_match = re.search(r"SUMMARY(?:;[^:]*)?:([^\r\n]+)", event_block)
+                summary_text = summary_match.group(1).strip() if summary_match else ""
+                if dtstart_match and dtend_match:
+                    try:
+                        start_date = datetime.strptime(dtstart_match.group(1), "%Y%m%d").date()
+                        end_date = datetime.strptime(dtend_match.group(1), "%Y%m%d").date()
+                        if end_date <= start_date:
+                            continue
+                        # Skip Vrbo's automatic calendar-window "Blocked" events (past/future horizon)
+                        if "blocked" in summary_text.lower():
+                            continue
+                        label = "Vrbo Booking"
+                        if " - " in summary_text:
+                            guest_part = summary_text.split(" - ", 1)[1].strip()
+                            if guest_part:
+                                label = f"Vrbo - {guest_part}"
+                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": label, "type": "STR Apps"})
+                        curr = start_date
+                        while curr < end_date:
+                            blocked_dates.add(curr.strftime("%Y-%m-%d"))
+                            curr += timedelta(days=1)
+                    except ValueError:
+                        continue
+            event_blocks.sort(key=lambda x: (x["start"], x["end"]))
+            logger.info(f"Successfully parsed {len(blocked_dates)} booked nights across {len(event_blocks)} reservation blocks from Vrbo iCal.")
+        except Exception as e:
+            logger.warning(f"Failed to fetch Vrbo iCal ({e}). Continuing without Vrbo feed.")
         return blocked_dates, event_blocks
 
 
@@ -2977,9 +3041,13 @@ def main():
     airbnb_extractor = AirbnbICalExtractor(ical_url=AIRBNB_ICAL_URL)
     airbnb_blocked_dates, airbnb_event_blocks = airbnb_extractor.fetch_ical_data()
 
-    all_external_blocked = airbnb_blocked_dates.union(manual_blocked_dates)
+    vrbo_extractor = VrboICalExtractor(ical_url=VRBO_ICAL_URL)
+    vrbo_blocked_dates, vrbo_event_blocks = vrbo_extractor.fetch_ical_data()
+
+    all_external_blocked = airbnb_blocked_dates.union(vrbo_blocked_dates).union(manual_blocked_dates)
+    ota_event_blocks = sorted(airbnb_event_blocks + vrbo_event_blocks, key=lambda x: (x["start"], x["end"]))
     combined_event_blocks = merge_airbnb_and_manual_blocks(
-        airbnb_event_blocks, manual_blocks, manual_blocked_dates
+        ota_event_blocks, manual_blocks, manual_blocked_dates
     )
 
     extractor = PriceLabsExtractor(
