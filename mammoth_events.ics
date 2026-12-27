@@ -4,137 +4,6 @@ PRODID:-//Mika Data Solutions//Mammoth Mountain Events//EN
 X-WR-CALNAME:Mammoth Mountain Events
 X-WR-TIMEZONE:America/Los_Angeles
 BEGIN:VEVENT
-SUMMARY:Cancelled Clifford Mann Classic FW Open\, 2 GS
-DTSTART;VALUE=DATE:20261219
-DTEND;VALUE=DATE:20261221
-UID:cancelledcliffordmannclassicfwopen2gs-20261219@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 19 (8:00 AM) - Dec 20 (4:00 PM)\n\nDetails: D
- ec 19 Sat Cancelled Clifford Mann Classic FW Open\, 2 GS Dec 19 / 8:00 AM 
- - Dec 20 / 4:00 PM U.S. Ski and Snowboarding & Far West Skiing host the Cl
- ifford Mann Classic ski race at Mammoth Mountain. Clifford Mann Classic\n
- \nEvent Link: https://www.mammothmountain.com/things-to-do/events/race-dep
- artment/dec-19-clifford-mann-classic
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
- c-19-clifford-mann-classic
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Clifford Mann Classic FW Open\, 2 GS
-DTSTART;VALUE=DATE:20261219
-DTEND;VALUE=DATE:20261221
-UID:cliffordmannclassicfwopen2gs-20261219@mikadatasolutions.com
-DESCRIPTION:Event Hours: Dec 19 (8:00 AM) - Dec 20 (4:00 PM)\n\nDetails: C
- lifford Mann Classic FW Open\, 2 GS Dec 19 / 8:00 AM - Dec 20 / 4:00 PM U.
- S. Ski and Snowboarding & Far West Skiing host the Clifford Mann Classic s
- ki race at Mammoth Mountain. Clifford Mann Classic\n\nEvent Link: https://
- www.mammothmountain.com/things-to-do/events/race-department/dec-19-cliffor
- d-mann-classic
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/race-department/de
- c-19-clifford-mann-classic
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
-DTSTART;VALUE=DATE:20261220
-DTEND;VALUE=DATE:20261221
-UID:fullmoonsnowshoetourpresentedbysmartwool-20261220@mikadatasolutions.co
- m
-DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Dec 20 Sun Full Moo
- n Snowshoe Tour Presented by Smartwool Dec 20 / 6:15 PM - 8:00 PM Enjoy a 
- guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
- -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
- tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
- -snowshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
-DTSTART;VALUE=DATE:20261221
-DTEND;VALUE=DATE:20261222
-UID:fullmoonsnowshoetourpresentedbysmartwool-20261221@mikadatasolutions.co
- m
-DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Dec 21 Mon Full Moo
- n Snowshoe Tour Presented by Smartwool Dec 21 / 6:15 PM - 8:00 PM Enjoy a 
- guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
- -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
- tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
- -snowshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Full Moon Snowshoe Tour Presented by Smartwool
-DTSTART;VALUE=DATE:20261222
-DTEND;VALUE=DATE:20261223
-UID:fullmoonsnowshoetourpresentedbysmartwool-20261222@mikadatasolutions.co
- m
-DESCRIPTION:Event Hours: 6:15 PM - 8:00 PM\n\nDetails: Dec 22 Tue Full Moo
- n Snowshoe Tour Presented by Smartwool Dec 22 / 6:15 PM - 8:00 PM Enjoy a 
- guided snowshoe tour through a moonlit winter wonderland at Tamarack Cross
- -Country Ski Center. Full Moon Tour\n\nEvent Link: https://www.mammothmoun
- tain.com/things-to-do/events/tamarack-full-moon-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-full-moon
- -snowshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Sunset Snowshoe Tour
-DTSTART;VALUE=DATE:20261223
-DTEND;VALUE=DATE:20261224
-UID:sunsetsnowshoetour-20261223@mikadatasolutions.com
-DESCRIPTION:Event Hours: 3:15 PM - 5:00 PM\n\nDetails: Dec 23 Wed Sunset S
- nowshoe Tour Dec 23 / 3:15 PM - 5:00 PM Venture into the Mammoth Lakes Bas
- in on snowshoes to take in the breathtaking alpine sunset with small group
- s and knowledgeable guides. Sunset Tour\n\nEvent Link: https://www.mammoth
- mountain.com/things-to-do/events/tamarack-sunset-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
- owshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Sunset Snowshoe Tour
-DTSTART;VALUE=DATE:20261224
-DTEND;VALUE=DATE:20261225
-UID:sunsetsnowshoetour-20261224@mikadatasolutions.com
-DESCRIPTION:Event Hours: 3:15 PM - 5:00 PM\n\nDetails: Dec 24 Thu Sunset S
- nowshoe Tour Dec 24 / 3:15 PM - 5:00 PM Venture into the Mammoth Lakes Bas
- in on snowshoes to take in the breathtaking alpine sunset with small group
- s and knowledgeable guides. Sunset Tour\n\nEvent Link: https://www.mammoth
- mountain.com/things-to-do/events/tamarack-sunset-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
- owshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Sunset Snowshoe Tour
-DTSTART;VALUE=DATE:20261226
-DTEND;VALUE=DATE:20261227
-UID:sunsetsnowshoetour-20261226@mikadatasolutions.com
-DESCRIPTION:Event Hours: 3:15 PM - 5:00 PM\n\nDetails: Dec 26 Sat Sunset S
- nowshoe Tour Dec 26 / 3:15 PM - 5:00 PM Venture into the Mammoth Lakes Bas
- in on snowshoes to take in the breathtaking alpine sunset with small group
- s and knowledgeable guides. Sunset Tour\n\nEvent Link: https://www.mammoth
- mountain.com/things-to-do/events/tamarack-sunset-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
- owshoe-tours
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:Sunset Snowshoe Tour
-DTSTART;VALUE=DATE:20261227
-DTEND;VALUE=DATE:20261228
-UID:sunsetsnowshoetour-20261227@mikadatasolutions.com
-DESCRIPTION:Event Hours: 3:45 PM - 5:30 PM\n\nDetails: Dec 27 Sun Sunset S
- nowshoe Tour Dec 27 / 3:45 PM - 5:30 PM Venture into the Mammoth Lakes Bas
- in on snowshoes to take in the breathtaking alpine sunset with small group
- s and knowledgeable guides. Sunset Tour\n\nEvent Link: https://www.mammoth
- mountain.com/things-to-do/events/tamarack-sunset-snowshoe-tours
-LOCATION:Mammoth Mountain\, CA
-URL:https://www.mammothmountain.com/things-to-do/events/tamarack-sunset-sn
- owshoe-tours
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:Unbound Series Rail Jam 2
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
@@ -1448,6 +1317,21 @@ DESCRIPTION:Event Hours: Apr 19 (8:00 AM) - Apr 20 (4:00 PM)\n\nDetails: A
 LOCATION:Mammoth Mountain\, CA
 URL:https://www.mammothmountain.com/things-to-do/events/race-department/ap
  r-19-mens-super-g-finals
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Unbound Party in the Park
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+UID:unboundpartyinthepark-20270501@mikadatasolutions.com
+DESCRIPTION:Event Hours: 4:30 PM - 7:00 PM\n\nDetails: May 1 Sat Unbound P
+ arty in the Park May 1 / 4:30 PM - 7:00 PM Take a free sunset cruise throu
+ gh Main Park and Forest Trail\, plus a hike-park for the mini shredders th
+ en enjoy a DJ and drink specials on the sundeck. Unbound Party in the Park
+ \n\nEvent Link: https://www.mammothmountain.com/things-to-do/events/unboun
+ d-party-in-the-park
+LOCATION:Mammoth Mountain\, CA
+URL:https://www.mammothmountain.com/things-to-do/events/unbound-party-in-t
+ he-park
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:HOTEL DEAL Mammoth Trailfest
