@@ -103,11 +103,23 @@
     .holiday-list { flex-direction: column; gap: 3px; }
   }
   .admin-nav-bar { display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-  .admin-nav-brand { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .admin-nav-brand { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; line-height: 1.2; }
   .admin-nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .admin-nav-link { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .admin-nav-link { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; line-height: 1.2; font-family: inherit; }
   .admin-nav-link:hover { border-color: #00c4b3; color: #00c4b3; }
   .admin-nav-link.active { border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }
+  body.standalone-mode { background: #f1f5f9; padding-bottom: 40px; }
+  body.standalone-mode .cal-container { width: calc(100% - 28px); }
+  @media (max-width: 650px) {
+    .admin-nav-bar { flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }
+    .admin-nav-brand { font-size: 1.05rem; justify-content: center; text-align: center; }
+    .admin-nav-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }
+    .admin-nav-link { padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }
+  }
+  @media (max-width: 380px) {
+    .admin-nav-actions { gap: 4px; }
+    .admin-nav-link { padding: 5px 6px; font-size: 0.68rem; }
+  }
 </style>
 </head>
 <body>
@@ -136,7 +148,7 @@
       <span class="legend-pill pill-unavail">Unavailable</span>
       <span class="pill-holiday">★ US Holiday</span>
     </div>
-    <span class="updated-label">Updated: Dec 30, 2026 at 2:15 am</span>
+    <span class="updated-label">Updated: Dec 30, 2026 at 2:54 pm</span>
   </div>
   <div class="quote-prompt">
     <span id="promptText">Click an available Check-In and Check-Out date to calculate your instant stay quote.</span>
@@ -491,8 +503,7 @@
     const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
     if (isStandalone || fromAdmin) {
       document.getElementById("adminNavBar").style.display = "flex";
-      document.body.style.background = "#f1f5f9";
-      document.body.style.paddingBottom = "40px";
+      document.body.classList.add("standalone-mode");
     }
   } catch (e) {}
   renderCalendar();
