@@ -625,11 +625,23 @@ class HTMLCalendarBuilder:
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
   .admin-nav-bar {{ display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }}
-  .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
+  .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; line-height: 1.2; }}
   .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
-  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; }}
+  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; line-height: 1.2; font-family: inherit; }}
   .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
   .admin-nav-link.active {{ border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }}
+  body.standalone-mode {{ background: #f1f5f9; padding-bottom: 40px; }}
+  body.standalone-mode .cal-container {{ width: calc(100% - 28px); }}
+  @media (max-width: 650px) {{
+    .admin-nav-bar {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .admin-nav-brand {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
+    .admin-nav-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
+    .admin-nav-link {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
+  }}
+  @media (max-width: 380px) {{
+    .admin-nav-actions {{ gap: 4px; }}
+    .admin-nav-link {{ padding: 5px 6px; font-size: 0.68rem; }}
+  }}
 </style>
 </head>
 <body>
@@ -1013,8 +1025,7 @@ class HTMLCalendarBuilder:
     const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
     if (isStandalone || fromAdmin) {{
       document.getElementById("adminNavBar").style.display = "flex";
-      document.body.style.background = "#f1f5f9";
-      document.body.style.paddingBottom = "40px";
+      document.body.classList.add("standalone-mode");
     }}
   }} catch (e) {{}}
   renderCalendar();
@@ -1270,11 +1281,23 @@ class CleanerCalendarBuilder:
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
   .admin-nav-bar {{ display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
-  .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
+  .admin-nav-brand {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; line-height: 1.2; }}
   .admin-nav-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
-  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; }}
+  .admin-nav-link {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; line-height: 1.2; font-family: inherit; }}
   .admin-nav-link:hover {{ border-color: #00c4b3; color: #00c4b3; }}
   .admin-nav-link.active {{ border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }}
+  body.standalone-mode {{ background: #f1f5f9; padding-bottom: 40px; }}
+  body.standalone-mode .dashboard-wrap {{ padding: 0 14px; }}
+  @media (max-width: 650px) {{
+    .admin-nav-bar {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .admin-nav-brand {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
+    .admin-nav-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
+    .admin-nav-link {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
+  }}
+  @media (max-width: 380px) {{
+    .admin-nav-actions {{ gap: 4px; }}
+    .admin-nav-link {{ padding: 5px 6px; font-size: 0.68rem; }}
+  }}
 </style>
 </head>
 <body>
@@ -1772,8 +1795,7 @@ class CleanerCalendarBuilder:
     const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
     if (isStandalone || fromAdmin) {{
       document.getElementById("adminNavBar").style.display = "flex";
-      document.body.style.background = "#f1f5f9";
-      document.body.style.paddingBottom = "40px";
+      document.body.classList.add("standalone-mode");
     }}
   }} catch (e) {{}}
   applyLanguage();
@@ -1865,10 +1887,9 @@ class AllBookingsCalendarBuilder:
   body {{ margin: 0; padding: 0; background: var(--slate-100); color: var(--slate-800); min-height: 100vh; overflow-x: hidden; }}
 
   .admin-header {{ background: var(--slate-900); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
-  .brand-title {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
-  .badge-admin {{ background: var(--cyan-500); color: var(--slate-900); font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; font-weight: 800; }}
+  .brand-title {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; line-height: 1.2; }}
   .header-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
-  .btn-outline {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }}
+  .btn-outline {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; line-height: 1.2; font-family: inherit; }}
   .btn-outline:hover {{ border-color: var(--cyan-500); color: var(--cyan-500); }}
   .btn-outline.active {{ border-color: var(--cyan-500); color: var(--cyan-500); background: rgba(0, 196, 179, 0.12); }}
 
@@ -1948,9 +1969,10 @@ class AllBookingsCalendarBuilder:
   .holiday-item {{ display: flex; align-items: center; gap: 6px; font-weight: 500; }}
 
   @media (max-width: 650px) {{
-    .admin-header {{ padding: 12px 14px; }}
-    .brand-title {{ font-size: 1rem; }}
-    .btn-outline {{ padding: 5px 9px; font-size: 0.74rem; }}
+    .admin-header {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .brand-title {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
+    .header-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
+    .btn-outline {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
     .page-banner-title {{ font-size: 1.35rem; }}
     .page-banner-sub {{ font-size: 0.84rem; }}
     .summary-header {{ padding: 10px 12px; }}
@@ -1977,6 +1999,10 @@ class AllBookingsCalendarBuilder:
     .day-tag {{ font-size: 0.56rem; padding: 1px 3px; }}
     .monthly-holidays {{ padding: 8px 10px; font-size: 0.74rem; }}
     .holiday-list {{ flex-direction: column; gap: 3px; }}
+  }}
+  @media (max-width: 380px) {{
+    .header-actions {{ gap: 4px; }}
+    .btn-outline {{ padding: 5px 6px; font-size: 0.68rem; }}
   }}
 </style>
 </head>
@@ -2348,9 +2374,9 @@ class CombinedPricingCalendarBuilder:
   body {{ margin: 0; padding: 0; background: var(--slate-100); color: var(--slate-800); min-height: 100vh; overflow-x: hidden; }}
 
   .admin-header {{ background: var(--slate-900); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
-  .brand-title {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }}
+  .brand-title {{ font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; line-height: 1.2; }}
   .header-actions {{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }}
-  .btn-outline {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; }}
+  .btn-outline {{ background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; line-height: 1.2; font-family: inherit; }}
   .btn-outline:hover {{ border-color: var(--cyan-500); color: var(--cyan-500); }}
   .btn-outline.active {{ border-color: var(--cyan-500); color: var(--cyan-500); background: rgba(0, 196, 179, 0.12); }}
 
@@ -2361,13 +2387,15 @@ class CombinedPricingCalendarBuilder:
 
   .discount-bar {{ display: none; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }}
   .discount-bar-left {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; font-weight: 700; color: var(--slate-800); }}
+  .discount-label-mobile, .pct-suffix-mobile {{ display: none; }}
   .pct-input {{ width: 64px; padding: 5px 8px; border: 1.5px solid #94a3b8; border-radius: 5px; font-size: 0.88rem; font-weight: 800; color: var(--slate-900); text-align: center; }}
   .pct-input:focus {{ outline: 2px solid var(--cyan-500); border-color: transparent; }}
-  .discount-bar-actions {{ display: flex; align-items: center; gap: 8px; }}
-  .btn-save-pct {{ background: var(--cyan-500); color: var(--slate-900); border: none; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; cursor: pointer; transition: background 0.15s; }}
-  .btn-save-pct:hover {{ background: var(--cyan-600); }}
-  .btn-save-pct:disabled {{ opacity: 0.55; cursor: wait; }}
-  .btn-reset-pct {{ display: none; background: #f1f5f9; color: var(--slate-700); border: 1px solid #cbd5e1; padding: 6px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }}
+  .discount-bar-actions {{ display: flex; align-items: center; gap: 8px; flex-shrink: 0; }}
+  .btn-save-pct {{ background: #e2e8f0; color: #94a3b8; border: none; padding: 7px 15px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; cursor: not-allowed; transition: background 0.15s, color 0.15s; white-space: nowrap; }}
+  .btn-save-pct.dirty {{ background: var(--cyan-500); color: var(--slate-900); cursor: pointer; }}
+  .btn-save-pct.dirty:hover {{ background: var(--cyan-600); }}
+  .btn-save-pct.saving {{ cursor: wait; opacity: 0.7; }}
+  .btn-reset-pct {{ display: none; background: #f1f5f9; color: var(--slate-700); border: 1px solid #cbd5e1; padding: 6px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }}
   .btn-reset-pct:hover {{ border-color: var(--slate-700); }}
   .preview-pill {{ display: none; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }}
   .pricing-toast {{ display: none; padding: 9px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; }}
@@ -2457,12 +2485,19 @@ class CombinedPricingCalendarBuilder:
     .quote-compare {{ grid-template-columns: 1fr; }}
   }}
   @media (max-width: 650px) {{
-    .admin-header {{ padding: 12px 14px; }}
-    .brand-title {{ font-size: 1rem; }}
-    .btn-outline {{ padding: 5px 9px; font-size: 0.74rem; }}
+    .admin-header {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .brand-title {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
+    .header-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
+    .btn-outline {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
     .page-banner-title {{ font-size: 1.35rem; }}
     .page-banner-sub {{ font-size: 0.84rem; }}
-    .discount-bar {{ padding: 9px 12px; }}
+    .discount-bar {{ padding: 9px 12px; flex-wrap: nowrap; gap: 8px; }}
+    .discount-bar-left {{ font-size: 0.78rem; gap: 5px; flex-wrap: nowrap; min-width: 0; }}
+    .discount-label-desktop, .pct-suffix-desktop, .preview-pill {{ display: none !important; }}
+    .discount-label-mobile, .pct-suffix-mobile {{ display: inline; }}
+    .pct-input {{ width: 52px; padding: 4px 6px; font-size: 0.82rem; }}
+    .btn-save-pct {{ padding: 6px 12px; font-size: 0.76rem; }}
+    .btn-reset-pct {{ padding: 5px 8px; font-size: 0.72rem; }}
     .cal-header {{ padding: 10px 12px; gap: 6px; }}
     .cal-title {{ font-size: 1.05rem; }}
     .nav-btns {{ gap: 4px; }}
@@ -2489,6 +2524,10 @@ class CombinedPricingCalendarBuilder:
     .monthly-holidays {{ padding: 8px 10px; font-size: 0.74rem; }}
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
+  @media (max-width: 380px) {{
+    .header-actions {{ gap: 4px; }}
+    .btn-outline {{ padding: 5px 6px; font-size: 0.68rem; }}
+  }}
 </style>
 </head>
 <body>
@@ -2513,14 +2552,16 @@ class CombinedPricingCalendarBuilder:
 
     <div class="discount-bar" id="discountBar">
       <div class="discount-bar-left">
-        <label for="directPctInput">Direct Rate Discount:</label>
+        <label for="directPctInput" class="discount-label-desktop">Direct Rate Discount:</label>
+        <label for="directPctInput" class="discount-label-mobile">Direct Discount:</label>
         <input type="number" id="directPctInput" class="pct-input" min="0" max="90" step="1" value="{pct_num}" oninput="previewDirectDiscount()">
-        <span>% off Standard</span>
+        <span class="pct-suffix-desktop">% off Standard</span>
+        <span class="pct-suffix-mobile">%</span>
         <span class="preview-pill" id="previewPill">Unsaved Preview</span>
       </div>
       <div class="discount-bar-actions">
         <button type="button" class="btn-reset-pct" id="resetPctBtn" onclick="resetDirectDiscount()">Reset</button>
-        <button type="button" class="btn-save-pct" id="savePctBtn" onclick="saveDirectDiscount()">Save &amp; Sync</button>
+        <button type="button" class="btn-save-pct" id="savePctBtn" onclick="saveDirectDiscount()" disabled>Save</button>
       </div>
     </div>
     <div id="pricingToast" class="pricing-toast"></div>
@@ -2643,15 +2684,20 @@ class CombinedPricingCalendarBuilder:
     pricingToastTimer = setTimeout(() => {{ el.className = "pricing-toast"; }}, 7000);
   }}
   function updateDiscountBarState() {{
-    const isDirty = Math.abs(activeDirectPct - savedDirectPct) > 0.001;
+    const rawVal = parseFloat(document.getElementById("directPctInput").value);
+    const isValid = !isNaN(rawVal) && rawVal >= 0 && rawVal <= 90;
+    const isDirty = isValid && Math.abs(rawVal - savedDirectPct) > 0.001;
     document.getElementById("previewPill").style.display = isDirty ? "inline-block" : "none";
     document.getElementById("resetPctBtn").style.display = isDirty ? "inline-block" : "none";
+    const saveBtn = document.getElementById("savePctBtn");
+    saveBtn.disabled = !isDirty;
+    saveBtn.classList.toggle("dirty", isDirty);
   }}
   function previewDirectDiscount() {{
     const val = parseFloat(document.getElementById("directPctInput").value);
+    updateDiscountBarState();
     if (isNaN(val) || val < 0 || val > 90) return;
     activeDirectPct = val;
-    updateDiscountBarState();
     renderCalendar();
     if (checkInDate && checkOutDate) calculateQuote();
   }}
@@ -2702,6 +2748,7 @@ class CombinedPricingCalendarBuilder:
     const newPct = Math.round(rawVal * 100) / 100;
     const btn = document.getElementById("savePctBtn");
     btn.disabled = true;
+    btn.classList.add("saving");
     btn.innerText = "Saving...";
     try {{
       const getUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}?t=${{Date.now()}}`;
@@ -2752,8 +2799,9 @@ class CombinedPricingCalendarBuilder:
     }} catch (err) {{
       showPricingToast("Error: " + err.message, true);
     }} finally {{
-      btn.disabled = false;
-      btn.innerText = "Save & Sync";
+      btn.classList.remove("saving");
+      btn.innerText = "Save";
+      updateDiscountBarState();
     }}
   }}
   function handleCustomPctChange() {{
@@ -3017,6 +3065,7 @@ class CombinedPricingCalendarBuilder:
     }} catch (e) {{}}
     window.location.href = "direct_bookings.html";
   }}
+  updateDiscountBarState();
   renderCalendar();
   loadPricingSettingsFromGitHub();
 </script>
