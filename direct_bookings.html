@@ -64,8 +64,8 @@
   .b-info { display: flex; flex-direction: column; gap: 3px; }
   .b-label { font-size: 1rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .b-type { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; }
-  .b-type.direct { background: #dcfce7; color: #166534; }
-  .b-type.owner { background: #e0f2fe; color: #0369a1; }
+  .b-type.direct { background: #ede9fe; color: #6d28d9; }
+  .b-type.owner { background: #dbeafe; color: #1d4ed8; }
   .b-status { font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
   .b-status.live { background: #16a34a; color: #ffffff; }
   .b-status.past { background: #e2e8f0; color: #475569; }
@@ -152,8 +152,8 @@
           <div>
             <label class="form-label">Stay Type</label>
             <select id="stayType" class="form-select">
-              <option value="Guest Stay">Guest Stay</option>
-              <option value="Owner Stay">Owner Stay</option>
+              <option value="Direct">Direct</option>
+              <option value="Owner">Owner</option>
             </select>
           </div>
           <div>
@@ -324,9 +324,9 @@
     }
 
     container.innerHTML = visible.map(({ b, idx }) => {
-      const isOwner = (b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
+      const isOwner = (b.type === "Owner" || b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
       const badgeClass = isOwner ? "owner" : "direct";
-      const badgeText = isOwner ? "Owner Stay" : "Guest Stay";
+      const badgeText = isOwner ? "Owner" : "Direct";
       const isPast = b.end < todayStr;
       const isLive = b.start <= todayStr && todayStr < b.end;
       const statusChip = isLive
@@ -388,10 +388,10 @@
 
   function editBooking(idx) {
     const b = currentBookings[idx];
-    const isOwner = (b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
+    const isOwner = (b.type === "Owner" || b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
     document.getElementById("editIndex").value = idx;
     document.getElementById("stayLabel").value = b.label;
-    document.getElementById("stayType").value = isOwner ? "Owner Stay" : "Guest Stay";
+    document.getElementById("stayType").value = isOwner ? "Owner" : "Direct";
     document.getElementById("checkIn").value = b.start;
     document.getElementById("checkOut").value = b.end;
     document.getElementById("formHeader").innerText = `Edit Stay: ${b.label}`;
@@ -412,7 +412,7 @@
   function resetForm() {
     document.getElementById("editIndex").value = "-1";
     document.getElementById("stayLabel").value = "";
-    document.getElementById("stayType").value = "Guest Stay";
+    document.getElementById("stayType").value = "Direct";
     document.getElementById("checkIn").value = "";
     document.getElementById("checkOut").value = "";
     document.getElementById("formHeader").innerText = "Add Direct Booking";

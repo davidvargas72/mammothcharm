@@ -142,8 +142,8 @@ def load_manual_bookings(filepath: str = MANUAL_BOOKINGS_FILE) -> Tuple[Set[str]
         for item in raw_list:
             s_str = item.get("start", "")
             e_str = item.get("end", "")
-            label = item.get("label", "Guest Stay")
-            stay_type = item.get("type", "Guest Stay")
+            label = item.get("label", "Direct Booking")
+            stay_type = item.get("type", "Direct")
             try:
                 s_date = datetime.strptime(s_str, "%Y-%m-%d").date()
                 e_date = datetime.strptime(e_str, "%Y-%m-%d").date()
@@ -268,7 +268,7 @@ class AirbnbICalExtractor:
                                 continue
                             if start_date >= today_local + timedelta(days=363):
                                 continue
-                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "Airbnb Booking", "type": "STR Apps"})
+                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "Airbnb Reservation", "type": "Airbnb"})
                         curr = start_date
                         while curr < end_date:
                             blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -319,12 +319,12 @@ class VrboICalExtractor:
                         # Skip Vrbo's automatic calendar-window "Blocked" events (past/future horizon)
                         if "blocked" in summary_text.lower():
                             continue
-                        label = "Vrbo Booking"
+                        label = "Vrbo Reservation"
                         if " - " in summary_text:
                             guest_part = summary_text.split(" - ", 1)[1].strip()
                             if guest_part:
-                                label = f"Vrbo - {guest_part}"
-                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": label, "type": "STR Apps"})
+                                label = guest_part
+                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": label, "type": "Vrbo"})
                         curr = start_date
                         while curr < end_date:
                             blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -1827,19 +1827,26 @@ class AllBookingsCalendarBuilder:
 
             raw_type = (b.get("type") or "").strip()
             raw_label = (b.get("label") or "").strip()
+            low_type = raw_type.lower()
+            low_label = raw_label.lower()
 
-            if raw_type == "Owner Stay" or "owner" in raw_label.lower():
+            if low_type in ("owner", "owner stay") or "owner" in low_label:
                 category = "owner"
-                type_label = "Owner Stay"
-                label = raw_label or "Owner Stay"
-            elif raw_type in ("Guest Stay", "Direct Booking"):
+                type_label = "Owner"
+                label = raw_label or "Owner"
+            elif low_type in ("direct", "direct booking", "guest stay"):
                 category = "direct"
-                type_label = "Guest Stay"
-                label = raw_label or "Guest Stay"
+                type_label = "Direct"
+                label = raw_label or "Direct Booking"
+            elif low_type == "vrbo" or "vrbo" in low_label:
+                category = "vrbo"
+                type_label = "Vrbo"
+                cleaned_label = raw_label[7:].strip() if low_label.startswith("vrbo - ") else raw_label
+                label = "Vrbo Reservation" if cleaned_label in ("", "Booked", "Vrbo Booking") else cleaned_label
             else:
-                category = "str"
-                type_label = "STR Apps"
-                label = "STR App Booking" if raw_label in ("", "Booked") else raw_label
+                category = "airbnb"
+                type_label = "Airbnb"
+                label = "Airbnb Reservation" if raw_label in ("", "Booked", "STR App Booking", "Airbnb Booking") else raw_label
 
             stays.append({
                 "start": s_str,
@@ -1879,7 +1886,8 @@ class AllBookingsCalendarBuilder:
     --bg-open: #dcfce7; --border-open: #86efac; --text-open: #166534;
     --bg-owner: #dbeafe; --border-owner: #93c5fd; --text-owner: #1d4ed8;
     --bg-direct: #ede9fe; --border-direct: #c4b5fd; --text-direct: #6d28d9;
-    --bg-str: #ffe4e6; --border-str: #fda4af; --text-str: #be123c;
+    --bg-airbnb: #ffe4e6; --border-airbnb: #fda4af; --text-airbnb: #be123c;
+    --bg-vrbo: #fef3c7; --border-vrbo: #fcd34d; --text-vrbo: #b45309;
     --bg-muted: #e2e8f0; --text-muted: #64748b;
     --grid-line: #cbd5e1; --bg-past: #f8fafc; --star-color: #0f172a;
   }}
@@ -1910,7 +1918,8 @@ class AllBookingsCalendarBuilder:
   .filter-pill.active[data-filter="all"] {{ background: var(--slate-900); border-color: var(--slate-900); color: #ffffff; }}
   .filter-pill.active[data-filter="owner"] {{ background: var(--text-owner); border-color: var(--text-owner); color: #ffffff; }}
   .filter-pill.active[data-filter="direct"] {{ background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }}
-  .filter-pill.active[data-filter="str"] {{ background: var(--text-str); border-color: var(--text-str); color: #ffffff; }}
+  .filter-pill.active[data-filter="airbnb"] {{ background: var(--text-airbnb); border-color: var(--text-airbnb); color: #ffffff; }}
+  .filter-pill.active[data-filter="vrbo"] {{ background: var(--text-vrbo); border-color: var(--text-vrbo); color: #ffffff; }}
 
   .past-toggle {{ display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; user-select: none; }}
   .past-toggle input {{ width: 15px; height: 15px; accent-color: var(--cyan-600); cursor: pointer; }}
@@ -1923,7 +1932,8 @@ class AllBookingsCalendarBuilder:
   .cat-badge {{ font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }}
   .cat-badge.owner {{ background: var(--bg-owner); color: var(--text-owner); border: 1px solid var(--border-owner); }}
   .cat-badge.direct {{ background: var(--bg-direct); color: var(--text-direct); border: 1px solid var(--border-direct); }}
-  .cat-badge.str {{ background: var(--bg-str); color: var(--text-str); border: 1px solid var(--border-str); }}
+  .cat-badge.airbnb {{ background: var(--bg-airbnb); color: var(--text-airbnb); border: 1px solid var(--border-airbnb); }}
+  .cat-badge.vrbo {{ background: var(--bg-vrbo); color: var(--text-vrbo); border: 1px solid var(--border-vrbo); }}
   .status-chip {{ font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }}
   .status-chip.live {{ background: #16a34a; color: #ffffff; }}
   .status-chip.past {{ background: #e2e8f0; color: #475569; }}
@@ -1947,7 +1957,8 @@ class AllBookingsCalendarBuilder:
   .pill-open {{ background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }}
   .pill-owner {{ background: var(--bg-owner); color: var(--text-owner); border: 1px solid var(--border-owner); }}
   .pill-direct {{ background: var(--bg-direct); color: var(--text-direct); border: 1px solid var(--border-direct); }}
-  .pill-str {{ background: var(--bg-str); color: var(--text-str); border: 1px solid var(--border-str); }}
+  .pill-airbnb {{ background: var(--bg-airbnb); color: var(--text-airbnb); border: 1px solid var(--border-airbnb); }}
+  .pill-vrbo {{ background: var(--bg-vrbo); color: var(--text-vrbo); border: 1px solid var(--border-vrbo); }}
   .pill-holiday {{ background: transparent; color: var(--star-color); font-weight: 800; font-size: 0.8rem; padding: 0 2px; }}
   .updated-label {{ color: var(--slate-500); font-size: 0.74rem; font-weight: 500; }}
 
@@ -2023,7 +2034,7 @@ class AllBookingsCalendarBuilder:
 
     <div class="page-banner">
       <h1 class="page-banner-title">BOOKINGS</h1>
-      <p class="page-banner-sub">Owner Stays, Guest Stays &amp; STR Apps Calendar</p>
+      <p class="page-banner-sub">Owner, Direct, Airbnb &amp; Vrbo Calendar</p>
     </div>
 
     <div class="summary-card">
@@ -2033,10 +2044,11 @@ class AllBookingsCalendarBuilder:
       </div>
       <div class="filter-bar">
         <div class="filter-pills" role="group" aria-label="Filter bookings by type">
-          <button type="button" class="filter-pill active" data-filter="all" onclick="setFilter('all')">All Stays</button>
-          <button type="button" class="filter-pill" data-filter="owner" onclick="setFilter('owner')">Owner Stays</button>
-          <button type="button" class="filter-pill" data-filter="direct" onclick="setFilter('direct')">Guest Stays</button>
-          <button type="button" class="filter-pill" data-filter="str" onclick="setFilter('str')">STR Apps</button>
+          <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true" onclick="toggleFilter('all')">All</button>
+          <button type="button" class="filter-pill" data-filter="owner" aria-pressed="false" onclick="toggleFilter('owner')">Owner</button>
+          <button type="button" class="filter-pill" data-filter="direct" aria-pressed="false" onclick="toggleFilter('direct')">Direct</button>
+          <button type="button" class="filter-pill" data-filter="airbnb" aria-pressed="false" onclick="toggleFilter('airbnb')">Airbnb</button>
+          <button type="button" class="filter-pill" data-filter="vrbo" aria-pressed="false" onclick="toggleFilter('vrbo')">Vrbo</button>
         </div>
         <label class="past-toggle">
           <input type="checkbox" id="showPastToggle" onchange="togglePastStays()">
@@ -2058,9 +2070,10 @@ class AllBookingsCalendarBuilder:
       <div class="legend">
         <div class="legend-items">
           <span class="legend-pill pill-open">Open</span>
-          <span class="legend-pill pill-owner">Owner Stay</span>
-          <span class="legend-pill pill-direct">Guest Stay</span>
-          <span class="legend-pill pill-str">STR Apps</span>
+          <span class="legend-pill pill-owner">Owner</span>
+          <span class="legend-pill pill-direct">Direct</span>
+          <span class="legend-pill pill-airbnb">Airbnb</span>
+          <span class="legend-pill pill-vrbo">Vrbo</span>
           <span class="pill-holiday">★ US Holiday</span>
         </div>
         <span class="updated-label">Updated: {updated_str}</span>
@@ -2081,14 +2094,16 @@ class AllBookingsCalendarBuilder:
   const now = new Date();
   const todayStr = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-${{String(now.getDate()).padStart(2, '0')}}`;
   let current = new Date(now.getFullYear(), now.getMonth(), 1);
-  let activeFilter = "all";
+  const ALL_CATEGORIES = ["owner", "direct", "airbnb", "vrbo"];
+  const selectedFilters = new Set(); // empty = All
   let showPast = false;
 
   const CAT_COLORS = {{
     open: "#dcfce7",
     owner: "#dbeafe",
     direct: "#ede9fe",
-    str: "#ffe4e6",
+    airbnb: "#ffe4e6",
+    vrbo: "#fef3c7",
     muted: "#e2e8f0"
   }};
 
@@ -2103,11 +2118,34 @@ class AllBookingsCalendarBuilder:
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }}
 
-  function setFilter(filter) {{
-    activeFilter = filter;
+  function isCategoryActive(cat) {{
+    return selectedFilters.size === 0 || selectedFilters.has(cat);
+  }}
+
+  function syncFilterButtons() {{
+    const isAll = selectedFilters.size === 0;
     document.querySelectorAll(".filter-pill").forEach(btn => {{
-      btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
+      const key = btn.getAttribute("data-filter");
+      const active = key === "all" ? isAll : selectedFilters.has(key);
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     }});
+  }}
+
+  function toggleFilter(filter) {{
+    if (filter === "all") {{
+      selectedFilters.clear();
+    }} else {{
+      if (selectedFilters.has(filter)) {{
+        selectedFilters.delete(filter);
+      }} else {{
+        selectedFilters.add(filter);
+      }}
+      if (selectedFilters.size === ALL_CATEGORIES.length) {{
+        selectedFilters.clear();
+      }}
+    }}
+    syncFilterButtons();
     renderAll();
   }}
 
@@ -2124,13 +2162,14 @@ class AllBookingsCalendarBuilder:
   }}
 
   function updateFilterCounts(baseStays) {{
-    const counts = {{ all: baseStays.length, owner: 0, direct: 0, str: 0 }};
+    const counts = {{ all: baseStays.length, owner: 0, direct: 0, airbnb: 0, vrbo: 0 }};
     baseStays.forEach(s => {{ if (counts[s.category] !== undefined) counts[s.category]++; }});
     const labels = {{
-      all: "All Stays",
-      owner: "Owner Stays",
-      direct: "Guest Stays",
-      str: "STR Apps"
+      all: "All",
+      owner: "Owner",
+      direct: "Direct",
+      airbnb: "Airbnb",
+      vrbo: "Vrbo"
     }};
     document.querySelectorAll(".filter-pill").forEach(btn => {{
       const key = btn.getAttribute("data-filter");
@@ -2142,7 +2181,7 @@ class AllBookingsCalendarBuilder:
     const baseStays = showPast ? allStays : allStays.filter(s => s.end >= todayStr);
     updateFilterCounts(baseStays);
 
-    const filtered = activeFilter === "all" ? baseStays : baseStays.filter(s => s.category === activeFilter);
+    const filtered = selectedFilters.size === 0 ? baseStays : baseStays.filter(s => selectedFilters.has(s.category));
     const totalNights = filtered.reduce((sum, s) => sum + (s.nights || 0), 0);
 
     document.getElementById("summaryHeading").innerText = showPast ? "All Stays (Including Past)" : "Upcoming Stays";
@@ -2207,7 +2246,7 @@ class AllBookingsCalendarBuilder:
 
   function colorForStay(stay) {{
     if (!stay) return CAT_COLORS.open;
-    if (activeFilter !== "all" && stay.category !== activeFilter) return CAT_COLORS.muted;
+    if (!isCategoryActive(stay.category)) return CAT_COLORS.muted;
     return CAT_COLORS[stay.category] || CAT_COLORS.muted;
   }}
 
@@ -2265,7 +2304,7 @@ class AllBookingsCalendarBuilder:
       let tagHtml = "";
       const tagStay = slot.checkInStay || (d === 1 && slot.pm ? slot.pm : null);
       if (tagStay) {{
-        const isMuted = activeFilter !== "all" && tagStay.category !== activeFilter;
+        const isMuted = !isCategoryActive(tagStay.category);
         tagHtml = `<div class="day-tag${{isMuted ? " muted" : ""}}">${{escapeHtml(tagStay.label)}}</div>`;
       }}
 
