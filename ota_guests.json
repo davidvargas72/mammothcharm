@@ -22,15 +22,18 @@
   "vrbo": {
     "2026-11-24_2026-11-28": {
       "name": "Tina Gallo",
-      "id": "HA-7FJGTW"
+      "id": "HA-7FJGTW",
+      "url": "https://www.vrbo.com/supply/interaction?interactionId=76229f6a-1409-49ea-8e9c-56e82cf08c1e&propertyId=110853247"
     },
     "2026-12-20_2026-12-24": {
       "name": "Joy Liu",
-      "id": ""
+      "id": "",
+      "url": "https://www.vrbo.com/supply/interaction?interactionId=377c265b-4b3f-4d00-b9cb-3f2bf67ca3c9&propertyId=110853247"
     },
     "2027-02-24_2027-02-28": {
       "name": "Niall OKelly",
-      "id": "HA-WDGKMP"
+      "id": "HA-WDGKMP",
+      "url": "https://www.vrbo.com/supply/interaction?interactionId=a95d259f-6073-43f8-b2f8-0f2662d42774&propertyId=110853247"
     }
   }
 }
