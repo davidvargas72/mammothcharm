@@ -42,28 +42,24 @@ PRICELABS_API_KEY = os.getenv("PRICELABS_API_KEY", "")
 PRICELABS_LISTING_ID = os.getenv("PRICELABS_LISTING_ID", "1089448089629471493")
 PRICELABS_PMS_NAME = os.getenv("PRICELABS_PMS_NAME", "airbnb")
 
-AIRBNB_ICAL_URL = os.getenv(
-    "AIRBNB_ICAL_URL",
-    "https://www.airbnb.com/calendar/ical/1089448089629471493.ics?t=8d0abb3562d14c34a55f64514154b318"
-)
-VRBO_ICAL_URL = os.getenv(
-    "VRBO_ICAL_URL",
-    "https://www.vrbo.com/icalendar/1693114cdce440359b6af6987766b9a5.ics?includeTentative=true&ref=b3a5bd01-919f-4206-af1a-25729a601e15"
-)
+AIRBNB_ICAL_URL = os.getenv("AIRBNB_ICAL_URL", "").strip()
+VRBO_ICAL_URL = os.getenv("VRBO_ICAL_URL", "").strip()
 
+PUBLIC_DIR = "docs"
 MANUAL_BOOKINGS_FILE = "direct_bookings.json"
-CLEANING_STATUS_FILE = "cleaning_status.json"
+CLEANING_STATUS_FILE = os.path.join(PUBLIC_DIR, "cleaning_status.json")
+LEGACY_CLEANING_STATUS_FILE = "cleaning_status.json"
 PRICING_SETTINGS_FILE = "pricing_settings.json"
-OUTPUT_DIRECT_BOOKINGS_ICS = "direct_bookings.ics"
+OUTPUT_DIRECT_BOOKINGS_ICS = os.path.join(PUBLIC_DIR, "direct_bookings.ics")
 
-OUTPUT_STANDARD_FILENAME = os.getenv("OUTPUT_ICS_FILENAME", "pricelabs_pricing.ics")
-OUTPUT_DISCOUNTED_FILENAME = os.getenv("OUTPUT_DISCOUNTED_ICS_FILENAME", "pricelabs_discounted.ics")
+OUTPUT_STANDARD_FILENAME = os.path.join(PUBLIC_DIR, os.getenv("OUTPUT_ICS_FILENAME", "pricelabs_pricing.ics"))
+OUTPUT_DISCOUNTED_FILENAME = os.path.join(PUBLIC_DIR, os.getenv("OUTPUT_DISCOUNTED_ICS_FILENAME", "pricelabs_discounted.ics"))
 
-OUTPUT_STANDARD_HTML = "calendar.html"
-OUTPUT_DISCOUNTED_HTML = "calendar_discounted.html"
-OUTPUT_CLEANER_HTML = "calendar_cleaner.html"
-OUTPUT_ALL_BOOKINGS_HTML = "all_bookings.html"
-OUTPUT_PRICING_HTML = "pricing.html"
+OUTPUT_STANDARD_HTML = os.path.join(PUBLIC_DIR, "calendar.html")
+OUTPUT_DISCOUNTED_HTML = os.path.join(PUBLIC_DIR, "calendar_discounted.html")
+OUTPUT_CLEANER_HTML = os.path.join(PUBLIC_DIR, "calendar_cleaner.html")
+OUTPUT_ALL_BOOKINGS_HTML = os.path.join(PUBLIC_DIR, "all_bookings.html")
+OUTPUT_PRICING_HTML = os.path.join(PUBLIC_DIR, "pricing.html")
 
 TIMEZONE_STR = "America/Los_Angeles"
 DEFAULT_DIRECT_DISCOUNT_PCT = 15
@@ -181,7 +177,7 @@ def build_direct_bookings_ics(manual_blocks: List[Dict[str, str]]) -> str:
         e_obj = datetime.strptime(b["end"], "%Y-%m-%d").date()
         dtstart = s_obj.strftime("%Y%m%d")
         dtend = e_obj.strftime("%Y%m%d")
-        summary = f"{b.get('label', 'Guest Stay')} ({b.get('type', 'Guest Stay')})"
+        summary = "Reserved"
         uid = f"direct-{dtstart}-{dtend}-{idx}@mammothcharm.com"
         lines.extend([
             "BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{now_utc}",
@@ -204,6 +200,8 @@ def merge_airbnb_and_manual_blocks(
         e_date = datetime.strptime(ob["end"], "%Y-%m-%d").date()
         ob_label = ob.get("label", "STR App Booking")
         ob_type = ob.get("type", "STR Apps")
+        ob_code = ob.get("code", "")
+        ob_url = ob.get("url", "")
         curr = s_date
         seg_start = None
         while curr < e_date:
@@ -214,11 +212,11 @@ def merge_airbnb_and_manual_blocks(
                     seg_start = curr
             else:
                 if seg_start is not None:
-                    combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": curr.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type})
+                    combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": curr.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type, "code": ob_code, "url": ob_url})
                     seg_start = None
             curr += timedelta(days=1)
         if seg_start is not None:
-            combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": e_date.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type})
+            combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": e_date.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type, "code": ob_code, "url": ob_url})
     combined.sort(key=lambda x: (x["start"], x["end"]))
     return combined
 
@@ -268,7 +266,10 @@ class AirbnbICalExtractor:
                                 continue
                             if start_date >= today_local + timedelta(days=363):
                                 continue
-                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "Airbnb Reservation", "type": "Airbnb"})
+                        res_match = re.search(r"https://www\.airbnb\.com/hosting/reservations/details/([A-Z0-9]+)", event_block)
+                        res_code = res_match.group(1) if res_match else ""
+                        res_url = f"https://www.airbnb.com/hosting/reservations/details/{res_code}" if res_code else ""
+                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "Airbnb Reservation", "type": "Airbnb", "code": res_code, "url": res_url})
                         curr = start_date
                         while curr < end_date:
                             blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -1152,14 +1153,15 @@ class CleanerCalendarBuilder:
         holidays_json = json.dumps(holiday_map)
 
         cleaning_status_data: Dict[str, Any] = {}
-        if os.path.exists(CLEANING_STATUS_FILE):
+        cs_path = CLEANING_STATUS_FILE if os.path.exists(CLEANING_STATUS_FILE) else LEGACY_CLEANING_STATUS_FILE
+        if os.path.exists(cs_path):
             try:
-                with open(CLEANING_STATUS_FILE, "r", encoding="utf-8") as cf:
+                with open(cs_path, "r", encoding="utf-8") as cf:
                     loaded_cs = json.load(cf)
                 if isinstance(loaded_cs, dict):
                     cleaning_status_data = loaded_cs
             except Exception as e:
-                logger.warning(f"Failed to read {CLEANING_STATUS_FILE}: {e}")
+                logger.warning(f"Failed to read {cs_path}: {e}")
         cleaning_status_json = json.dumps(cleaning_status_data)
 
         return f"""<!DOCTYPE html>
@@ -1365,7 +1367,8 @@ class CleanerCalendarBuilder:
   const initialCleaningStatus = {cleaning_status_json};
   const GITHUB_OWNER = "davidvargas72";
   const GITHUB_REPO = "mammothcharm";
-  const CLEANING_STATUS_PATH = "cleaning_status.json";
+  const CLEANING_STATUS_PATH = "docs/cleaning_status.json";
+  const CLEANING_STATUS_PUBLIC_URL = "cleaning_status.json";
   let cleaningStatus = Object.assign({{}}, initialCleaningStatus);
   let cleaningStatusSha = null;
   let toastTimer = null;
@@ -1584,7 +1587,7 @@ class CleanerCalendarBuilder:
           renderWindowsList();
         }}
       }} else {{
-        const res = await fetch(`${{CLEANING_STATUS_PATH}}?t=${{Date.now()}}`);
+        const res = await fetch(`${{CLEANING_STATUS_PUBLIC_URL}}?t=${{Date.now()}}`);
         if (res.ok) {{
           const parsed = await res.json();
           if (parsed && typeof parsed === "object") {{
@@ -1833,20 +1836,19 @@ class AllBookingsCalendarBuilder:
             if low_type in ("owner", "owner stay") or "owner" in low_label:
                 category = "owner"
                 type_label = "Owner"
-                label = raw_label or "Owner"
+                label = "Owner Stay"
             elif low_type in ("direct", "direct booking", "guest stay"):
                 category = "direct"
                 type_label = "Direct"
-                label = raw_label or "Direct Booking"
+                label = "Direct Booking"
             elif low_type == "vrbo" or "vrbo" in low_label:
                 category = "vrbo"
                 type_label = "Vrbo"
-                cleaned_label = raw_label[7:].strip() if low_label.startswith("vrbo - ") else raw_label
-                label = "Vrbo Reservation" if cleaned_label in ("", "Booked", "Vrbo Booking") else cleaned_label
+                label = "Vrbo Reservation"
             else:
                 category = "airbnb"
                 type_label = "Airbnb"
-                label = "Airbnb Reservation" if raw_label in ("", "Booked", "STR App Booking", "Airbnb Booking") else raw_label
+                label = "Airbnb Reservation"
 
             stays.append({
                 "start": s_str,
@@ -1854,7 +1856,9 @@ class AllBookingsCalendarBuilder:
                 "nights": (e_date - s_date).days,
                 "label": label,
                 "category": category,
-                "typeLabel": type_label
+                "typeLabel": type_label,
+                "code": b.get("code", ""),
+                "url": b.get("url", "")
             })
 
         stays.sort(key=lambda x: (x["start"], x["end"]))
@@ -1937,6 +1941,14 @@ class AllBookingsCalendarBuilder:
   .status-chip {{ font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }}
   .status-chip.live {{ background: #16a34a; color: #ffffff; }}
   .status-chip.past {{ background: #e2e8f0; color: #475569; }}
+  .res-code-link {{ font-size: 0.7rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 4px; background: #ffffff; color: #0f766e; border: 1px solid #99f6e4; text-decoration: none; white-space: nowrap; }}
+  .res-code-link:hover {{ background: #0f766e; color: #ffffff; border-color: #0f766e; }}
+  .res-code-pill {{ font-size: 0.7rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 4px; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; white-space: nowrap; }}
+  .auth-lock-card {{ max-width: 460px; margin: 56px auto; background: #ffffff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 28px; text-align: center; box-shadow: 0 4px 14px rgba(15,23,42,0.06); display: none; }}
+  .auth-lock-title {{ font-size: 1.25rem; font-weight: 800; color: var(--slate-900); margin: 0 0 8px; }}
+  .auth-lock-sub {{ font-size: 0.88rem; color: var(--slate-500); margin: 0 0 20px; line-height: 1.45; }}
+  .auth-lock-btn {{ display: inline-block; background: var(--cyan-500); color: var(--slate-900); text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: 800; font-size: 0.92rem; }}
+  .auth-lock-btn:hover {{ background: var(--cyan-600); }}
   .stay-details {{ display: flex; flex-direction: column; gap: 2px; }}
   .stay-name {{ font-size: 0.9rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
   .stay-dates {{ font-size: 0.82rem; font-weight: 600; color: var(--slate-700); }}
@@ -2030,7 +2042,13 @@ class AllBookingsCalendarBuilder:
     </div>
   </header>
 
-  <div class="dashboard-wrap">
+  <div class="auth-lock-card" id="authLockCard">
+    <h1 class="auth-lock-title">Sign In Required</h1>
+    <p class="auth-lock-sub">Guest names and booking details are kept private. Sign in once with your GitHub token on the Admin page to unlock Bookings on this device.</p>
+    <a href="direct_bookings.html" class="auth-lock-btn">Go to Admin Sign In</a>
+  </div>
+
+  <div class="dashboard-wrap" id="bookingsWrap" style="display: none;">
 
     <div class="page-banner">
       <h1 class="page-banner-title">BOOKINGS</h1>
@@ -2090,6 +2108,8 @@ class AllBookingsCalendarBuilder:
 <script>
   const allStays = {stays_json};
   const holidayCatalog = {holidays_json};
+  const GITHUB_OWNER = "davidvargas72";
+  const GITHUB_REPO = "mammothcharm";
 
   const now = new Date();
   const todayStr = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-${{String(now.getDate()).padStart(2, '0')}}`;
@@ -2097,6 +2117,65 @@ class AllBookingsCalendarBuilder:
   const ALL_CATEGORIES = ["owner", "direct", "airbnb", "vrbo"];
   const selectedFilters = new Set(); // empty = All
   let showPast = false;
+
+  function getAdminPat() {{
+    try {{ return localStorage.getItem("mc_admin_pat") || ""; }} catch (e) {{ return ""; }}
+  }}
+  async function fetchPrivateJson(path, pat) {{
+    try {{
+      const res = await fetch(`https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{path}}?t=${{Date.now()}}`, {{
+        headers: {{ "Authorization": `Bearer ${{pat}}`, "Accept": "application/vnd.github+json" }}
+      }});
+      if (!res.ok) return null;
+      const data = await res.json();
+      const decoded = atob(data.content.replace(/\\n/g, ""));
+      return JSON.parse(decoded || "null");
+    }} catch (e) {{ return null; }}
+  }}
+  async function hydratePrivateGuestNames(pat) {{
+    const [manualData, otaData] = await Promise.all([
+      fetchPrivateJson("direct_bookings.json", pat),
+      fetchPrivateJson("ota_guests.json", pat)
+    ]);
+    let changed = false;
+    if (Array.isArray(manualData)) {{
+      const manualLookup = {{}};
+      manualData.forEach(m => {{
+        if (m && m.start && m.end && m.label) {{
+          manualLookup[`${{m.start}}_${{m.end}}`] = m.label;
+        }}
+      }});
+      allStays.forEach(s => {{
+        if (s.category === "owner" || s.category === "direct") {{
+          const matchName = manualLookup[`${{s.start}}_${{s.end}}`];
+          if (matchName) {{ s.label = matchName; changed = true; }}
+        }}
+      }});
+    }}
+    if (otaData && typeof otaData === "object") {{
+      const airbnbMap = otaData.airbnb || {{}};
+      const vrboMap = otaData.vrbo || {{}};
+      allStays.forEach(s => {{
+        if (s.category === "airbnb" && s.code && airbnbMap[s.code]) {{
+          const entry = airbnbMap[s.code];
+          s.label = typeof entry === "string" ? entry : (entry.name || s.label);
+          changed = true;
+        }} else if (s.category === "vrbo") {{
+          const entry = vrboMap[`${{s.start}}_${{s.end}}`];
+          if (entry) {{
+            if (typeof entry === "string") {{
+              s.label = entry;
+            }} else {{
+              if (entry.name) s.label = entry.name;
+              if (entry.id) s.code = entry.id;
+            }}
+            changed = true;
+          }}
+        }}
+      }});
+    }}
+    if (changed) renderAll();
+  }}
 
   const CAT_COLORS = {{
     open: "#dcfce7",
@@ -2199,12 +2278,15 @@ class AllBookingsCalendarBuilder:
       const statusChip = isLive
         ? `<span class="status-chip live">In Progress</span>`
         : (isPast ? `<span class="status-chip past">Past</span>` : "");
+      const codeHtml = s.url && s.code
+        ? `<a href="${{escapeHtml(s.url)}}" target="_blank" rel="noopener noreferrer" class="res-code-link" onclick="event.stopPropagation()" title="Open reservation in Airbnb">${{escapeHtml(s.code)}} &nearr;</a>`
+        : (s.code ? `<span class="res-code-pill">${{escapeHtml(s.code)}}</span>` : "");
       return `
         <div class="stay-row${{isPast ? " past" : ""}}" onclick="jumpToMonth('${{s.start}}')" title="Jump calendar to ${{formatReadableDate(s.start)}}">
           <div class="stay-left">
             <span class="cat-badge ${{s.category}}">${{escapeHtml(s.typeLabel)}}</span>
             <div class="stay-details">
-              <div class="stay-name">${{escapeHtml(s.label)}} ${{statusChip}}</div>
+              <div class="stay-name">${{escapeHtml(s.label)}} ${{codeHtml}} ${{statusChip}}</div>
               <div class="stay-dates">Check-In: ${{formatReadableDate(s.start)}} &rarr; Check-Out: ${{formatReadableDate(s.end)}}</div>
             </div>
           </div>
@@ -2350,7 +2432,14 @@ class AllBookingsCalendarBuilder:
     renderCalendar();
   }}
 
-  renderAll();
+  const initPat = getAdminPat();
+  if (initPat) {{
+    document.getElementById("bookingsWrap").style.display = "flex";
+    renderAll();
+    hydratePrivateGuestNames(initPat);
+  }} else {{
+    document.getElementById("authLockCard").style.display = "block";
+  }}
 </script>
 </body>
 </html>"""
@@ -3116,7 +3205,8 @@ class CombinedPricingCalendarBuilder:
 # Main Execution Pipeline
 # ---------------------------------------------------------------------------
 def main():
-    logger.info("=== Starting PriceLabs + Airbnb iCal + Direct Bookings Sync ===")
+    logger.info("=== Starting PriceLabs + Airbnb/Vrbo iCal + Direct Bookings Sync ===")
+    os.makedirs(PUBLIC_DIR, exist_ok=True)
 
     direct_discount_pct = load_pricing_settings(PRICING_SETTINGS_FILE)
     pct_label = int(direct_discount_pct) if direct_discount_pct == int(direct_discount_pct) else round(direct_discount_pct, 2)

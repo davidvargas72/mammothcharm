@@ -111,25 +111,17 @@
   <div class="login-wrap" id="loginView">
     <div class="card">
       <h1 class="card-title">Admin Sign In</h1>
-      <p class="card-sub">Enter your admin credentials and GitHub Personal Access Token to manage direct bookings and owner stays.</p>
+      <p class="card-sub">Enter your GitHub Personal Access Token to manage bookings, view private guest names, and update rates or cleaning status.</p>
       <form onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label class="form-label">Username</label>
-          <input type="text" id="loginUser" class="form-input" placeholder="Username" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Admin Password</label>
-          <input type="password" id="loginPass" class="form-input" placeholder="Password" required>
-        </div>
         <div class="form-group">
           <label class="form-label">GitHub Personal Access Token (PAT)</label>
           <input type="password" id="loginToken" class="form-input" placeholder="ghp_... or github_pat_..." required>
         </div>
         <label class="remember-row">
           <input type="checkbox" id="rememberMe" checked>
-          Remember credentials on this device
+          Remember token on this device
         </label>
-        <button type="submit" class="btn-primary">Unlock Admin Portal</button>
+        <button type="submit" id="loginSubmitBtn" class="btn-primary">Unlock Admin Portal</button>
         <div id="loginError" style="color:var(--red-600); font-size:0.84rem; font-weight:700; margin-top:10px; display:none;"></div>
       </form>
     </div>
@@ -200,8 +192,6 @@
   </div>
 
 <script>
-  const ADMIN_USERNAME = "david";
-  const ADMIN_PASSWORD = "Mammoth2026!";
   const GITHUB_OWNER   = "davidvargas72";
   const GITHUB_REPO    = "mammothcharm";
   const JSON_FILEPATH  = "direct_bookings.json";
@@ -216,32 +206,50 @@
     banner.innerText = msg;
   }
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
-    const u = document.getElementById("loginUser").value.trim();
-    const p = document.getElementById("loginPass").value;
     const t = document.getElementById("loginToken").value.trim();
     const err = document.getElementById("loginError");
+    const btn = document.getElementById("loginSubmitBtn");
 
-    if (u.toLowerCase() !== ADMIN_USERNAME.toLowerCase() || p !== ADMIN_PASSWORD) {
+    if (!t) {
       err.style.display = "block";
-      err.innerText = "Invalid username or admin password.";
+      err.innerText = "Please enter your GitHub Personal Access Token.";
       return;
     }
 
-    githubToken = t;
-    if (document.getElementById("rememberMe").checked) {
-      localStorage.setItem("mc_admin_user", u);
-      localStorage.setItem("mc_admin_pass", p);
-      localStorage.setItem("mc_admin_pat", t);
-    } else {
+    btn.disabled = true;
+    btn.innerText = "Verifying Token...";
+    err.style.display = "none";
+
+    try {
+      const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`, {
+        headers: {
+          "Authorization": `Bearer ${t}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (!checkRes.ok) {
+        throw new Error("Invalid token or missing repository access. Verify your PAT has 'repo' scope.");
+      }
+
+      githubToken = t;
+      if (document.getElementById("rememberMe").checked) {
+        localStorage.setItem("mc_admin_pat", t);
+      } else {
+        localStorage.removeItem("mc_admin_pat");
+      }
       localStorage.removeItem("mc_admin_user");
       localStorage.removeItem("mc_admin_pass");
-      localStorage.removeItem("mc_admin_pat");
-    }
 
-    err.style.display = "none";
-    unlockDashboard();
+      unlockDashboard();
+    } catch (loginErr) {
+      err.style.display = "block";
+      err.innerText = loginErr.message || "Could not verify GitHub token.";
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Unlock Admin Portal";
+    }
   }
 
   function unlockDashboard() {
@@ -474,10 +482,8 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    const savedU = localStorage.getItem("mc_admin_user");
-    const savedP = localStorage.getItem("mc_admin_pass");
     const savedT = localStorage.getItem("mc_admin_pat");
-    if (savedU && savedP === ADMIN_PASSWORD && savedT) {
+    if (savedT) {
       githubToken = savedT;
       unlockDashboard();
     }
