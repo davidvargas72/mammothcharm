@@ -9,6 +9,7 @@ on:
       - 'pricelabs_sync.py'
       - 'direct_bookings.json'
       - 'pricing_settings.json'
+      - 'direct_bookings.html'
 
 permissions:
   contents: write
@@ -40,13 +41,18 @@ jobs:
           PRICELABS_API_KEY: ${{ secrets.PRICELABS_API_KEY }}
           PRICELABS_LISTING_ID: ${{ secrets.PRICELABS_LISTING_ID }}
           PRICELABS_PMS_NAME: ${{ secrets.PRICELABS_PMS_NAME }}
+          AIRBNB_ICAL_URL: ${{ secrets.AIRBNB_ICAL_URL }}
+          VRBO_ICAL_URL: ${{ secrets.VRBO_ICAL_URL }}
           OUTPUT_ICS_FILENAME: 'pricelabs_pricing.ics'
         run: |
           python pricelabs_sync.py
 
       - name: Commit and push updated calendar
         run: |
+          mkdir -p docs
+          cp direct_bookings.html docs/direct_bookings.html
+          if [ -f cleaning_status.json ] && [ ! -f docs/cleaning_status.json ]; then cp cleaning_status.json docs/cleaning_status.json; fi
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add calendar.html calendar_discounted.html calendar_cleaner.html all_bookings.html pricing.html *.ics
+          git add docs/
           git diff --quiet && git diff --staged --quiet || (git commit -m "Automated update of calendars and iCal feeds" && git pull --rebase origin main && git push)
