@@ -1,0 +1,167 @@
+[
+  {
+    "res_key": "manual:stay-1793744705120",
+    "id": "stay-1793744705120",
+    "start": "2026-11-05",
+    "end": "2026-11-22",
+    "category": "owner",
+    "typeLabel": "Owner",
+    "label": "Owner Stay",
+    "code": "",
+    "url": ""
+  },
+  {
+    "res_key": "manual:stay-1794588065695",
+    "id": "stay-1794588065695",
+    "start": "2026-11-25",
+    "end": "2026-11-29",
+    "category": "direct",
+    "typeLabel": "Direct",
+    "label": "Direct Booking",
+    "code": "",
+    "url": ""
+  },
+  {
+    "res_key": "manual:stay-1793658309666",
+    "id": "stay-1793658309666",
+    "start": "2026-12-04",
+    "end": "2026-12-07",
+    "category": "direct",
+    "typeLabel": "Direct",
+    "label": "Direct Booking",
+    "code": "",
+    "url": ""
+  },
+  {
+    "res_key": "manual:stay-1793660215227",
+    "id": "stay-1793660215227",
+    "start": "2026-12-07",
+    "end": "2026-12-16",
+    "category": "owner",
+    "typeLabel": "Owner",
+    "label": "Owner Stay",
+    "code": "",
+    "url": ""
+  },
+  {
+    "res_key": "airbnb:HM4RAW45P8",
+    "id": "",
+    "start": "2026-12-29",
+    "end": "2027-01-03",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HM4RAW45P8",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HM4RAW45P8"
+  },
+  {
+    "res_key": "airbnb:HMFHWCMQD9",
+    "id": "",
+    "start": "2027-01-04",
+    "end": "2027-01-08",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HMFHWCMQD9",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HMFHWCMQD9"
+  },
+  {
+    "res_key": "airbnb:HMJX3M8Q4A",
+    "id": "",
+    "start": "2027-01-08",
+    "end": "2027-01-10",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HMJX3M8Q4A",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HMJX3M8Q4A"
+  },
+  {
+    "res_key": "airbnb:HMW4NWE2Q3",
+    "id": "",
+    "start": "2027-01-22",
+    "end": "2027-01-24",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HMW4NWE2Q3",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HMW4NWE2Q3"
+  },
+  {
+    "res_key": "airbnb:HMRC9N4SAP",
+    "id": "",
+    "start": "2027-01-29",
+    "end": "2027-01-31",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HMRC9N4SAP",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HMRC9N4SAP"
+  },
+  {
+    "res_key": "manual:stay-1793666906296",
+    "id": "stay-1793666906296",
+    "start": "2027-01-31",
+    "end": "2027-02-12",
+    "category": "owner",
+    "typeLabel": "Owner",
+    "label": "Owner Stay",
+    "code": "",
+    "url": ""
+  },
+  {
+    "res_key": "airbnb:HM8T9RK4R8",
+    "id": "",
+    "start": "2027-02-12",
+    "end": "2027-02-15",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HM8T9RK4R8",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HM8T9RK4R8"
+  },
+  {
+    "res_key": "airbnb:HM33HBEMRB",
+    "id": "",
+    "start": "2027-02-17",
+    "end": "2027-02-21",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HM33HBEMRB",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HM33HBEMRB"
+  },
+  {
+    "res_key": "vrbo:2027-02-24_2027-02-28",
+    "id": "",
+    "start": "2027-02-24",
+    "end": "2027-02-28",
+    "category": "vrbo",
+    "typeLabel": "Vrbo",
+    "label": "Vrbo Reservation",
+    "code": "",
+    "url": ""
+  },
+  {
+    "res_key": "airbnb:HMCE3CQ5FN",
+    "id": "",
+    "start": "2027-03-18",
+    "end": "2027-03-21",
+    "category": "airbnb",
+    "typeLabel": "Airbnb",
+    "label": "Airbnb Reservation",
+    "code": "HMCE3CQ5FN",
+    "url": "https://www.airbnb.com/hosting/reservations/details/HMCE3CQ5FN"
+  },
+  {
+    "res_key": "manual:stay-1795975475045",
+    "id": "stay-1795975475045",
+    "start": "2027-04-23",
+    "end": "2027-04-26",
+    "category": "direct",
+    "typeLabel": "Direct",
+    "label": "Direct Booking",
+    "code": "",
+    "url": ""
+  }
+]
