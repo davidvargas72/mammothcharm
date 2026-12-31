@@ -47,6 +47,8 @@ VRBO_ICAL_URL = os.getenv("VRBO_ICAL_URL", "").strip()
 
 PUBLIC_DIR = "docs"
 MANUAL_BOOKINGS_FILE = "direct_bookings.json"
+RESERVATION_OVERRIDES_FILE = "reservation_overrides.json"
+RESERVATIONS_SNAPSHOT_FILE = "reservations_snapshot.json"
 CLEANING_STATUS_FILE = os.path.join(PUBLIC_DIR, "cleaning_status.json")
 LEGACY_CLEANING_STATUS_FILE = "cleaning_status.json"
 PRICING_SETTINGS_FILE = "pricing_settings.json"
@@ -140,12 +142,23 @@ def load_manual_bookings(filepath: str = MANUAL_BOOKINGS_FILE) -> Tuple[Set[str]
             e_str = item.get("end", "")
             label = item.get("label", "Direct Booking")
             stay_type = item.get("type", "Direct")
+            stay_id = str(item.get("id") or f"{s_str}_{e_str}")
             try:
                 s_date = datetime.strptime(s_str, "%Y-%m-%d").date()
                 e_date = datetime.strptime(e_str, "%Y-%m-%d").date()
                 if e_date <= s_date:
                     continue
-                manual_blocks.append({"start": s_str, "end": e_str, "label": label, "type": stay_type})
+                manual_blocks.append({
+                    "id": stay_id,
+                    "res_key": f"manual:{stay_id}",
+                    "start": s_str,
+                    "end": e_str,
+                    "orig_start": s_str,
+                    "orig_end": e_str,
+                    "label": label,
+                    "type": stay_type,
+                    "modified": False,
+                })
                 curr = s_date
                 while curr < e_date:
                     manual_blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -189,19 +202,36 @@ def build_direct_bookings_ics(manual_blocks: List[Dict[str, str]]) -> str:
 
 
 def merge_airbnb_and_manual_blocks(
-    ota_blocks: List[Dict[str, str]],
-    manual_blocks: List[Dict[str, str]],
+    ota_blocks: List[Dict[str, Any]],
+    manual_blocks: List[Dict[str, Any]],
     manual_blocked_dates: Set[str]
-) -> List[Dict[str, str]]:
-    combined: List[Dict[str, str]] = list(manual_blocks)
+) -> List[Dict[str, Any]]:
+    combined: List[Dict[str, Any]] = list(manual_blocks)
     occupied: Set[str] = set(manual_blocked_dates)
-    for ob in ota_blocks:
+
+    # Process verified reservations (Airbnb with code, Vrbo, or modified stays) BEFORE
+    # generic uncoded "Airbnb (Not available)" blocks so iCal echoes never split a real stay.
+    prioritized_ota = sorted(
+        ota_blocks,
+        key=lambda x: (
+            1 if x.get("is_not_available") else 0,
+            0 if x.get("modified") else 1,
+            x["start"],
+            x["end"],
+        )
+    )
+
+    for ob in prioritized_ota:
         s_date = datetime.strptime(ob["start"], "%Y-%m-%d").date()
         e_date = datetime.strptime(ob["end"], "%Y-%m-%d").date()
         ob_label = ob.get("label", "STR App Booking")
         ob_type = ob.get("type", "STR Apps")
         ob_code = ob.get("code", "")
         ob_url = ob.get("url", "")
+        ob_res_key = ob.get("res_key", "")
+        ob_modified = bool(ob.get("modified", False))
+        ob_orig_start = ob.get("orig_start", ob["start"])
+        ob_orig_end = ob.get("orig_end", ob["end"])
         curr = s_date
         seg_start = None
         while curr < e_date:
@@ -212,13 +242,335 @@ def merge_airbnb_and_manual_blocks(
                     seg_start = curr
             else:
                 if seg_start is not None:
-                    combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": curr.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type, "code": ob_code, "url": ob_url})
+                    combined.append({
+                        "start": seg_start.strftime("%Y-%m-%d"),
+                        "end": curr.strftime("%Y-%m-%d"),
+                        "label": ob_label,
+                        "type": ob_type,
+                        "code": ob_code,
+                        "url": ob_url,
+                        "res_key": ob_res_key,
+                        "modified": ob_modified,
+                        "orig_start": ob_orig_start,
+                        "orig_end": ob_orig_end,
+                    })
                     seg_start = None
             curr += timedelta(days=1)
         if seg_start is not None:
-            combined.append({"start": seg_start.strftime("%Y-%m-%d"), "end": e_date.strftime("%Y-%m-%d"), "label": ob_label, "type": ob_type, "code": ob_code, "url": ob_url})
+            combined.append({
+                "start": seg_start.strftime("%Y-%m-%d"),
+                "end": e_date.strftime("%Y-%m-%d"),
+                "label": ob_label,
+                "type": ob_type,
+                "code": ob_code,
+                "url": ob_url,
+                "res_key": ob_res_key,
+                "modified": ob_modified,
+                "orig_start": ob_orig_start,
+                "orig_end": ob_orig_end,
+            })
     combined.sort(key=lambda x: (x["start"], x["end"]))
     return combined
+
+
+def _expand_blocks_to_dates(blocks: List[Dict[str, Any]]) -> Set[str]:
+    dates: Set[str] = set()
+    for b in blocks:
+        try:
+            curr = datetime.strptime(b["start"], "%Y-%m-%d").date()
+            end_dt = datetime.strptime(b["end"], "%Y-%m-%d").date()
+            while curr < end_dt:
+                dates.add(curr.strftime("%Y-%m-%d"))
+                curr += timedelta(days=1)
+        except ValueError:
+            continue
+    return dates
+
+
+def load_reservation_overrides(filepath: str = RESERVATION_OVERRIDES_FILE) -> Dict[str, Any]:
+    if not os.path.exists(filepath):
+        return {}
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            logger.info(f"Loaded {len(data)} reservation override(s) from {filepath}.")
+            return data
+    except Exception as e:
+        logger.warning(f"Failed to read {filepath}: {e}")
+    return {}
+
+
+def save_reservations_snapshot(
+    manual_blocks: List[Dict[str, Any]],
+    airbnb_blocks: List[Dict[str, Any]],
+    vrbo_blocks: List[Dict[str, Any]],
+    airbnb_fetch_ok: bool,
+    vrbo_fetch_ok: bool,
+    echo_pairs: Set[Tuple[str, str]],
+    filepath: str = RESERVATIONS_SNAPSHOT_FILE
+) -> None:
+    prev_by_cat: Dict[str, List[Dict[str, Any]]] = {"airbnb": [], "vrbo": []}
+    if os.path.exists(filepath):
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                prev_data = json.load(f)
+            if isinstance(prev_data, list):
+                for item in prev_data:
+                    cat = item.get("category")
+                    if cat in prev_by_cat:
+                        prev_by_cat[cat].append(item)
+        except Exception:
+            pass
+
+    snapshot: List[Dict[str, Any]] = []
+
+    for b in manual_blocks:
+        raw_type = (b.get("type") or "").strip().lower()
+        raw_label = (b.get("label") or "").strip().lower()
+        is_owner = raw_type in ("owner", "owner stay") or "owner" in raw_label
+        snapshot.append({
+            "res_key": b["res_key"],
+            "id": b.get("id", ""),
+            "start": b["start"],
+            "end": b["end"],
+            "category": "owner" if is_owner else "direct",
+            "typeLabel": "Owner" if is_owner else "Direct",
+            "label": "Owner Stay" if is_owner else "Direct Booking",
+            "code": "",
+            "url": "",
+        })
+
+    covered_echo_dates = _expand_blocks_to_dates(manual_blocks).union(_expand_blocks_to_dates(vrbo_blocks))
+    for s_pair, e_pair in echo_pairs:
+        covered_echo_dates.update(_expand_blocks_to_dates([{"start": s_pair, "end": e_pair}]))
+
+    if airbnb_fetch_ok:
+        for b in airbnb_blocks:
+            if b.get("is_not_available"):
+                if (b["start"], b["end"]) in echo_pairs or _expand_blocks_to_dates([b]).issubset(covered_echo_dates):
+                    continue
+            snapshot.append({
+                "res_key": b["res_key"],
+                "id": "",
+                "start": b["start"],
+                "end": b["end"],
+                "category": "airbnb",
+                "typeLabel": "Airbnb",
+                "label": "Airbnb Reservation",
+                "code": b.get("code", ""),
+                "url": b.get("url", ""),
+            })
+    else:
+        snapshot.extend(prev_by_cat["airbnb"])
+
+    if vrbo_fetch_ok:
+        for b in vrbo_blocks:
+            snapshot.append({
+                "res_key": b["res_key"],
+                "id": "",
+                "start": b["start"],
+                "end": b["end"],
+                "category": "vrbo",
+                "typeLabel": "Vrbo",
+                "label": "Vrbo Reservation",
+                "code": b.get("code", ""),
+                "url": b.get("url", ""),
+            })
+    else:
+        snapshot.extend(prev_by_cat["vrbo"])
+
+    snapshot.sort(key=lambda x: (x["start"], x["end"], x["res_key"]))
+    try:
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(snapshot, f, indent=2)
+            f.write("\n")
+        logger.info(f"Saved {len(snapshot)} reservations to {filepath}.")
+    except Exception as e:
+        logger.warning(f"Failed to write {filepath}: {e}")
+
+
+def cleanup_and_apply_overrides(
+    manual_blocks: List[Dict[str, Any]],
+    airbnb_blocks: List[Dict[str, Any]],
+    vrbo_blocks: List[Dict[str, Any]],
+    overrides: Dict[str, Any],
+    airbnb_fetch_ok: bool,
+    vrbo_fetch_ok: bool,
+    overrides_filepath: str = RESERVATION_OVERRIDES_FILE
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], Set[Tuple[str, str]]]:
+    today_local = datetime.now(ZoneInfo(TIMEZONE_STR)).date() if ZoneInfo else (datetime.utcnow() - timedelta(hours=7)).date()
+    today_str = today_local.strftime("%Y-%m-%d")
+    expire_cutoff = (today_local - timedelta(days=60)).strftime("%Y-%m-%d")
+
+    eff_manual = [dict(b) for b in manual_blocks]
+    eff_airbnb = [dict(b) for b in airbnb_blocks]
+    eff_vrbo = [dict(b) for b in vrbo_blocks]
+
+    live_manual_keys = {b["res_key"] for b in eff_manual}
+    live_airbnb_keys = {b["res_key"] for b in eff_airbnb}
+    live_vrbo_keys = {b["res_key"] for b in eff_vrbo}
+
+    cleaned_overrides: Dict[str, Any] = {}
+    removed_keys: List[str] = []
+
+    for res_key, ov in overrides.items():
+        if not isinstance(ov, dict):
+            removed_keys.append(res_key)
+            continue
+        new_s = str(ov.get("new_start", "")).strip()
+        new_e = str(ov.get("new_end", "")).strip()
+        orig_s = str(ov.get("orig_start", "")).strip()
+        orig_e = str(ov.get("orig_end", "")).strip()
+        try:
+            ns_dt = datetime.strptime(new_s, "%Y-%m-%d").date()
+            ne_dt = datetime.strptime(new_e, "%Y-%m-%d").date()
+            if ne_dt <= ns_dt:
+                removed_keys.append(res_key)
+                continue
+        except ValueError:
+            removed_keys.append(res_key)
+            continue
+
+        max_end = max(orig_e, new_e) if orig_e else new_e
+        if max_end < expire_cutoff:
+            removed_keys.append(res_key)
+            continue
+
+        if res_key.startswith("manual:"):
+            if res_key not in live_manual_keys:
+                logger.info(f"Auto-removing override for deleted/cancelled manual booking: {res_key}")
+                removed_keys.append(res_key)
+                continue
+        elif res_key.startswith("airbnb:"):
+            if airbnb_fetch_ok and res_key not in live_airbnb_keys:
+                # If original checkout hasn't passed yet, disappearing from live iCal means cancelled.
+                if orig_e and today_str < orig_e:
+                    logger.info(f"Auto-removing override for cancelled Airbnb booking: {res_key}")
+                    removed_keys.append(res_key)
+                    continue
+        elif res_key.startswith("vrbo:"):
+            if vrbo_fetch_ok and res_key not in live_vrbo_keys:
+                if orig_e and today_str < orig_e:
+                    logger.info(f"Auto-removing override for cancelled Vrbo booking: {res_key}")
+                    removed_keys.append(res_key)
+                    continue
+
+        cleaned_overrides[res_key] = ov
+
+    if removed_keys and os.path.exists(overrides_filepath):
+        try:
+            with open(overrides_filepath, "w", encoding="utf-8") as f:
+                json.dump(cleaned_overrides, f, indent=2)
+                f.write("\n")
+            logger.info(f"Cleaned {len(removed_keys)} cancelled/expired override(s) from {overrides_filepath}.")
+        except Exception as e:
+            logger.warning(f"Failed to save cleaned {overrides_filepath}: {e}")
+
+    ota_extension_ics_blocks: List[Dict[str, str]] = []
+    echo_pairs: Set[Tuple[str, str]] = set()
+    for b in manual_blocks:
+        echo_pairs.add((b["start"], b["end"]))
+    for b in vrbo_blocks:
+        echo_pairs.add((b["start"], b["end"]))
+
+    def _collect_ota_extensions(orig_s: str, orig_e: str, new_s: str, new_e: str) -> None:
+        if orig_s and new_s < orig_s:
+            ext_end = orig_s if orig_s < new_e else new_e
+            if ext_end > new_s:
+                ota_extension_ics_blocks.append({"start": new_s, "end": ext_end, "label": "Reserved", "type": "Extension"})
+                echo_pairs.add((new_s, ext_end))
+        if orig_e and new_e > orig_e:
+            ext_start = orig_e if orig_e > new_s else new_s
+            if new_e > ext_start:
+                ota_extension_ics_blocks.append({"start": ext_start, "end": new_e, "label": "Reserved", "type": "Extension"})
+                echo_pairs.add((ext_start, new_e))
+
+    for b in eff_manual:
+        ov = cleaned_overrides.get(b["res_key"])
+        if ov:
+            b["orig_start"] = b["start"]
+            b["orig_end"] = b["end"]
+            b["start"] = ov["new_start"]
+            b["end"] = ov["new_end"]
+            b["modified"] = True
+            echo_pairs.add((b["start"], b["end"]))
+
+    applied_airbnb_keys: Set[str] = set()
+    for b in eff_airbnb:
+        ov = cleaned_overrides.get(b["res_key"])
+        if ov:
+            orig_s, orig_e = b["start"], b["end"]
+            b["orig_start"] = orig_s
+            b["orig_end"] = orig_e
+            b["start"] = ov["new_start"]
+            b["end"] = ov["new_end"]
+            b["modified"] = True
+            applied_airbnb_keys.add(b["res_key"])
+            _collect_ota_extensions(orig_s, orig_e, b["start"], b["end"])
+
+    applied_vrbo_keys: Set[str] = set()
+    for b in eff_vrbo:
+        ov = cleaned_overrides.get(b["res_key"])
+        if ov:
+            orig_s, orig_e = b["start"], b["end"]
+            b["orig_start"] = orig_s
+            b["orig_end"] = orig_e
+            b["start"] = ov["new_start"]
+            b["end"] = ov["new_end"]
+            b["modified"] = True
+            applied_vrbo_keys.add(b["res_key"])
+            _collect_ota_extensions(orig_s, orig_e, b["start"], b["end"])
+
+    # If an extended OTA stay passed its original checkout date and dropped off the OTA's iCal
+    # while the extended stay is still active (new_end >= today), retain it so Cleaning/Bookings/ICS stay accurate.
+    for res_key, ov in cleaned_overrides.items():
+        if res_key.startswith("airbnb:") and res_key not in applied_airbnb_keys:
+            if ov.get("new_end", "") >= today_str:
+                code = res_key.split(":", 1)[1] if "_" not in res_key.split(":", 1)[1] else ""
+                url = f"https://www.airbnb.com/hosting/reservations/details/{code}" if code else ""
+                eff_airbnb.append({
+                    "res_key": res_key,
+                    "start": ov["new_start"],
+                    "end": ov["new_end"],
+                    "orig_start": ov.get("orig_start", ov["new_start"]),
+                    "orig_end": ov.get("orig_end", ov["new_end"]),
+                    "label": "Airbnb Reservation",
+                    "type": "Airbnb",
+                    "code": code,
+                    "url": url,
+                    "modified": True,
+                    "is_not_available": False,
+                })
+                _collect_ota_extensions(ov.get("orig_start", ""), ov.get("orig_end", ""), ov["new_start"], ov["new_end"])
+        elif res_key.startswith("vrbo:") and res_key not in applied_vrbo_keys:
+            if ov.get("new_end", "") >= today_str:
+                eff_vrbo.append({
+                    "res_key": res_key,
+                    "start": ov["new_start"],
+                    "end": ov["new_end"],
+                    "orig_start": ov.get("orig_start", ov["new_start"]),
+                    "orig_end": ov.get("orig_end", ov["new_end"]),
+                    "label": "Vrbo Reservation",
+                    "type": "Vrbo",
+                    "code": "",
+                    "url": "",
+                    "modified": True,
+                    "is_not_available": False,
+                })
+                _collect_ota_extensions(ov.get("orig_start", ""), ov.get("orig_end", ""), ov["new_start"], ov["new_end"])
+
+    # Drop echoed uncoded "Airbnb (Not available)" blocks that mirror direct/Vrbo/extension blocks
+    eff_airbnb = [
+        b for b in eff_airbnb
+        if not (b.get("is_not_available") and (b["start"], b["end"]) in echo_pairs)
+    ]
+
+    eff_manual.sort(key=lambda x: (x["start"], x["end"]))
+    eff_airbnb.sort(key=lambda x: (x["start"], x["end"]))
+    eff_vrbo.sort(key=lambda x: (x["start"], x["end"]))
+
+    return eff_manual, eff_airbnb, eff_vrbo, ota_extension_ics_blocks, echo_pairs
 
 
 # ---------------------------------------------------------------------------
@@ -227,10 +579,12 @@ def merge_airbnb_and_manual_blocks(
 class AirbnbICalExtractor:
     def __init__(self, ical_url: str):
         self.ical_url = ical_url
+        self.last_fetch_ok = False
 
-    def fetch_ical_data(self) -> Tuple[Set[str], List[Dict[str, str]]]:
+    def fetch_ical_data(self) -> Tuple[Set[str], List[Dict[str, Any]]]:
         blocked_dates: Set[str] = set()
-        event_blocks: List[Dict[str, str]] = []
+        event_blocks: List[Dict[str, Any]] = []
+        self.last_fetch_ok = False
         if not self.ical_url:
             return blocked_dates, event_blocks
 
@@ -242,6 +596,7 @@ class AirbnbICalExtractor:
                 logger.warning(f"Airbnb iCal returned HTTP {response.status_code}. Falling back to PriceLabs availability.")
                 return blocked_dates, event_blocks
 
+            self.last_fetch_ok = True
             today_local = datetime.now(ZoneInfo(TIMEZONE_STR)).date() if ZoneInfo else (datetime.utcnow() - timedelta(hours=7)).date()
             raw_ics = response.text.replace("\r\n ", "").replace("\r\n\t", "").replace("\n ", "")
             events = re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", raw_ics, re.DOTALL)
@@ -269,7 +624,22 @@ class AirbnbICalExtractor:
                         res_match = re.search(r"https://www\.airbnb\.com/hosting/reservations/details/([A-Z0-9]+)", event_block)
                         res_code = res_match.group(1) if res_match else ""
                         res_url = f"https://www.airbnb.com/hosting/reservations/details/{res_code}" if res_code else ""
-                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": "Airbnb Reservation", "type": "Airbnb", "code": res_code, "url": res_url})
+                        s_str = start_date.strftime("%Y-%m-%d")
+                        e_str = end_date.strftime("%Y-%m-%d")
+                        res_key = f"airbnb:{res_code}" if res_code else f"airbnb:{s_str}_{e_str}"
+                        event_blocks.append({
+                            "res_key": res_key,
+                            "start": s_str,
+                            "end": e_str,
+                            "orig_start": s_str,
+                            "orig_end": e_str,
+                            "label": "Airbnb Reservation",
+                            "type": "Airbnb",
+                            "code": res_code,
+                            "url": res_url,
+                            "modified": False,
+                            "is_not_available": is_not_available and not bool(res_code),
+                        })
                         curr = start_date
                         while curr < end_date:
                             blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -289,10 +659,12 @@ class AirbnbICalExtractor:
 class VrboICalExtractor:
     def __init__(self, ical_url: str):
         self.ical_url = ical_url
+        self.last_fetch_ok = False
 
-    def fetch_ical_data(self) -> Tuple[Set[str], List[Dict[str, str]]]:
+    def fetch_ical_data(self) -> Tuple[Set[str], List[Dict[str, Any]]]:
         blocked_dates: Set[str] = set()
-        event_blocks: List[Dict[str, str]] = []
+        event_blocks: List[Dict[str, Any]] = []
+        self.last_fetch_ok = False
         if not self.ical_url:
             return blocked_dates, event_blocks
 
@@ -304,6 +676,7 @@ class VrboICalExtractor:
                 logger.warning(f"Vrbo iCal returned HTTP {response.status_code}. Continuing without Vrbo feed.")
                 return blocked_dates, event_blocks
 
+            self.last_fetch_ok = True
             raw_ics = response.text.replace("\r\n ", "").replace("\r\n\t", "").replace("\n ", "")
             events = re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", raw_ics, re.DOTALL)
             for event_block in events:
@@ -325,7 +698,21 @@ class VrboICalExtractor:
                             guest_part = summary_text.split(" - ", 1)[1].strip()
                             if guest_part:
                                 label = guest_part
-                        event_blocks.append({"start": start_date.strftime("%Y-%m-%d"), "end": end_date.strftime("%Y-%m-%d"), "label": label, "type": "Vrbo"})
+                        s_str = start_date.strftime("%Y-%m-%d")
+                        e_str = end_date.strftime("%Y-%m-%d")
+                        event_blocks.append({
+                            "res_key": f"vrbo:{s_str}_{e_str}",
+                            "start": s_str,
+                            "end": e_str,
+                            "orig_start": s_str,
+                            "orig_end": e_str,
+                            "label": label,
+                            "type": "Vrbo",
+                            "code": "",
+                            "url": "",
+                            "modified": False,
+                            "is_not_available": False,
+                        })
                         curr = start_date
                         while curr < end_date:
                             blocked_dates.add(curr.strftime("%Y-%m-%d"))
@@ -1851,14 +2238,18 @@ class AllBookingsCalendarBuilder:
                 label = "Airbnb Reservation"
 
             stays.append({
+                "res_key": b.get("res_key", ""),
                 "start": s_str,
                 "end": e_str,
+                "orig_start": b.get("orig_start", s_str),
+                "orig_end": b.get("orig_end", e_str),
                 "nights": (e_date - s_date).days,
                 "label": label,
                 "category": category,
                 "typeLabel": type_label,
                 "code": b.get("code", ""),
-                "url": b.get("url", "")
+                "url": b.get("url", ""),
+                "modified": bool(b.get("modified", False))
             })
 
         stays.sort(key=lambda x: (x["start"], x["end"]))
@@ -1944,6 +2335,8 @@ class AllBookingsCalendarBuilder:
   .res-code-link {{ font-size: 0.7rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 4px; background: #ffffff; color: #0f766e; border: 1px solid #99f6e4; text-decoration: none; white-space: nowrap; }}
   .res-code-link:hover {{ background: #0f766e; color: #ffffff; border-color: #0f766e; }}
   .res-code-pill {{ font-size: 0.7rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 4px; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; white-space: nowrap; }}
+  .mod-pill-link {{ font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; text-decoration: none; letter-spacing: 0.02em; transition: all 0.15s; }}
+  .mod-pill-link:hover {{ background: #f59e0b; color: #ffffff; border-color: #d97706; }}
   .auth-lock-card {{ max-width: 460px; margin: 56px auto; background: #ffffff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 28px; text-align: center; box-shadow: 0 4px 14px rgba(15,23,42,0.06); display: none; }}
   .auth-lock-title {{ font-size: 1.25rem; font-weight: 800; color: var(--slate-900); margin: 0 0 8px; }}
   .auth-lock-sub {{ font-size: 0.88rem; color: var(--slate-500); margin: 0 0 20px; line-height: 1.45; }}
@@ -2133,22 +2526,58 @@ class AllBookingsCalendarBuilder:
     }} catch (e) {{ return null; }}
   }}
   async function hydratePrivateGuestNames(pat) {{
-    const [manualData, otaData] = await Promise.all([
+    const [manualData, otaData, overridesData] = await Promise.all([
       fetchPrivateJson("direct_bookings.json", pat),
-      fetchPrivateJson("ota_guests.json", pat)
+      fetchPrivateJson("ota_guests.json", pat),
+      fetchPrivateJson("reservation_overrides.json", pat)
     ]);
     let changed = false;
+    let datesChanged = false;
+
+    if (overridesData && typeof overridesData === "object") {{
+      allStays.forEach(s => {{
+        if (!s.res_key) return;
+        const ov = overridesData[s.res_key];
+        if (ov && ov.new_start && ov.new_end && ov.new_end > ov.new_start) {{
+          const origS = ov.orig_start || s.orig_start || s.start;
+          const origE = ov.orig_end || s.orig_end || s.end;
+          if (s.start !== ov.new_start || s.end !== ov.new_end || !s.modified) {{
+            s.orig_start = origS;
+            s.orig_end = origE;
+            s.start = ov.new_start;
+            s.end = ov.new_end;
+            s.nights = Math.round((parseLocal(s.end) - parseLocal(s.start)) / 86400000);
+            s.modified = true;
+            changed = true;
+            datesChanged = true;
+          }}
+        }} else if (s.modified && s.orig_start && s.orig_end) {{
+          s.start = s.orig_start;
+          s.end = s.orig_end;
+          s.nights = Math.round((parseLocal(s.end) - parseLocal(s.start)) / 86400000);
+          s.modified = false;
+          changed = true;
+          datesChanged = true;
+        }}
+      }});
+    }}
+
     if (Array.isArray(manualData)) {{
-      const manualLookup = {{}};
+      const manualByKey = {{}};
+      const manualByDates = {{}};
       manualData.forEach(m => {{
         if (m && m.start && m.end && m.label) {{
-          manualLookup[`${{m.start}}_${{m.end}}`] = m.label;
+          const mId = m.id || `${{m.start}}_${{m.end}}`;
+          manualByKey[`manual:${{mId}}`] = m.label;
+          manualByDates[`${{m.start}}_${{m.end}}`] = m.label;
         }}
       }});
       allStays.forEach(s => {{
         if (s.category === "owner" || s.category === "direct") {{
-          const matchName = manualLookup[`${{s.start}}_${{s.end}}`];
-          if (matchName) {{ s.label = matchName; changed = true; }}
+          const origPair = `${{s.orig_start || s.start}}_${{s.orig_end || s.end}}`;
+          const curPair = `${{s.start}}_${{s.end}}`;
+          const matchName = (s.res_key && manualByKey[s.res_key]) || manualByDates[origPair] || manualByDates[curPair];
+          if (matchName && s.label !== matchName) {{ s.label = matchName; changed = true; }}
         }}
       }});
     }}
@@ -2161,7 +2590,9 @@ class AllBookingsCalendarBuilder:
           s.label = typeof entry === "string" ? entry : (entry.name || s.label);
           changed = true;
         }} else if (s.category === "vrbo") {{
-          const entry = vrboMap[`${{s.start}}_${{s.end}}`];
+          const origPair = `${{s.orig_start || s.start}}_${{s.orig_end || s.end}}`;
+          const curPair = `${{s.start}}_${{s.end}}`;
+          const entry = vrboMap[origPair] || vrboMap[curPair];
           if (entry) {{
             if (typeof entry === "string") {{
               s.label = entry;
@@ -2175,6 +2606,10 @@ class AllBookingsCalendarBuilder:
           }}
         }}
       }});
+    }}
+    if (datesChanged) {{
+      allStays.sort((a, b) => (a.start !== b.start ? (a.start > b.start ? 1 : -1) : (a.end > b.end ? 1 : -1)));
+      dayLookup = buildDateLookup();
     }}
     if (changed) renderAll();
   }}
@@ -2283,12 +2718,15 @@ class AllBookingsCalendarBuilder:
       const codeHtml = s.url && s.code
         ? `<a href="${{escapeHtml(s.url)}}" target="_blank" rel="noopener noreferrer" class="res-code-link" onclick="event.stopPropagation()" title="Open reservation in ${{escapeHtml(s.typeLabel)}}">${{escapeHtml(s.code)}} &nearr;</a>`
         : (s.code ? `<span class="res-code-pill">${{escapeHtml(s.code)}}</span>` : "");
+      const modHtml = (s.modified && s.res_key)
+        ? `<a href="direct_bookings.html?modify=${{encodeURIComponent(s.res_key)}}" class="mod-pill-link" onclick="event.stopPropagation()" title="View or edit modification in Admin">Modified</a>`
+        : "";
       return `
         <div class="stay-row${{isPast ? " past" : ""}}" onclick="jumpToMonth('${{s.start}}')" title="Jump calendar to ${{formatReadableDate(s.start)}}">
           <div class="stay-left">
             <span class="cat-badge ${{s.category}}">${{escapeHtml(s.typeLabel)}}</span>
             <div class="stay-details">
-              <div class="stay-name">${{escapeHtml(s.label)}} ${{codeHtml}} ${{statusChip}}</div>
+              <div class="stay-name">${{escapeHtml(s.label)}} ${{codeHtml}} ${{modHtml}} ${{statusChip}}</div>
               <div class="stay-dates">Check-In: ${{formatReadableDate(s.start)}} &rarr; Check-Out: ${{formatReadableDate(s.end)}}</div>
             </div>
           </div>
@@ -2326,7 +2764,7 @@ class AllBookingsCalendarBuilder:
     return map;
   }}
 
-  const dayLookup = buildDateLookup();
+  let dayLookup = buildDateLookup();
 
   function colorForStay(stay) {{
     if (!stay) return CAT_COLORS.open;
@@ -3213,16 +3651,43 @@ def main():
     direct_discount_pct = load_pricing_settings(PRICING_SETTINGS_FILE)
     pct_label = int(direct_discount_pct) if direct_discount_pct == int(direct_discount_pct) else round(direct_discount_pct, 2)
 
-    manual_blocked_dates, manual_blocks = load_manual_bookings(MANUAL_BOOKINGS_FILE)
-    direct_ics = build_direct_bookings_ics(manual_blocks)
+    _, raw_manual_blocks = load_manual_bookings(MANUAL_BOOKINGS_FILE)
+
+    airbnb_extractor = AirbnbICalExtractor(ical_url=AIRBNB_ICAL_URL)
+    _, raw_airbnb_blocks = airbnb_extractor.fetch_ical_data()
+
+    vrbo_extractor = VrboICalExtractor(ical_url=VRBO_ICAL_URL)
+    _, raw_vrbo_blocks = vrbo_extractor.fetch_ical_data()
+
+    raw_overrides = load_reservation_overrides(RESERVATION_OVERRIDES_FILE)
+    manual_blocks, airbnb_event_blocks, vrbo_event_blocks, ota_extension_ics_blocks, echo_pairs = cleanup_and_apply_overrides(
+        raw_manual_blocks,
+        raw_airbnb_blocks,
+        raw_vrbo_blocks,
+        raw_overrides,
+        airbnb_fetch_ok=airbnb_extractor.last_fetch_ok,
+        vrbo_fetch_ok=vrbo_extractor.last_fetch_ok,
+        overrides_filepath=RESERVATION_OVERRIDES_FILE,
+    )
+
+    save_reservations_snapshot(
+        raw_manual_blocks,
+        raw_airbnb_blocks,
+        raw_vrbo_blocks,
+        airbnb_fetch_ok=airbnb_extractor.last_fetch_ok,
+        vrbo_fetch_ok=vrbo_extractor.last_fetch_ok,
+        echo_pairs=echo_pairs,
+        filepath=RESERVATIONS_SNAPSHOT_FILE,
+    )
+
+    ics_export_blocks = sorted(manual_blocks + ota_extension_ics_blocks, key=lambda x: (x["start"], x["end"]))
+    direct_ics = build_direct_bookings_ics(ics_export_blocks)
     with open(OUTPUT_DIRECT_BOOKINGS_ICS, "w", encoding="utf-8") as f:
         f.write(direct_ics)
 
-    airbnb_extractor = AirbnbICalExtractor(ical_url=AIRBNB_ICAL_URL)
-    airbnb_blocked_dates, airbnb_event_blocks = airbnb_extractor.fetch_ical_data()
-
-    vrbo_extractor = VrboICalExtractor(ical_url=VRBO_ICAL_URL)
-    vrbo_blocked_dates, vrbo_event_blocks = vrbo_extractor.fetch_ical_data()
+    manual_blocked_dates = _expand_blocks_to_dates(manual_blocks)
+    airbnb_blocked_dates = _expand_blocks_to_dates(airbnb_event_blocks)
+    vrbo_blocked_dates = _expand_blocks_to_dates(vrbo_event_blocks)
 
     all_external_blocked = airbnb_blocked_dates.union(vrbo_blocked_dates).union(manual_blocked_dates)
     ota_event_blocks = sorted(airbnb_event_blocks + vrbo_event_blocks, key=lambda x: (x["start"], x["end"]))
