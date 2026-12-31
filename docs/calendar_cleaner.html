@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cleaning Schedule</title>
+<style>
+  :root {
+    --bg-open: #dcfce7; --border-open: #86efac; --text-open: #166534;
+    --bg-booked: #ffe4e6; --border-booked: #fda4af; --text-booked: #9f1239;
+    --bg-turnover: #fef3c7; --border-turnover: #f59e0b; --text-turnover: #92400e;
+    --grid-line: #cbd5e1; --bg-past: #f8fafc; --header-bg: #00c4b3;
+    --header-text: #0f172a; --star-color: #0f172a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 0; background: transparent; color: #1e293b; overflow-x: hidden; width: 100%; }
+  .dashboard-wrap { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .page-banner { position: relative; text-align: center; padding: 18px 12px 4px; }
+  .page-banner-title { font-size: 1.85rem; font-weight: 900; color: #00a89a; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; }
+  .page-banner-sub { font-size: 0.98rem; color: #475569; font-weight: 600; margin: 0; }
+  .lang-toggle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; background: #0f172a; border-radius: 999px; padding: 3px; gap: 2px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14); }
+  .lang-btn { border: none; background: transparent; color: #cbd5e1; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1; }
+  .lang-btn:hover { color: #ffffff; }
+  .lang-btn.active { background: #00c4b3; color: #0f172a; }
+  .windows-card { border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .windows-header { background: #0f172a; color: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .windows-title { font-size: 1.05rem; font-weight: 800; margin: 0; letter-spacing: 0.02em; text-transform: uppercase; }
+  .windows-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .window-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; gap: 10px; flex-wrap: wrap; }
+  .window-row.urgent { background: #fffbeb; border: 1.5px solid #f59e0b; }
+  .window-row.ready { background: #f0fdf4; border: 1.5px solid #22c55e; }
+  .window-row.cleaned { background: #f1f5f9; border: 1px solid #cbd5e1; }
+  .win-badge { font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+  .win-badge.urgent { background: #f59e0b; color: #0f172a; }
+  .win-badge.ready { background: #16a34a; color: #ffffff; }
+  .win-badge.cleaned { background: #0f766e; color: #ffffff; }
+  .win-badge.normal { background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }
+  .win-details { font-size: 0.86rem; color: #1e293b; font-weight: 600; flex: 1; min-width: 200px; }
+  .win-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .win-meta { font-size: 0.78rem; color: #475569; font-weight: 700; white-space: nowrap; }
+  .win-action-btn { border: 1px solid #0f766e; background: #ffffff; color: #0f766e; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .win-action-btn:hover { background: #0f766e; color: #ffffff; }
+  .win-action-btn.undo { border-color: #94a3b8; color: #475569; }
+  .win-action-btn.undo:hover { background: #475569; color: #ffffff; }
+  .win-action-btn:disabled { opacity: 0.55; cursor: wait; }
+  .clean-toast { display: none; margin: 10px 16px 0; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+  .clean-toast.ok { display: block; background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+  .clean-toast.err { display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
+  .cal-container { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); background: #ffffff; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #0f172a; color: #ffffff; }
+  .cal-title { font-size: 1.35rem; font-weight: 800; margin: 0; color: #ffffff; letter-spacing: -0.01em; }
+  .nav-btns { display: flex; gap: 8px; align-items: center; }
+  .nav-btn { background: #00c4b3; border: none; color: #0f172a; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.88rem; transition: background 0.15s; white-space: nowrap; }
+  .nav-btn:hover { background: #00a89a; }
+  .legend { display: flex; gap: 10px; padding: 10px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .legend-items { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .legend-pill { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 4px; font-size: 0.76rem; font-weight: 700; }
+  .pill-open { background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }
+  .pill-booked { background: var(--bg-booked); color: #be123c; border: 1px solid var(--border-booked); }
+  .pill-turnover { background: var(--bg-turnover); color: var(--text-turnover); border: 1px solid var(--border-turnover); }
+  .pill-holiday { background: transparent; color: var(--star-color); font-weight: 800; font-size: 0.8rem; padding: 0 2px; }
+  .updated-label { color: #64748b; font-size: 0.74rem; font-weight: 500; }
+  .weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #f1f5f9; border-bottom: 1px solid #e2e8f0; text-align: center; font-weight: 700; font-size: 0.8rem; padding: 8px 0; color: #334155; }
+  .days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--grid-line); }
+  .day-cell { min-height: 74px; background: #fff; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; user-select: none; min-width: 0; overflow: hidden; }
+  .day-cell.empty { background: var(--bg-past); }
+  .day-cell.state-open { background: var(--bg-open); }
+  .day-cell.state-booked { background: var(--bg-booked); }
+  .day-cell.state-checkin { background: linear-gradient(135deg, var(--bg-open) 50%, var(--bg-booked) 50%); }
+  .day-cell.state-checkin-past { background: linear-gradient(135deg, var(--bg-past) 50%, var(--bg-booked) 50%); }
+  .day-cell.state-checkout { background: linear-gradient(135deg, var(--bg-booked) 50%, var(--bg-open) 50%); }
+  .day-cell.state-turnover {
+    background: linear-gradient(
+      135deg,
+      var(--bg-turnover) calc(50% - 0.75px),
+      var(--border-turnover) calc(50% - 0.75px),
+      var(--border-turnover) calc(50% + 0.75px),
+      var(--bg-turnover) calc(50% + 0.75px)
+    );
+  }
+  .day-top { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; height: 16px; }
+  .holiday-star { font-size: 1rem; color: var(--star-color); line-height: 1; }
+  .day-num { font-size: 0.85rem; font-weight: 700; text-align: right; color: #334155; margin-left: auto; line-height: 1; }
+  .monthly-holidays { background: #f8fafc; padding: 12px 18px; font-size: 0.85rem; color: #334155; border-top: 1px solid #cbd5e1; }
+  .holiday-list-title { font-weight: 800; margin-bottom: 6px; color: #0f172a; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+  .holiday-list { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .holiday-item { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  @media (max-width: 650px) {
+    .page-banner { padding: 14px 12px 4px; }
+    .page-banner-title { font-size: 1.35rem; }
+    .page-banner-sub { font-size: 0.84rem; }
+    .lang-toggle { position: static; transform: none; margin-top: 10px; }
+    .lang-btn { font-size: 0.72rem; padding: 5px 10px; }
+    .windows-header { padding: 10px 12px; }
+    .windows-title { font-size: 0.92rem; }
+    .windows-list { padding: 10px; gap: 6px; }
+    .window-row { padding: 8px 10px; gap: 6px; }
+    .win-badge { font-size: 0.64rem; padding: 3px 6px; }
+    .win-details { font-size: 0.78rem; min-width: 100%; }
+    .win-meta { font-size: 0.72rem; }
+    .cal-header { padding: 10px 12px; gap: 6px; }
+    .cal-title { font-size: 1.05rem; }
+    .nav-btns { gap: 4px; }
+    .nav-btn { padding: 6px 9px; font-size: 0.74rem; border-radius: 5px; }
+    .legend { padding: 8px 10px; gap: 6px; }
+    .legend-items { gap: 5px; }
+    .legend-pill { padding: 3px 6px; font-size: 0.65rem; }
+    .pill-holiday { font-size: 0.7rem; }
+    .updated-label { font-size: 0.65rem; width: 100%; }
+    .weekdays { font-size: 0.68rem; padding: 5px 0; }
+    .day-cell { min-height: 52px; padding: 3px 2px; }
+    .day-top { height: 12px; }
+    .holiday-star { font-size: 0.72rem; }
+    .day-num { font-size: 0.68rem; }
+    .monthly-holidays { padding: 8px 10px; font-size: 0.74rem; }
+    .holiday-list-title { font-size: 0.68rem; margin-bottom: 4px; }
+    .holiday-list { flex-direction: column; gap: 3px; }
+  }
+  .admin-nav-bar { display: none; background: #0f172a; color: #fff; padding: 16px 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .admin-nav-brand { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; line-height: 1.2; }
+  .admin-nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .admin-nav-link { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; line-height: 1.2; font-family: inherit; }
+  .admin-nav-link:hover { border-color: #00c4b3; color: #00c4b3; }
+  .admin-nav-link.active { border-color: #00c4b3; color: #00c4b3; background: rgba(0, 196, 179, 0.12); }
+  body.standalone-mode { background: #f1f5f9; padding-bottom: 40px; }
+  body.standalone-mode .dashboard-wrap { padding: 0 14px; }
+  @media (max-width: 650px) {
+    .admin-nav-bar { flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }
+    .admin-nav-brand { font-size: 1.05rem; justify-content: center; text-align: center; }
+    .admin-nav-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }
+    .admin-nav-link { padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }
+  }
+  @media (max-width: 380px) {
+    .admin-nav-actions { gap: 4px; }
+    .admin-nav-link { padding: 5px 6px; font-size: 0.68rem; }
+  }
+</style>
+</head>
+<body>
+<header class="admin-nav-bar" id="adminNavBar">
+  <div class="admin-nav-brand">MAMMOTH CHARM</div>
+  <div class="admin-nav-actions">
+    <a href="direct_bookings.html" class="admin-nav-link">Admin</a>
+    <a href="all_bookings.html" class="admin-nav-link">Bookings</a>
+    <a href="pricing.html" class="admin-nav-link">Pricing</a>
+    <a href="calendar_cleaner.html" class="admin-nav-link active">Cleaning</a>
+    <button type="button" class="admin-nav-link" onclick="signOut()">Sign Out</button>
+  </div>
+</header>
+<div class="dashboard-wrap">
+
+  <div class="page-banner">
+    <h1 class="page-banner-title" id="bannerTitle">CLEANING SCHEDULE</h1>
+    <p class="page-banner-sub" id="bannerSub">Live Turnover &amp; Availability Calendar</p>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="langBtnEn" onclick="setLanguage('en')" aria-pressed="true">EN</button>
+      <button type="button" class="lang-btn" id="langBtnEs" onclick="setLanguage('es')" aria-pressed="false">ES</button>
+    </div>
+  </div>
+
+  <div class="windows-card">
+    <div class="windows-header">
+      <h2 class="windows-title" id="windowsTitle">Cleaning Schedule</h2>
+    </div>
+    <div id="cleanToast" class="clean-toast"></div>
+    <div class="windows-list" id="windowsList"></div>
+  </div>
+
+  <div class="cal-container">
+    <div class="cal-header">
+      <h2 class="cal-title" id="monthLabel">Loading...</h2>
+      <div class="nav-btns">
+        <button class="nav-btn" id="prevBtn" onclick="changeMonth(-1)" style="display: none;">&#8592; Prev</button>
+        <button class="nav-btn" id="todayBtn" onclick="goToday()">Today</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeMonth(1)">Next &#8594;</button>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-items">
+        <span class="legend-pill pill-open" id="legendOpen">Open</span>
+        <span class="legend-pill pill-booked" id="legendBooked">Booked</span>
+        <span class="legend-pill pill-turnover" id="legendTurnover">Same-Day Turnover</span>
+        <span class="pill-holiday" id="legendHoliday">★ US Holiday</span>
+      </div>
+      <span class="updated-label" id="updatedLabel">Updated: Dec 30, 2026 at 4:36 pm</span>
+    </div>
+    <div class="weekdays" id="weekdaysRow">
+      <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
+    <div class="monthly-holidays" id="monthlyHolidays" style="display: none;"></div>
+  </div>
+
+</div>
+
+<script>
+  const rawData = [{"date": "2026-12-30", "state": "BOOKED", "holiday": ""}, {"date": "2026-12-31", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-01", "state": "BOOKED", "holiday": "New Year's Day"}, {"date": "2027-01-02", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-03", "state": "CHECK_OUT", "holiday": ""}, {"date": "2027-01-04", "state": "CHECK_IN", "holiday": ""}, {"date": "2027-01-05", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-06", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-07", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-08", "state": "SAME_DAY_TURNOVER", "holiday": ""}, {"date": "2027-01-09", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-10", "state": "CHECK_OUT", "holiday": ""}, {"date": "2027-01-11", "state": "OPEN", "holiday": ""}, {"date": "2027-01-12", "state": "OPEN", "holiday": ""}, {"date": "2027-01-13", "state": "OPEN", "holiday": ""}, {"date": "2027-01-14", "state": "OPEN", "holiday": ""}, {"date": "2027-01-15", "state": "OPEN", "holiday": ""}, {"date": "2027-01-16", "state": "OPEN", "holiday": ""}, {"date": "2027-01-17", "state": "OPEN", "holiday": ""}, {"date": "2027-01-18", "state": "OPEN", "holiday": "MLK Jr. Day"}, {"date": "2027-01-19", "state": "OPEN", "holiday": ""}, {"date": "2027-01-20", "state": "OPEN", "holiday": ""}, {"date": "2027-01-21", "state": "OPEN", "holiday": ""}, {"date": "2027-01-22", "state": "CHECK_IN", "holiday": ""}, {"date": "2027-01-23", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-24", "state": "CHECK_OUT", "holiday": ""}, {"date": "2027-01-25", "state": "OPEN", "holiday": ""}, {"date": "2027-01-26", "state": "OPEN", "holiday": ""}, {"date": "2027-01-27", "state": "OPEN", "holiday": ""}, {"date": "2027-01-28", "state": "OPEN", "holiday": ""}, {"date": "2027-01-29", "state": "CHECK_IN", "holiday": ""}, {"date": "2027-01-30", "state": "BOOKED", "holiday": ""}, {"date": "2027-01-31", "state": "SAME_DAY_TURNOVER", "holiday": ""}, {"date": "2027-02-01", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-02", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-03", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-04", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-05", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-06", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-07", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-08", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-09", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-10", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-11", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-12", "state": "SAME_DAY_TURNOVER", "holiday": ""}, {"date": "2027-02-13", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-14", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-15", "state": "CHECK_OUT", "holiday": "Presidents' Day"}, {"date": "2027-02-16", "state": "OPEN", "holiday": ""}, {"date": "2027-02-17", "state": "CHECK_IN", "holiday": ""}, {"date": "2027-02-18", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-19", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-20", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-21", "state": "CHECK_OUT", "holiday": ""}, {"date": "2027-02-22", "state": "OPEN", "holiday": ""}, {"date": "2027-02-23", "state": "OPEN", "holiday": ""}, {"date": "2027-02-24", "state": "CHECK_IN", "holiday": ""}, {"date": "2027-02-25", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-26", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-27", "state": "BOOKED", "holiday": ""}, {"date": "2027-02-28", "state": "CHECK_OUT", "holiday": ""}, {"date": "2027-03-01", "state": "OPEN", "holiday": ""}, {"date": "2027-03-02", "state": "OPEN", "holiday": ""}, {"date": "2027-03-03", "state": "OPEN", "holiday": ""}, {"date": "2027-03-04", "state": "OPEN", "holiday": ""}, {"date": "2027-03-05", "state": "OPEN", "holiday": ""}, {"date": "2027-03-06", "state": "OPEN", "holiday": ""}, {"date": "2027-03-07", "state": "OPEN", "holiday": ""}, {"date": "2027-03-08", "state": "OPEN", "holiday": ""}, {"date": "2027-03-09", "state": "OPEN", "holiday": ""}, {"date": "2027-03-10", "state": "OPEN", "holiday": ""}, {"date": "2027-03-11", "state": "OPEN", "holiday": ""}, {"date": "2027-03-12", "state": "OPEN", "holiday": ""}, {"date": "2027-03-13", "state": "OPEN", "holiday": ""}, {"date": "2027-03-14", "state": "OPEN", "holiday": ""}, {"date": "2027-03-15", "state": "OPEN", "holiday": ""}, {"date": "2027-03-16", "state": "OPEN", "holiday": ""}, {"date": "2027-03-17", "state": "OPEN", "holiday": ""}, {"date": "2027-03-18", "state": "CHECK_IN", "holiday": ""}, {"date": "2027-03-19", "state": "BOOKED", "holiday": ""}, {"date": "2027-03-20", "state": "BOOKED", "holiday": ""}, {"date": "2027-03-21", "state": "CHECK_OUT", "holiday": ""}, {"date": "2027-03-22", "state": "OPEN", "holiday": ""}, {"date": "2027-03-23", "state": "OPEN", "holiday": ""}, {"date": "2027-03-24", "state": "OPEN", "holiday": ""}, {"date": "2027-03-25", "state": "OPEN", "holiday": ""}, {"date": "2027-03-26", "state": "OPEN", "holiday": ""}, {"date": "2027-03-27", "state": "OPEN", "holiday": ""}, {"date": "2027-03-28", "state": "OPEN", "holiday": ""}, {"date": "2027-03-29", "state": "OPEN", "holiday": ""}, {"date": "2027-03-30", "state": "OPEN", "holiday": ""}, {"date": "2027-03-31", "state": "OPEN", "holiday": ""}, {"date": "2027-04-01", "state": "OPEN", "holiday": ""}, {"date": "2027-04-02", "state": "OPEN", "holiday": ""}, {"date": "2027-04-03", "state": "OPEN", "holiday": ""}, {"date": "2027-04-04", "state": "OPEN", "holiday": ""}, {"date": "2027-04-05", "state": "OPEN", "holiday": ""}, {"date": "2027-04-06", "state": "OPEN", "holiday": ""}, {"date": "2027-04-07", "state": "OPEN", "holiday": ""}, {"date": "2027-04-08", "state": "OPEN", "holiday": ""}, {"date": "2027-04-09", "state": "OPEN", "holiday": ""}, {"date": "2027-04-10", "state": "OPEN", "holiday": ""}, {"date": "2027-04-11", "state": "OPEN", "holiday": ""}, {"date": "2027-04-12", "state": "OPEN", "holiday": ""}, {"date": "2027-04-13", "state": "OPEN", "holiday": ""}, {"date": "2027-04-14", "state": "OPEN", "holiday": ""}, {"date": "2027-04-15", "state": "OPEN", "holiday": ""}, {"date": "2027-04-16", "state": "OPEN", "holiday": ""}, {"date": "2027-04-17", "state": "OPEN", "holiday": ""}, {"date": "2027-04-18", "state": "OPEN", "holiday": ""}, {"date": "2027-04-19", "state": "OPEN", "holiday": ""}, {"date": "2027-04-20", "state": "OPEN", "holiday": ""}, {"date": "2027-04-21", "state": "OPEN", "holiday": ""}, {"date": "2027-04-22", "state": "OPEN", "holiday": ""}, {"date": "2027-04-23", "state": "CHECK_IN", "holiday": ""}, {"date": "2027-04-24", "state": "BOOKED", "holiday": ""}, {"date": "2027-04-25", "state": "BOOKED", "holiday": ""}, {"date": "2027-04-26", "state": "CHECK_OUT", "holiday": ""}, {"date": "2027-04-27", "state": "OPEN", "holiday": ""}, {"date": "2027-04-28", "state": "OPEN", "holiday": ""}, {"date": "2027-04-29", "state": "OPEN", "holiday": ""}, {"date": "2027-04-30", "state": "OPEN", "holiday": ""}, {"date": "2027-05-01", "state": "OPEN", "holiday": ""}, {"date": "2027-05-02", "state": "OPEN", "holiday": ""}, {"date": "2027-05-03", "state": "OPEN", "holiday": ""}, {"date": "2027-05-04", "state": "OPEN", "holiday": ""}, {"date": "2027-05-05", "state": "OPEN", "holiday": ""}, {"date": "2027-05-06", "state": "OPEN", "holiday": ""}, {"date": "2027-05-07", "state": "OPEN", "holiday": ""}, {"date": "2027-05-08", "state": "OPEN", "holiday": ""}, {"date": "2027-05-09", "state": "OPEN", "holiday": ""}, {"date": "2027-05-10", "state": "OPEN", "holiday": ""}, {"date": "2027-05-11", "state": "OPEN", "holiday": ""}, {"date": "2027-05-12", "state": "OPEN", "holiday": ""}, {"date": "2027-05-13", "state": "OPEN", "holiday": ""}, {"date": "2027-05-14", "state": "OPEN", "holiday": ""}, {"date": "2027-05-15", "state": "OPEN", "holiday": ""}, {"date": "2027-05-16", "state": "OPEN", "holiday": ""}, {"date": "2027-05-17", "state": "OPEN", "holiday": ""}, {"date": "2027-05-18", "state": "OPEN", "holiday": ""}, {"date": "2027-05-19", "state": "OPEN", "holiday": ""}, {"date": "2027-05-20", "state": "OPEN", "holiday": ""}, {"date": "2027-05-21", "state": "OPEN", "holiday": ""}, {"date": "2027-05-22", "state": "OPEN", "holiday": ""}, {"date": "2027-05-23", "state": "OPEN", "holiday": ""}, {"date": "2027-05-24", "state": "OPEN", "holiday": ""}, {"date": "2027-05-25", "state": "OPEN", "holiday": ""}, {"date": "2027-05-26", "state": "OPEN", "holiday": ""}, {"date": "2027-05-27", "state": "OPEN", "holiday": ""}, {"date": "2027-05-28", "state": "OPEN", "holiday": ""}, {"date": "2027-05-29", "state": "OPEN", "holiday": ""}, {"date": "2027-05-30", "state": "OPEN", "holiday": ""}, {"date": "2027-05-31", "state": "OPEN", "holiday": "Memorial Day"}, {"date": "2027-06-01", "state": "OPEN", "holiday": ""}, {"date": "2027-06-02", "state": "OPEN", "holiday": ""}, {"date": "2027-06-03", "state": "OPEN", "holiday": ""}, {"date": "2027-06-04", "state": "OPEN", "holiday": ""}, {"date": "2027-06-05", "state": "OPEN", "holiday": ""}, {"date": "2027-06-06", "state": "OPEN", "holiday": ""}, {"date": "2027-06-07", "state": "OPEN", "holiday": ""}, {"date": "2027-06-08", "state": "OPEN", "holiday": ""}, {"date": "2027-06-09", "state": "OPEN", "holiday": ""}, {"date": "2027-06-10", "state": "OPEN", "holiday": ""}, {"date": "2027-06-11", "state": "OPEN", "holiday": ""}, {"date": "2027-06-12", "state": "OPEN", "holiday": ""}, {"date": "2027-06-13", "state": "OPEN", "holiday": ""}, {"date": "2027-06-14", "state": "OPEN", "holiday": ""}, {"date": "2027-06-15", "state": "OPEN", "holiday": ""}, {"date": "2027-06-16", "state": "OPEN", "holiday": ""}, {"date": "2027-06-17", "state": "OPEN", "holiday": ""}, {"date": "2027-06-18", "state": "OPEN", "holiday": ""}, {"date": "2027-06-19", "state": "OPEN", "holiday": "Juneteenth"}, {"date": "2027-06-20", "state": "OPEN", "holiday": ""}, {"date": "2027-06-21", "state": "OPEN", "holiday": ""}, {"date": "2027-06-22", "state": "OPEN", "holiday": ""}, {"date": "2027-06-23", "state": "OPEN", "holiday": ""}, {"date": "2027-06-24", "state": "OPEN", "holiday": ""}, {"date": "2027-06-25", "state": "OPEN", "holiday": ""}, {"date": "2027-06-26", "state": "OPEN", "holiday": ""}, {"date": "2027-06-27", "state": "OPEN", "holiday": ""}, {"date": "2027-06-28", "state": "OPEN", "holiday": ""}, {"date": "2027-06-29", "state": "OPEN", "holiday": ""}, {"date": "2027-06-30", "state": "OPEN", "holiday": ""}, {"date": "2027-07-01", "state": "OPEN", "holiday": ""}, {"date": "2027-07-02", "state": "OPEN", "holiday": ""}, {"date": "2027-07-03", "state": "OPEN", "holiday": ""}, {"date": "2027-07-04", "state": "OPEN", "holiday": "4th of July"}, {"date": "2027-07-05", "state": "OPEN", "holiday": ""}, {"date": "2027-07-06", "state": "OPEN", "holiday": ""}, {"date": "2027-07-07", "state": "OPEN", "holiday": ""}, {"date": "2027-07-08", "state": "OPEN", "holiday": ""}, {"date": "2027-07-09", "state": "OPEN", "holiday": ""}, {"date": "2027-07-10", "state": "OPEN", "holiday": ""}, {"date": "2027-07-11", "state": "OPEN", "holiday": ""}, {"date": "2027-07-12", "state": "OPEN", "holiday": ""}, {"date": "2027-07-13", "state": "OPEN", "holiday": ""}, {"date": "2027-07-14", "state": "OPEN", "holiday": ""}, {"date": "2027-07-15", "state": "OPEN", "holiday": ""}, {"date": "2027-07-16", "state": "OPEN", "holiday": ""}, {"date": "2027-07-17", "state": "OPEN", "holiday": ""}, {"date": "2027-07-18", "state": "OPEN", "holiday": ""}, {"date": "2027-07-19", "state": "OPEN", "holiday": ""}, {"date": "2027-07-20", "state": "OPEN", "holiday": ""}, {"date": "2027-07-21", "state": "OPEN", "holiday": ""}, {"date": "2027-07-22", "state": "OPEN", "holiday": ""}, {"date": "2027-07-23", "state": "OPEN", "holiday": ""}, {"date": "2027-07-24", "state": "OPEN", "holiday": ""}, {"date": "2027-07-25", "state": "OPEN", "holiday": ""}, {"date": "2027-07-26", "state": "OPEN", "holiday": ""}, {"date": "2027-07-27", "state": "OPEN", "holiday": ""}, {"date": "2027-07-28", "state": "OPEN", "holiday": ""}, {"date": "2027-07-29", "state": "OPEN", "holiday": ""}, {"date": "2027-07-30", "state": "OPEN", "holiday": ""}, {"date": "2027-07-31", "state": "OPEN", "holiday": ""}, {"date": "2027-08-01", "state": "OPEN", "holiday": ""}, {"date": "2027-08-02", "state": "OPEN", "holiday": ""}, {"date": "2027-08-03", "state": "OPEN", "holiday": ""}, {"date": "2027-08-04", "state": "OPEN", "holiday": ""}, {"date": "2027-08-05", "state": "OPEN", "holiday": ""}, {"date": "2027-08-06", "state": "OPEN", "holiday": ""}, {"date": "2027-08-07", "state": "OPEN", "holiday": ""}, {"date": "2027-08-08", "state": "OPEN", "holiday": ""}, {"date": "2027-08-09", "state": "OPEN", "holiday": ""}, {"date": "2027-08-10", "state": "OPEN", "holiday": ""}, {"date": "2027-08-11", "state": "OPEN", "holiday": ""}, {"date": "2027-08-12", "state": "OPEN", "holiday": ""}, {"date": "2027-08-13", "state": "OPEN", "holiday": ""}, {"date": "2027-08-14", "state": "OPEN", "holiday": ""}, {"date": "2027-08-15", "state": "OPEN", "holiday": ""}, {"date": "2027-08-16", "state": "OPEN", "holiday": ""}, {"date": "2027-08-17", "state": "OPEN", "holiday": ""}, {"date": "2027-08-18", "state": "OPEN", "holiday": ""}, {"date": "2027-08-19", "state": "OPEN", "holiday": ""}, {"date": "2027-08-20", "state": "OPEN", "holiday": ""}, {"date": "2027-08-21", "state": "OPEN", "holiday": ""}, {"date": "2027-08-22", "state": "OPEN", "holiday": ""}, {"date": "2027-08-23", "state": "OPEN", "holiday": ""}, {"date": "2027-08-24", "state": "OPEN", "holiday": ""}, {"date": "2027-08-25", "state": "OPEN", "holiday": ""}, {"date": "2027-08-26", "state": "OPEN", "holiday": ""}, {"date": "2027-08-27", "state": "OPEN", "holiday": ""}, {"date": "2027-08-28", "state": "OPEN", "holiday": ""}, {"date": "2027-08-29", "state": "OPEN", "holiday": ""}, {"date": "2027-08-30", "state": "OPEN", "holiday": ""}, {"date": "2027-08-31", "state": "OPEN", "holiday": ""}, {"date": "2027-09-01", "state": "OPEN", "holiday": ""}, {"date": "2027-09-02", "state": "OPEN", "holiday": ""}, {"date": "2027-09-03", "state": "OPEN", "holiday": ""}, {"date": "2027-09-04", "state": "OPEN", "holiday": ""}, {"date": "2027-09-05", "state": "OPEN", "holiday": ""}, {"date": "2027-09-06", "state": "OPEN", "holiday": "Labor Day"}, {"date": "2027-09-07", "state": "OPEN", "holiday": ""}, {"date": "2027-09-08", "state": "OPEN", "holiday": ""}, {"date": "2027-09-09", "state": "OPEN", "holiday": ""}, {"date": "2027-09-10", "state": "OPEN", "holiday": ""}, {"date": "2027-09-11", "state": "OPEN", "holiday": ""}, {"date": "2027-09-12", "state": "OPEN", "holiday": ""}, {"date": "2027-09-13", "state": "OPEN", "holiday": ""}, {"date": "2027-09-14", "state": "OPEN", "holiday": ""}, {"date": "2027-09-15", "state": "OPEN", "holiday": ""}, {"date": "2027-09-16", "state": "OPEN", "holiday": ""}, {"date": "2027-09-17", "state": "OPEN", "holiday": ""}, {"date": "2027-09-18", "state": "OPEN", "holiday": ""}, {"date": "2027-09-19", "state": "OPEN", "holiday": ""}, {"date": "2027-09-20", "state": "OPEN", "holiday": ""}, {"date": "2027-09-21", "state": "OPEN", "holiday": ""}, {"date": "2027-09-22", "state": "OPEN", "holiday": ""}, {"date": "2027-09-23", "state": "OPEN", "holiday": ""}, {"date": "2027-09-24", "state": "OPEN", "holiday": ""}, {"date": "2027-09-25", "state": "OPEN", "holiday": ""}, {"date": "2027-09-26", "state": "OPEN", "holiday": ""}, {"date": "2027-09-27", "state": "OPEN", "holiday": ""}, {"date": "2027-09-28", "state": "OPEN", "holiday": ""}, {"date": "2027-09-29", "state": "OPEN", "holiday": ""}, {"date": "2027-09-30", "state": "OPEN", "holiday": ""}, {"date": "2027-10-01", "state": "OPEN", "holiday": ""}, {"date": "2027-10-02", "state": "OPEN", "holiday": ""}, {"date": "2027-10-03", "state": "OPEN", "holiday": ""}, {"date": "2027-10-04", "state": "OPEN", "holiday": ""}, {"date": "2027-10-05", "state": "OPEN", "holiday": ""}, {"date": "2027-10-06", "state": "OPEN", "holiday": ""}, {"date": "2027-10-07", "state": "OPEN", "holiday": ""}, {"date": "2027-10-08", "state": "OPEN", "holiday": ""}, {"date": "2027-10-09", "state": "OPEN", "holiday": ""}, {"date": "2027-10-10", "state": "OPEN", "holiday": ""}, {"date": "2027-10-11", "state": "OPEN", "holiday": "Columbus Day"}, {"date": "2027-10-12", "state": "OPEN", "holiday": ""}, {"date": "2027-10-13", "state": "OPEN", "holiday": ""}, {"date": "2027-10-14", "state": "OPEN", "holiday": ""}, {"date": "2027-10-15", "state": "OPEN", "holiday": ""}, {"date": "2027-10-16", "state": "OPEN", "holiday": ""}, {"date": "2027-10-17", "state": "OPEN", "holiday": ""}, {"date": "2027-10-18", "state": "OPEN", "holiday": ""}, {"date": "2027-10-19", "state": "OPEN", "holiday": ""}, {"date": "2027-10-20", "state": "OPEN", "holiday": ""}, {"date": "2027-10-21", "state": "OPEN", "holiday": ""}, {"date": "2027-10-22", "state": "OPEN", "holiday": ""}, {"date": "2027-10-23", "state": "OPEN", "holiday": ""}, {"date": "2027-10-24", "state": "OPEN", "holiday": ""}, {"date": "2027-10-25", "state": "OPEN", "holiday": ""}, {"date": "2027-10-26", "state": "OPEN", "holiday": ""}, {"date": "2027-10-27", "state": "OPEN", "holiday": ""}, {"date": "2027-10-28", "state": "OPEN", "holiday": ""}, {"date": "2027-10-29", "state": "OPEN", "holiday": ""}, {"date": "2027-10-30", "state": "OPEN", "holiday": ""}, {"date": "2027-10-31", "state": "OPEN", "holiday": ""}, {"date": "2027-11-01", "state": "OPEN", "holiday": ""}, {"date": "2027-11-02", "state": "OPEN", "holiday": ""}, {"date": "2027-11-03", "state": "OPEN", "holiday": ""}, {"date": "2027-11-04", "state": "OPEN", "holiday": ""}, {"date": "2027-11-05", "state": "OPEN", "holiday": ""}, {"date": "2027-11-06", "state": "OPEN", "holiday": ""}, {"date": "2027-11-07", "state": "OPEN", "holiday": ""}, {"date": "2027-11-08", "state": "OPEN", "holiday": ""}, {"date": "2027-11-09", "state": "OPEN", "holiday": ""}, {"date": "2027-11-10", "state": "OPEN", "holiday": ""}, {"date": "2027-11-11", "state": "OPEN", "holiday": "Veterans Day"}, {"date": "2027-11-12", "state": "OPEN", "holiday": ""}, {"date": "2027-11-13", "state": "OPEN", "holiday": ""}, {"date": "2027-11-14", "state": "OPEN", "holiday": ""}, {"date": "2027-11-15", "state": "OPEN", "holiday": ""}, {"date": "2027-11-16", "state": "OPEN", "holiday": ""}, {"date": "2027-11-17", "state": "OPEN", "holiday": ""}, {"date": "2027-11-18", "state": "OPEN", "holiday": ""}, {"date": "2027-11-19", "state": "OPEN", "holiday": ""}, {"date": "2027-11-20", "state": "OPEN", "holiday": ""}, {"date": "2027-11-21", "state": "OPEN", "holiday": ""}, {"date": "2027-11-22", "state": "OPEN", "holiday": ""}, {"date": "2027-11-23", "state": "OPEN", "holiday": ""}, {"date": "2027-11-24", "state": "OPEN", "holiday": ""}, {"date": "2027-11-25", "state": "OPEN", "holiday": "Thanksgiving"}, {"date": "2027-11-26", "state": "OPEN", "holiday": ""}, {"date": "2027-11-27", "state": "OPEN", "holiday": ""}, {"date": "2027-11-28", "state": "OPEN", "holiday": ""}, {"date": "2027-11-29", "state": "OPEN", "holiday": ""}, {"date": "2027-11-30", "state": "OPEN", "holiday": ""}, {"date": "2027-12-01", "state": "OPEN", "holiday": ""}, {"date": "2027-12-02", "state": "OPEN", "holiday": ""}, {"date": "2027-12-03", "state": "OPEN", "holiday": ""}, {"date": "2027-12-04", "state": "OPEN", "holiday": ""}, {"date": "2027-12-05", "state": "OPEN", "holiday": ""}, {"date": "2027-12-06", "state": "OPEN", "holiday": ""}, {"date": "2027-12-07", "state": "OPEN", "holiday": ""}, {"date": "2027-12-08", "state": "OPEN", "holiday": ""}, {"date": "2027-12-09", "state": "OPEN", "holiday": ""}, {"date": "2027-12-10", "state": "OPEN", "holiday": ""}, {"date": "2027-12-11", "state": "OPEN", "holiday": ""}, {"date": "2027-12-12", "state": "OPEN", "holiday": ""}, {"date": "2027-12-13", "state": "OPEN", "holiday": ""}, {"date": "2027-12-14", "state": "OPEN", "holiday": ""}, {"date": "2027-12-15", "state": "OPEN", "holiday": ""}, {"date": "2027-12-16", "state": "OPEN", "holiday": ""}, {"date": "2027-12-17", "state": "OPEN", "holiday": ""}, {"date": "2027-12-18", "state": "OPEN", "holiday": ""}, {"date": "2027-12-19", "state": "OPEN", "holiday": ""}, {"date": "2027-12-20", "state": "OPEN", "holiday": ""}, {"date": "2027-12-21", "state": "OPEN", "holiday": ""}, {"date": "2027-12-22", "state": "OPEN", "holiday": ""}, {"date": "2027-12-23", "state": "OPEN", "holiday": ""}, {"date": "2027-12-24", "state": "OPEN", "holiday": ""}, {"date": "2027-12-25", "state": "OPEN", "holiday": "Christmas Day"}, {"date": "2027-12-26", "state": "OPEN", "holiday": ""}, {"date": "2027-12-27", "state": "OPEN", "holiday": ""}, {"date": "2027-12-28", "state": "OPEN", "holiday": ""}, {"date": "2027-12-29", "state": "OPEN", "holiday": ""}, {"date": "2027-12-30", "state": "OPEN", "holiday": ""}];
+  const upcomingWindows = [{"type": "WINDOW", "checkout_date": "2027-01-03", "next_checkin_date": "2027-01-04", "gap_days": 1}, {"type": "SAME_DAY", "checkout_date": "2027-01-08", "next_checkin_date": "2027-01-08", "gap_days": 0}, {"type": "WINDOW", "checkout_date": "2027-01-10", "next_checkin_date": "2027-01-22", "gap_days": 12}, {"type": "WINDOW", "checkout_date": "2027-01-24", "next_checkin_date": "2027-01-29", "gap_days": 5}, {"type": "SAME_DAY", "checkout_date": "2027-01-31", "next_checkin_date": "2027-01-31", "gap_days": 0}, {"type": "SAME_DAY", "checkout_date": "2027-02-12", "next_checkin_date": "2027-02-12", "gap_days": 0}, {"type": "WINDOW", "checkout_date": "2027-02-15", "next_checkin_date": "2027-02-17", "gap_days": 2}, {"type": "WINDOW", "checkout_date": "2027-02-21", "next_checkin_date": "2027-02-24", "gap_days": 3}];
+  const holidayCatalog = {"2026-01-01": "New Year's Day", "2026-01-19": "MLK Jr. Day", "2026-02-16": "Presidents' Day", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth", "2026-07-04": "4th of July", "2026-09-07": "Labor Day", "2026-10-12": "Columbus Day", "2026-11-11": "Veterans Day", "2026-11-26": "Thanksgiving", "2026-12-25": "Christmas Day", "2027-01-01": "New Year's Day", "2027-01-18": "MLK Jr. Day", "2027-02-15": "Presidents' Day", "2027-05-31": "Memorial Day", "2027-06-19": "Juneteenth", "2027-07-04": "4th of July", "2027-09-06": "Labor Day", "2027-10-11": "Columbus Day", "2027-11-11": "Veterans Day", "2027-11-25": "Thanksgiving", "2027-12-25": "Christmas Day", "2028-01-01": "New Year's Day", "2028-01-17": "MLK Jr. Day", "2028-02-21": "Presidents' Day", "2028-05-29": "Memorial Day", "2028-06-19": "Juneteenth", "2028-07-04": "4th of July", "2028-09-04": "Labor Day", "2028-10-09": "Columbus Day", "2028-11-11": "Veterans Day", "2028-11-23": "Thanksgiving", "2028-12-25": "Christmas Day"};
+  const updatedText = {"en": "Updated: Dec 30, 2026 at 4:36 pm", "es": "Actualizado: 30 dic 2026, 4:36 pm"};
+  const initialCleaningStatus = {"2026-11-29": {"cleaned": true, "updated_at": "2026-12-02T00:37:16.662Z"}, "2026-12-23": {"cleaned": true, "updated_at": "2026-12-24T17:53:54.951Z"}, "2026-12-29": {"cleaned": true, "updated_at": "2026-12-30T03:45:48.372Z"}};
+  const GITHUB_OWNER = "davidvargas72";
+  const GITHUB_REPO = "mammothcharm";
+  const CLEANING_STATUS_PATH = "docs/cleaning_status.json";
+  const CLEANING_STATUS_PUBLIC_URL = "cleaning_status.json";
+  let cleaningStatus = Object.assign({}, initialCleaningStatus);
+  let cleaningStatusSha = null;
+  let toastTimer = null;
+  const dataMap = {};
+  rawData.forEach(item => { dataMap[item.date] = item; });
+
+  const LANG_STORAGE_KEY = "mc_cleaner_lang";
+  const I18N = {
+    en: {
+      docTitle: "Cleaning Schedule",
+      bannerTitle: "CLEANING SCHEDULE",
+      bannerSub: "Live Turnover & Availability Calendar",
+      windowsTitle: "Cleaning Schedule",
+      prevBtn: "← Prev",
+      todayBtn: "Today",
+      nextBtn: "Next →",
+      legendOpen: "Open",
+      legendBooked: "Booked",
+      legendTurnover: "Same-Day Turnover",
+      legendHoliday: "★ US Holiday",
+      weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      noCheckouts: "No upcoming check-outs currently scheduled.",
+      sameDayBadge: "SAME-DAY TURNOVER",
+      sameDayTodayBadge: "SAME-DAY TODAY",
+      dueTodayBadge: "DUE TODAY",
+      readyToCleanBadge: "READY TO CLEAN",
+      cleanedBadge: "CLEANED ✓",
+      sameDayClean: "Clean between",
+      sameDayMeta: "Guests Check-In at 4 pm",
+      dueTodayMeta: "Guests Check-In today at 4 pm",
+      cleanByMeta: (dateText) => `Clean by ${dateText} at 4 pm`,
+      cleanedMeta: "Cleaned & Ready",
+      cleanedBeforeMeta: (dateText) => `Cleaned · Check-In ${dateText} at 4 pm`,
+      markCleanedBtn: "Mark Cleaned ✓",
+      undoCleanedBtn: "Undo",
+      savingBtn: "Saving...",
+      toastCleaned: "Marked as CLEANED. All viewers will see the update within ~30 seconds.",
+      toastUndone: "Reverted to Ready to Clean. All viewers will see the update within ~30 seconds.",
+      dayWindowBadge: (n) => `${n}-DAY WINDOW`,
+      checkOutLabel: "Check-Out:",
+      checkInLabel: "Check-In:",
+      atTime: "at",
+      daysAvailableMeta: (n) => `${n} ${n === 1 ? "Day" : "Days"} Available to Clean`,
+      openWindowBadge: "OPEN WINDOW",
+      openAfterward: "Open calendar afterward",
+      flexibleClean: "Flexible Clean",
+      holidaysHeading: (monthName) => `${monthName} Holidays`,
+      holidayItemDate: (monthName, day) => `${monthName} ${day}`,
+      formatShortDate: (dow, m, d, t) => `${t.weekdays[dow]}, ${t.monthsShort[m]} ${d}`,
+      holidays: {}
+    },
+    es: {
+      docTitle: "Horario de Limpieza",
+      bannerTitle: "HORARIO DE LIMPIEZA",
+      bannerSub: "Calendario en Vivo de Limpieza y Disponibilidad",
+      windowsTitle: "Horario de Limpieza",
+      prevBtn: "← Ant",
+      todayBtn: "Hoy",
+      nextBtn: "Sig →",
+      legendOpen: "Disponible",
+      legendBooked: "Reservado",
+      legendTurnover: "Mismo Día",
+      legendHoliday: "★ Feriado EE. UU.",
+      weekdays: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+      months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+      monthsShort: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+      noCheckouts: "No hay salidas próximas programadas.",
+      sameDayBadge: "CAMBIO EL MISMO DÍA",
+      sameDayTodayBadge: "HOY MISMO DÍA",
+      dueTodayBadge: "VENCE HOY",
+      readyToCleanBadge: "LISTO PARA LIMPIAR",
+      cleanedBadge: "LIMPIO ✓",
+      sameDayClean: "Limpiar entre",
+      sameDayMeta: "Huéspedes entran a las 4 pm",
+      dueTodayMeta: "Huéspedes entran hoy a las 4 pm",
+      cleanByMeta: (dateText) => `Limpiar antes del ${dateText} a las 4 pm`,
+      cleanedMeta: "Limpio y Listo",
+      cleanedBeforeMeta: (dateText) => `Limpio · Entrada ${dateText} a las 4 pm`,
+      markCleanedBtn: "Marcar Limpio ✓",
+      undoCleanedBtn: "Deshacer",
+      savingBtn: "Guardando...",
+      toastCleaned: "Marcado como LIMPIO. Todos verán el cambio en ~30 segundos.",
+      toastUndone: "Revertido a Listo para Limpiar. Todos verán el cambio en ~30 segundos.",
+      dayWindowBadge: (n) => `VENTANA DE ${n} ${n === 1 ? "DÍA" : "DÍAS"}`,
+      checkOutLabel: "Salida:",
+      checkInLabel: "Entrada:",
+      atTime: "a las",
+      daysAvailableMeta: (n) => `${n} ${n === 1 ? "día disponible" : "días disponibles"} para limpiar`,
+      openWindowBadge: "VENTANA ABIERTA",
+      openAfterward: "Calendario abierto después",
+      flexibleClean: "Limpieza flexible",
+      holidaysHeading: (monthName) => `Feriados de ${monthName}`,
+      holidayItemDate: (monthName, day) => `${day} de ${monthName}`,
+      formatShortDate: (dow, m, d, t) => `${t.weekdays[dow]}, ${d} ${t.monthsShort[m]}`,
+      holidays: {
+        "New Year's Day": "Año Nuevo",
+        "MLK Jr. Day": "Día de MLK Jr.",
+        "Presidents' Day": "Día de los Presidentes",
+        "Memorial Day": "Día de los Caídos",
+        "Juneteenth": "Juneteenth",
+        "4th of July": "4 de Julio",
+        "Labor Day": "Día del Trabajo",
+        "Columbus Day": "Día de la Raza",
+        "Veterans Day": "Día de los Veteranos",
+        "Thanksgiving": "Día de Acción de Gracias",
+        "Christmas Day": "Navidad"
+      }
+    }
+  };
+
+  function detectInitialLanguage() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get("lang") || "").toLowerCase();
+      if (q === "es" || q === "en") return q;
+    } catch (e) {}
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "es" || saved === "en") return saved;
+    } catch (e) {}
+    const navLangs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+    for (const l of navLangs) {
+      if (typeof l === "string" && l.toLowerCase().startsWith("es")) return "es";
+    }
+    return "en";
+  }
+
+  let currentLang = detectInitialLanguage();
+
+  const now = new Date();
+  const minYear = now.getFullYear(), minMonth = now.getMonth();
+  let current = new Date(minYear, minMonth, 1);
+
+  function parseLocal(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function formatShortDate(dateStr) {
+    const dt = parseLocal(dateStr);
+    const t = I18N[currentLang];
+    return t.formatShortDate(dt.getDay(), dt.getMonth(), dt.getDate(), t);
+  }
+  function translateHoliday(name) {
+    const map = I18N[currentLang].holidays;
+    return (map && map[name]) ? map[name] : name;
+  }
+  function setLanguage(lang) {
+    if (lang !== "en" && lang !== "es") return;
+    currentLang = lang;
+    try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) {}
+    applyLanguage();
+  }
+  function applyLanguage() {
+    const t = I18N[currentLang];
+    document.documentElement.lang = currentLang;
+    document.title = t.docTitle;
+    document.getElementById("bannerTitle").innerText = t.bannerTitle;
+    document.getElementById("bannerSub").innerText = t.bannerSub;
+    document.getElementById("windowsTitle").innerText = t.windowsTitle;
+    document.getElementById("prevBtn").innerText = t.prevBtn;
+    document.getElementById("todayBtn").innerText = t.todayBtn;
+    document.getElementById("nextBtn").innerText = t.nextBtn;
+    document.getElementById("legendOpen").innerText = t.legendOpen;
+    document.getElementById("legendBooked").innerText = t.legendBooked;
+    document.getElementById("legendTurnover").innerText = t.legendTurnover;
+    document.getElementById("legendHoliday").innerText = t.legendHoliday;
+    document.getElementById("updatedLabel").innerText = updatedText[currentLang] || updatedText.en;
+    document.getElementById("weekdaysRow").innerHTML = t.weekdays.map(w => `<div>${w}</div>`).join("");
+
+    const enBtn = document.getElementById("langBtnEn");
+    const esBtn = document.getElementById("langBtnEs");
+    enBtn.classList.toggle("active", currentLang === "en");
+    esBtn.classList.toggle("active", currentLang === "es");
+    enBtn.setAttribute("aria-pressed", currentLang === "en" ? "true" : "false");
+    esBtn.setAttribute("aria-pressed", currentLang === "es" ? "true" : "false");
+
+    renderWindowsList();
+    renderCalendar();
+  }
+  function getAdminPat() {
+    try { return localStorage.getItem("mc_admin_pat") || ""; } catch (e) { return ""; }
+  }
+  function isAdminMode() {
+    try { return (window.self === window.top) && Boolean(getAdminPat()); } catch (e) { return false; }
+  }
+  function showCleanToast(msg, isError) {
+    const el = document.getElementById("cleanToast");
+    if (!el) return;
+    el.className = "clean-toast " + (isError ? "err" : "ok");
+    el.innerText = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = "clean-toast"; }, 6000);
+  }
+  async function loadCleaningStatus() {
+    const pat = isAdminMode() ? getAdminPat() : "";
+    try {
+      if (pat) {
+        const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CLEANING_STATUS_PATH}?t=${Date.now()}`;
+        const res = await fetch(url, {
+          headers: { "Authorization": `Bearer ${pat}`, "Accept": "application/vnd.github+json" }
+        });
+        if (res.status === 404) {
+          cleaningStatus = {};
+          cleaningStatusSha = null;
+          renderWindowsList();
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          cleaningStatusSha = data.sha;
+          const decoded = atob(data.content.replace(/\n/g, ""));
+          const parsed = JSON.parse(decoded || "{}");
+          if (parsed && typeof parsed === "object") cleaningStatus = parsed;
+          renderWindowsList();
+        }
+      } else {
+        const res = await fetch(`${CLEANING_STATUS_PUBLIC_URL}?t=${Date.now()}`);
+        if (res.ok) {
+          const parsed = await res.json();
+          if (parsed && typeof parsed === "object") {
+            cleaningStatus = parsed;
+            renderWindowsList();
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  async function toggleCleaned(checkoutDate, btnEl) {
+    if (!isAdminMode()) return;
+    const pat = getAdminPat();
+    const t = I18N[currentLang];
+    if (btnEl) { btnEl.disabled = true; btnEl.innerText = t.savingBtn; }
+    try {
+      // Fetch latest file SHA first to prevent multi-device conflicts
+      const getUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CLEANING_STATUS_PATH}?t=${Date.now()}`;
+      const getRes = await fetch(getUrl, {
+        headers: { "Authorization": `Bearer ${pat}`, "Accept": "application/vnd.github+json" }
+      });
+      let latestStatus = Object.assign({}, cleaningStatus);
+      let latestSha = cleaningStatusSha;
+      if (getRes.status === 404) {
+        latestStatus = {};
+        latestSha = null;
+      } else if (getRes.ok) {
+        const data = await getRes.json();
+        latestSha = data.sha;
+        const decoded = atob(data.content.replace(/\n/g, ""));
+        latestStatus = JSON.parse(decoded || "{}") || {};
+      } else {
+        throw new Error(`GitHub API error (${getRes.status}). Sign in again via Admin.`);
+      }
+
+      const wasCleaned = Boolean(latestStatus[checkoutDate] && latestStatus[checkoutDate].cleaned);
+      if (wasCleaned) {
+        delete latestStatus[checkoutDate];
+      } else {
+        latestStatus[checkoutDate] = { cleaned: true, updated_at: new Date().toISOString() };
+      }
+
+      // Prune entries older than 60 days to keep cleaning_status.json compact
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 60);
+      const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+      Object.keys(latestStatus).forEach(k => { if (k < cutoffStr) delete latestStatus[k]; });
+
+      const jsonStr = JSON.stringify(latestStatus, null, 2) + "\n";
+      const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+      const payload = {
+        message: wasCleaned ? `Undo cleaned status for ${checkoutDate}` : `Mark ${checkoutDate} turnover as cleaned`,
+        content: base64Content
+      };
+      if (latestSha) payload.sha = latestSha;
+
+      const putUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${CLEANING_STATUS_PATH}`;
+      const putRes = await fetch(putUrl, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${pat}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `Failed to save status (${putRes.status})`);
+      }
+      const result = await putRes.json();
+      cleaningStatusSha = result.content.sha;
+      cleaningStatus = latestStatus;
+      renderWindowsList();
+      showCleanToast(wasCleaned ? t.toastUndone : t.toastCleaned, false);
+    } catch (err) {
+      showCleanToast("Error: " + err.message, true);
+      renderWindowsList();
+    }
+  }
+  function renderWindowsList() {
+    const t = I18N[currentLang];
+    const container = document.getElementById("windowsList");
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const adminOn = isAdminMode();
+    const activeWindows = (upcomingWindows || []).filter(w => {
+      if (w.type === "SAME_DAY") return w.checkout_date >= todayStr;
+      if (w.type === "WINDOW") return w.next_checkin_date >= todayStr;
+      return true;
+    });
+    if (activeWindows.length === 0) {
+      container.innerHTML = `<div class="window-row"><div class="win-details">${t.noCheckouts}</div></div>`;
+      return;
+    }
+    container.innerHTML = activeWindows.map(w => {
+      const isCleaned = Boolean(cleaningStatus && cleaningStatus[w.checkout_date] && cleaningStatus[w.checkout_date].cleaned);
+      const canToggle = adminOn && (w.checkout_date <= todayStr || isCleaned);
+      const actionBtn = canToggle
+        ? `<button type="button" class="win-action-btn${isCleaned ? " undo" : ""}" onclick="toggleCleaned('${w.checkout_date}', this)">${isCleaned ? t.undoCleanedBtn : t.markCleanedBtn}</button>`
+        : "";
+
+      if (isCleaned) {
+        const detailsHtml = w.type === "SAME_DAY"
+          ? `<strong>${formatShortDate(w.checkout_date)}</strong> &mdash; ${t.sameDayClean} <strong>10 am &ndash; 4 pm</strong>`
+          : (w.type === "WINDOW"
+            ? `<strong>${t.checkOutLabel}</strong> ${formatShortDate(w.checkout_date)} ${t.atTime} 10 am &rarr; <strong>${t.checkInLabel}</strong> ${formatShortDate(w.next_checkin_date)} ${t.atTime} 4 pm`
+            : `<strong>${t.checkOutLabel}</strong> ${formatShortDate(w.checkout_date)} ${t.atTime} 10 am &rarr; ${t.openAfterward}`);
+        const metaHtml = w.next_checkin_date ? t.cleanedBeforeMeta(formatShortDate(w.next_checkin_date)) : t.cleanedMeta;
+        return `<div class="window-row cleaned"><span class="win-badge cleaned">${t.cleanedBadge}</span><div class="win-details">${detailsHtml}</div><div class="win-right"><span class="win-meta">${metaHtml}</span>${actionBtn}</div></div>`;
+      }
+
+      if (w.type === "SAME_DAY") {
+        const badge = (w.checkout_date === todayStr) ? t.sameDayTodayBadge : t.sameDayBadge;
+        const meta = (w.checkout_date === todayStr) ? t.dueTodayMeta : t.sameDayMeta;
+        return `<div class="window-row urgent"><span class="win-badge urgent">${badge}</span><div class="win-details"><strong>${formatShortDate(w.checkout_date)}</strong> &mdash; ${t.sameDayClean} <strong>10 am &ndash; 4 pm</strong></div><div class="win-right"><span class="win-meta">${meta}</span>${actionBtn}</div></div>`;
+      } else if (w.type === "WINDOW") {
+        if (w.next_checkin_date === todayStr) {
+          return `<div class="window-row urgent"><span class="win-badge urgent">${t.dueTodayBadge}</span><div class="win-details"><strong>${t.checkOutLabel}</strong> ${formatShortDate(w.checkout_date)} ${t.atTime} 10 am &rarr; <strong>${t.checkInLabel}</strong> ${formatShortDate(w.next_checkin_date)} ${t.atTime} 4 pm</div><div class="win-right"><span class="win-meta">${t.dueTodayMeta}</span>${actionBtn}</div></div>`;
+        } else if (w.checkout_date <= todayStr && todayStr < w.next_checkin_date) {
+          return `<div class="window-row ready"><span class="win-badge ready">${t.readyToCleanBadge}</span><div class="win-details"><strong>${t.checkOutLabel}</strong> ${formatShortDate(w.checkout_date)} ${t.atTime} 10 am &rarr; <strong>${t.checkInLabel}</strong> ${formatShortDate(w.next_checkin_date)} ${t.atTime} 4 pm</div><div class="win-right"><span class="win-meta">${t.cleanByMeta(formatShortDate(w.next_checkin_date))}</span>${actionBtn}</div></div>`;
+        }
+        return `<div class="window-row"><span class="win-badge normal">${t.dayWindowBadge(w.gap_days)}</span><div class="win-details"><strong>${t.checkOutLabel}</strong> ${formatShortDate(w.checkout_date)} ${t.atTime} 10 am &rarr; <strong>${t.checkInLabel}</strong> ${formatShortDate(w.next_checkin_date)} ${t.atTime} 4 pm</div><div class="win-right"><span class="win-meta">${t.daysAvailableMeta(w.gap_days)}</span>${actionBtn}</div></div>`;
+      } else {
+        const isReady = w.checkout_date <= todayStr;
+        const rowCls = isReady ? "window-row ready" : "window-row";
+        const badgeCls = isReady ? "win-badge ready" : "win-badge normal";
+        const badgeTxt = isReady ? t.readyToCleanBadge : t.openWindowBadge;
+        return `<div class="${rowCls}"><span class="${badgeCls}">${badgeTxt}</span><div class="win-details"><strong>${t.checkOutLabel}</strong> ${formatShortDate(w.checkout_date)} ${t.atTime} 10 am &rarr; ${t.openAfterward}</div><div class="win-right"><span class="win-meta">${t.flexibleClean}</span>${actionBtn}</div></div>`;
+      }
+    }).join("");
+  }
+  function renderCalendar() {
+    const t = I18N[currentLang];
+    const year = current.getFullYear(), month = current.getMonth();
+    const monthNames = t.months;
+    document.getElementById("monthLabel").innerText = monthNames[month] + " " + year;
+    document.getElementById("prevBtn").style.display = (year < minYear || (year === minYear && month <= minMonth)) ? "none" : "inline-block";
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid = document.getElementById("daysGrid");
+    grid.innerHTML = "";
+    let currentMonthHolidays = [];
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cell = document.createElement("div");
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const info = dataMap[dateStr];
+      const rawHoliday = (info && info.holiday) ? info.holiday : (holidayCatalog[dateStr] || "");
+      const holidayName = rawHoliday ? translateHoliday(rawHoliday) : "";
+      let starHtml = "";
+      if (holidayName) {
+        starHtml = `<span class="holiday-star" title="${holidayName}">★</span>`;
+        currentMonthHolidays.push({ day: d, name: holidayName });
+      }
+      if (!info) {
+        cell.className = "day-cell empty";
+      } else {
+        cell.className = "day-cell";
+        if (info.state === "SAME_DAY_TURNOVER") cell.classList.add("state-turnover");
+        else if (info.state === "CHECK_IN_FROM_PAST") cell.classList.add("state-checkin-past");
+        else if (info.state === "CHECK_IN") cell.classList.add("state-checkin");
+        else if (info.state === "CHECK_OUT") cell.classList.add("state-checkout");
+        else if (info.state === "BOOKED") cell.classList.add("state-booked");
+        else cell.classList.add("state-open");
+      }
+      cell.innerHTML = `<div class="day-top">${starHtml}<span class="day-num">${d}</span></div>`;
+      grid.appendChild(cell);
+    }
+
+    const trailingEmpty = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+    for (let i = 0; i < trailingEmpty; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      grid.appendChild(empty);
+    }
+
+    const holidayContainer = document.getElementById("monthlyHolidays");
+    if (currentMonthHolidays.length > 0) {
+      holidayContainer.innerHTML = `<div class="holiday-list-title">${t.holidaysHeading(monthNames[month])}</div><ul class="holiday-list">${currentMonthHolidays.map(h => `<li class="holiday-item"><span style="color:var(--star-color);">★</span> ${t.holidayItemDate(monthNames[month], h.day)}: ${h.name}</li>`).join("")}</ul>`;
+      holidayContainer.style.display = "block";
+    } else {
+      holidayContainer.style.display = "none";
+    }
+  }
+  function changeMonth(delta) {
+    const nextDate = new Date(current.getFullYear(), current.getMonth() + delta, 1);
+    if (nextDate.getFullYear() < minYear || (nextDate.getFullYear() === minYear && nextDate.getMonth() < minMonth)) return;
+    current = nextDate;
+    renderCalendar();
+  }
+  function goToday() { current = new Date(minYear, minMonth, 1); renderCalendar(); }
+  function signOut() {
+    try {
+      localStorage.removeItem("mc_admin_user");
+      localStorage.removeItem("mc_admin_pass");
+      localStorage.removeItem("mc_admin_pat");
+    } catch (e) {}
+    window.location.href = "direct_bookings.html";
+  }
+  try {
+    const isStandalone = (window.self === window.top);
+    const fromAdmin = (new URLSearchParams(window.location.search).get("from") === "admin");
+    if (isStandalone || fromAdmin) {
+      document.getElementById("adminNavBar").style.display = "flex";
+      document.body.classList.add("standalone-mode");
+    }
+  } catch (e) {}
+  applyLanguage();
+  loadCleaningStatus();
+</script>
+</body>
+</html>
