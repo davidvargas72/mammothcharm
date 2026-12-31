@@ -9,6 +9,7 @@ on:
       - 'pricelabs_sync.py'
       - 'direct_bookings.json'
       - 'pricing_settings.json'
+      - 'reservation_overrides.json'
       - 'direct_bookings.html'
 
 permissions:
@@ -55,4 +56,6 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/
+          if [ -f reservations_snapshot.json ]; then git add reservations_snapshot.json; fi
+          if [ -f reservation_overrides.json ]; then git add reservation_overrides.json; fi
           git diff --quiet && git diff --staged --quiet || (git commit -m "Automated update of calendars and iCal feeds" && git pull --rebase origin main && git push)
