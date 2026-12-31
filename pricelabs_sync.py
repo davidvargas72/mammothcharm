@@ -2168,7 +2168,9 @@ class AllBookingsCalendarBuilder:
             }} else {{
               if (entry.name) s.label = entry.name;
               if (entry.id) s.code = entry.id;
+              if (entry.url) s.url = entry.url;
             }}
+            if (!s.url) s.url = "https://www.vrbo.com/supply/reservations?propertyId=110853247";
             changed = true;
           }}
         }}
@@ -2279,7 +2281,7 @@ class AllBookingsCalendarBuilder:
         ? `<span class="status-chip live">In Progress</span>`
         : (isPast ? `<span class="status-chip past">Past</span>` : "");
       const codeHtml = s.url && s.code
-        ? `<a href="${{escapeHtml(s.url)}}" target="_blank" rel="noopener noreferrer" class="res-code-link" onclick="event.stopPropagation()" title="Open reservation in Airbnb">${{escapeHtml(s.code)}} &nearr;</a>`
+        ? `<a href="${{escapeHtml(s.url)}}" target="_blank" rel="noopener noreferrer" class="res-code-link" onclick="event.stopPropagation()" title="Open reservation in ${{escapeHtml(s.typeLabel)}}">${{escapeHtml(s.code)}} &nearr;</a>`
         : (s.code ? `<span class="res-code-pill">${{escapeHtml(s.code)}}</span>` : "");
       return `
         <div class="stay-row${{isPast ? " past" : ""}}" onclick="jumpToMonth('${{s.start}}')" title="Jump calendar to ${{formatReadableDate(s.start)}}">
