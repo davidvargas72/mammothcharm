@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Bookings | Mammoth Charm</title>
+<title>Reservations | Mammoth Charm</title>
 <style>
   :root {
     --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155;
@@ -47,6 +47,7 @@
   .filter-pill.active[data-filter="direct"] { background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }
   .filter-pill.active[data-filter="airbnb"] { background: var(--text-airbnb); border-color: var(--text-airbnb); color: #ffffff; }
   .filter-pill.active[data-filter="vrbo"] { background: var(--text-vrbo); border-color: var(--text-vrbo); color: #ffffff; }
+  .filter-pill.active[data-filter="modified"] { background: #d97706; border-color: #d97706; color: #ffffff; }
 
   .past-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; user-select: none; }
   .past-toggle input { width: 15px; height: 15px; accent-color: var(--cyan-600); cursor: pointer; }
@@ -77,6 +78,7 @@
   .stay-details { display: flex; flex-direction: column; gap: 2px; }
   .stay-name { font-size: 0.9rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .stay-dates { font-size: 0.82rem; font-weight: 600; color: var(--slate-700); }
+  .stay-mod-note { font-size: 0.74rem; font-weight: 700; color: #b45309; }
   .stay-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
   .nights-pill { font-size: 0.76rem; font-weight: 800; color: var(--slate-700); background: #ffffff; border: 1px solid #cbd5e1; padding: 4px 9px; border-radius: 999px; }
   .jump-hint { font-size: 0.75rem; font-weight: 700; color: var(--cyan-600); }
@@ -117,10 +119,10 @@
   .holiday-item { display: flex; align-items: center; gap: 6px; font-weight: 500; }
 
   @media (max-width: 650px) {
-    .admin-header { flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }
+    .admin-header { flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }
     .brand-title { font-size: 1.05rem; justify-content: center; text-align: center; }
-    .header-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }
-    .btn-outline { padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }
+    .header-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }
+    .btn-outline { padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }
     .page-banner-title { font-size: 1.35rem; }
     .page-banner-sub { font-size: 0.84rem; }
     .summary-header { padding: 10px 12px; }
@@ -149,8 +151,8 @@
     .holiday-list { flex-direction: column; gap: 3px; }
   }
   @media (max-width: 380px) {
-    .header-actions { gap: 4px; }
-    .btn-outline { padding: 5px 6px; font-size: 0.68rem; }
+    .header-actions { gap: 3px; }
+    .btn-outline { padding: 5px 5px; font-size: 0.64rem; }
   }
 </style>
 </head>
@@ -159,8 +161,8 @@
   <header class="admin-header">
     <div class="brand-title">MAMMOTH CHARM</div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline">Admin</a>
-      <a href="all_bookings.html" class="btn-outline active">Bookings</a>
+      <a href="direct_reservations.html" class="btn-outline">Admin</a>
+      <a href="reservations.html" class="btn-outline active">Reservations</a>
       <a href="pricing.html" class="btn-outline">Pricing</a>
       <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
       <button type="button" class="btn-outline" onclick="signOut()">Sign Out</button>
@@ -169,33 +171,34 @@
 
   <div class="auth-lock-card" id="authLockCard">
     <h1 class="auth-lock-title">Sign In Required</h1>
-    <p class="auth-lock-sub">Guest names and booking details are kept private. Sign in once with your GitHub token on the Admin page to unlock Bookings on this device.</p>
-    <a href="direct_bookings.html" class="auth-lock-btn">Go to Admin Sign In</a>
+    <p class="auth-lock-sub">Guest names and reservation details are kept private. Sign in once with your GitHub token on the Admin page to unlock Reservations on this device.</p>
+    <a href="direct_reservations.html" class="auth-lock-btn">Go to Admin Sign In</a>
   </div>
 
   <div class="dashboard-wrap" id="bookingsWrap" style="display: none;">
 
     <div class="page-banner">
-      <h1 class="page-banner-title">BOOKINGS</h1>
+      <h1 class="page-banner-title">RESERVATIONS</h1>
       <p class="page-banner-sub">Owner, Direct, Airbnb &amp; Vrbo Calendar</p>
     </div>
 
     <div class="summary-card">
       <div class="summary-header">
-        <h2 class="summary-title" id="summaryHeading">Upcoming Stays</h2>
-        <span class="summary-totals" id="summaryTotals">0 Stays &middot; 0 Nights</span>
+        <h2 class="summary-title" id="summaryHeading">Upcoming Reservations</h2>
+        <span class="summary-totals" id="summaryTotals">0 Reservations &middot; 0 Nights</span>
       </div>
       <div class="filter-bar">
-        <div class="filter-pills" role="group" aria-label="Filter bookings by type">
+        <div class="filter-pills" role="group" aria-label="Filter reservations by type">
           <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true" onclick="toggleFilter('all')">All</button>
           <button type="button" class="filter-pill" data-filter="owner" aria-pressed="false" onclick="toggleFilter('owner')">Owner</button>
           <button type="button" class="filter-pill" data-filter="direct" aria-pressed="false" onclick="toggleFilter('direct')">Direct</button>
           <button type="button" class="filter-pill" data-filter="airbnb" aria-pressed="false" onclick="toggleFilter('airbnb')">Airbnb</button>
           <button type="button" class="filter-pill" data-filter="vrbo" aria-pressed="false" onclick="toggleFilter('vrbo')">Vrbo</button>
+          <button type="button" class="filter-pill" data-filter="modified" aria-pressed="false" onclick="toggleFilter('modified')">Modified</button>
         </div>
         <label class="past-toggle">
           <input type="checkbox" id="showPastToggle" onchange="togglePastStays()">
-          Show Past Stays
+          Show Past Reservations
         </label>
       </div>
       <div class="stays-list" id="staysList"></div>
@@ -219,7 +222,7 @@
           <span class="legend-pill pill-vrbo">Vrbo</span>
           <span class="pill-holiday">★ US Holiday</span>
         </div>
-        <span class="updated-label">Updated: Dec 31, 2026 at 1:44 pm</span>
+        <span class="updated-label">Updated: Dec 31, 2026 at 5:16 pm</span>
       </div>
       <div class="weekdays">
         <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
@@ -231,7 +234,7 @@
   </div>
 
 <script>
-  const allStays = [{"res_key": "manual:stay-1793744705120", "start": "2026-11-05", "end": "2026-11-22", "orig_start": "2026-11-05", "orig_end": "2026-11-22", "nights": 17, "label": "Owner Stay", "category": "owner", "typeLabel": "Owner", "code": "", "url": "", "modified": false}, {"res_key": "manual:stay-1794588065695", "start": "2026-11-25", "end": "2026-11-29", "orig_start": "2026-11-25", "orig_end": "2026-11-29", "nights": 4, "label": "Direct Booking", "category": "direct", "typeLabel": "Direct", "code": "", "url": "", "modified": false}, {"res_key": "manual:stay-1793658309666", "start": "2026-12-04", "end": "2026-12-07", "orig_start": "2026-12-04", "orig_end": "2026-12-07", "nights": 3, "label": "Direct Booking", "category": "direct", "typeLabel": "Direct", "code": "", "url": "", "modified": false}, {"res_key": "manual:stay-1793660215227", "start": "2026-12-07", "end": "2026-12-16", "orig_start": "2026-12-07", "orig_end": "2026-12-16", "nights": 9, "label": "Owner Stay", "category": "owner", "typeLabel": "Owner", "code": "", "url": "", "modified": false}, {"res_key": "airbnb:HM4RAW45P8", "start": "2026-12-29", "end": "2027-01-03", "orig_start": "2026-12-29", "orig_end": "2027-01-03", "nights": 5, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HM4RAW45P8", "url": "https://www.airbnb.com/hosting/reservations/details/HM4RAW45P8", "modified": false}, {"res_key": "airbnb:HMFHWCMQD9", "start": "2027-01-04", "end": "2027-01-08", "orig_start": "2027-01-04", "orig_end": "2027-01-08", "nights": 4, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMFHWCMQD9", "url": "https://www.airbnb.com/hosting/reservations/details/HMFHWCMQD9", "modified": false}, {"res_key": "airbnb:HMJX3M8Q4A", "start": "2027-01-08", "end": "2027-01-10", "orig_start": "2027-01-08", "orig_end": "2027-01-10", "nights": 2, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMJX3M8Q4A", "url": "https://www.airbnb.com/hosting/reservations/details/HMJX3M8Q4A", "modified": false}, {"res_key": "airbnb:HMW4NWE2Q3", "start": "2027-01-22", "end": "2027-01-24", "orig_start": "2027-01-22", "orig_end": "2027-01-24", "nights": 2, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMW4NWE2Q3", "url": "https://www.airbnb.com/hosting/reservations/details/HMW4NWE2Q3", "modified": false}, {"res_key": "airbnb:HMRC9N4SAP", "start": "2027-01-29", "end": "2027-01-31", "orig_start": "2027-01-29", "orig_end": "2027-01-31", "nights": 2, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMRC9N4SAP", "url": "https://www.airbnb.com/hosting/reservations/details/HMRC9N4SAP", "modified": false}, {"res_key": "manual:stay-1793666906296", "start": "2027-01-31", "end": "2027-02-12", "orig_start": "2027-01-31", "orig_end": "2027-02-12", "nights": 12, "label": "Owner Stay", "category": "owner", "typeLabel": "Owner", "code": "", "url": "", "modified": false}, {"res_key": "airbnb:HM8T9RK4R8", "start": "2027-02-12", "end": "2027-02-15", "orig_start": "2027-02-12", "orig_end": "2027-02-15", "nights": 3, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HM8T9RK4R8", "url": "https://www.airbnb.com/hosting/reservations/details/HM8T9RK4R8", "modified": false}, {"res_key": "airbnb:HM33HBEMRB", "start": "2027-02-17", "end": "2027-02-21", "orig_start": "2027-02-17", "orig_end": "2027-02-21", "nights": 4, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HM33HBEMRB", "url": "https://www.airbnb.com/hosting/reservations/details/HM33HBEMRB", "modified": false}, {"res_key": "vrbo:2027-02-24_2027-02-28", "start": "2027-02-24", "end": "2027-02-28", "orig_start": "2027-02-24", "orig_end": "2027-02-28", "nights": 4, "label": "Vrbo Reservation", "category": "vrbo", "typeLabel": "Vrbo", "code": "", "url": "", "modified": false}, {"res_key": "airbnb:HMCE3CQ5FN", "start": "2027-03-18", "end": "2027-03-21", "orig_start": "2027-03-18", "orig_end": "2027-03-21", "nights": 3, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMCE3CQ5FN", "url": "https://www.airbnb.com/hosting/reservations/details/HMCE3CQ5FN", "modified": false}, {"res_key": "manual:stay-1795975475045", "start": "2027-04-23", "end": "2027-04-26", "orig_start": "2027-04-23", "orig_end": "2027-04-26", "nights": 3, "label": "Direct Booking", "category": "direct", "typeLabel": "Direct", "code": "", "url": "", "modified": false}];
+  const allStays = [{"res_key": "manual:stay-1793744705120", "start": "2026-11-05", "end": "2026-11-22", "orig_start": "2026-11-05", "orig_end": "2026-11-22", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 17, "label": "Owner Reservation", "category": "owner", "typeLabel": "Owner", "code": "", "url": "", "modified": false}, {"res_key": "manual:stay-1794588065695", "start": "2026-11-25", "end": "2026-11-29", "orig_start": "2026-11-25", "orig_end": "2026-11-29", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 4, "label": "Direct Reservation", "category": "direct", "typeLabel": "Direct", "code": "", "url": "", "modified": false}, {"res_key": "manual:stay-1793658309666", "start": "2026-12-04", "end": "2026-12-07", "orig_start": "2026-12-04", "orig_end": "2026-12-07", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 3, "label": "Direct Reservation", "category": "direct", "typeLabel": "Direct", "code": "", "url": "", "modified": false}, {"res_key": "manual:stay-1793660215227", "start": "2026-12-07", "end": "2026-12-16", "orig_start": "2026-12-07", "orig_end": "2026-12-16", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 9, "label": "Owner Reservation", "category": "owner", "typeLabel": "Owner", "code": "", "url": "", "modified": false}, {"res_key": "airbnb:HM4RAW45P8", "start": "2026-12-29", "end": "2027-01-03", "orig_start": "2026-12-29", "orig_end": "2027-01-03", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 5, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HM4RAW45P8", "url": "https://www.airbnb.com/hosting/reservations/details/HM4RAW45P8", "modified": false}, {"res_key": "airbnb:HMFHWCMQD9", "start": "2027-01-04", "end": "2027-01-08", "orig_start": "2027-01-04", "orig_end": "2027-01-08", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 4, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMFHWCMQD9", "url": "https://www.airbnb.com/hosting/reservations/details/HMFHWCMQD9", "modified": false}, {"res_key": "airbnb:HMJX3M8Q4A", "start": "2027-01-08", "end": "2027-01-10", "orig_start": "2027-01-08", "orig_end": "2027-01-10", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 2, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMJX3M8Q4A", "url": "https://www.airbnb.com/hosting/reservations/details/HMJX3M8Q4A", "modified": false}, {"res_key": "airbnb:HMW4NWE2Q3", "start": "2027-01-22", "end": "2027-01-24", "orig_start": "2027-01-22", "orig_end": "2027-01-24", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 2, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMW4NWE2Q3", "url": "https://www.airbnb.com/hosting/reservations/details/HMW4NWE2Q3", "modified": false}, {"res_key": "airbnb:HMRC9N4SAP", "start": "2027-01-29", "end": "2027-01-31", "orig_start": "2027-01-29", "orig_end": "2027-01-31", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 2, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMRC9N4SAP", "url": "https://www.airbnb.com/hosting/reservations/details/HMRC9N4SAP", "modified": false}, {"res_key": "manual:stay-1793666906296", "start": "2027-01-31", "end": "2027-02-12", "orig_start": "2027-01-31", "orig_end": "2027-02-12", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 12, "label": "Owner Reservation", "category": "owner", "typeLabel": "Owner", "code": "", "url": "", "modified": false}, {"res_key": "airbnb:HM8T9RK4R8", "start": "2027-02-12", "end": "2027-02-15", "orig_start": "2027-02-12", "orig_end": "2027-02-15", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 3, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HM8T9RK4R8", "url": "https://www.airbnb.com/hosting/reservations/details/HM8T9RK4R8", "modified": false}, {"res_key": "airbnb:HM33HBEMRB", "start": "2027-02-17", "end": "2027-02-21", "orig_start": "2027-02-17", "orig_end": "2027-02-21", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 4, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HM33HBEMRB", "url": "https://www.airbnb.com/hosting/reservations/details/HM33HBEMRB", "modified": false}, {"res_key": "vrbo:2027-02-24_2027-02-28", "start": "2027-02-24", "end": "2027-02-28", "orig_start": "2027-02-24", "orig_end": "2027-02-28", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 4, "label": "Vrbo Reservation", "category": "vrbo", "typeLabel": "Vrbo", "code": "", "url": "", "modified": false}, {"res_key": "airbnb:HMCE3CQ5FN", "start": "2027-03-18", "end": "2027-03-21", "orig_start": "2027-03-18", "orig_end": "2027-03-21", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 3, "label": "Airbnb Reservation", "category": "airbnb", "typeLabel": "Airbnb", "code": "HMCE3CQ5FN", "url": "https://www.airbnb.com/hosting/reservations/details/HMCE3CQ5FN", "modified": false}, {"res_key": "manual:stay-1795975475045", "start": "2027-04-23", "end": "2027-04-26", "orig_start": "2027-04-23", "orig_end": "2027-04-26", "checkin_time": "16:00", "checkout_time": "10:00", "nights": 3, "label": "Direct Reservation", "category": "direct", "typeLabel": "Direct", "code": "", "url": "", "modified": false}];
   const holidayCatalog = {"2025-01-01": "New Year's Day", "2025-01-20": "MLK Jr. Day", "2025-02-17": "Presidents' Day", "2025-05-26": "Memorial Day", "2025-06-19": "Juneteenth", "2025-07-04": "4th of July", "2025-09-01": "Labor Day", "2025-10-13": "Columbus Day", "2025-11-11": "Veterans Day", "2025-11-27": "Thanksgiving", "2025-12-25": "Christmas Day", "2026-01-01": "New Year's Day", "2026-01-19": "MLK Jr. Day", "2026-02-16": "Presidents' Day", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth", "2026-07-04": "4th of July", "2026-09-07": "Labor Day", "2026-10-12": "Columbus Day", "2026-11-11": "Veterans Day", "2026-11-26": "Thanksgiving", "2026-12-25": "Christmas Day", "2027-01-01": "New Year's Day", "2027-01-18": "MLK Jr. Day", "2027-02-15": "Presidents' Day", "2027-05-31": "Memorial Day", "2027-06-19": "Juneteenth", "2027-07-04": "4th of July", "2027-09-06": "Labor Day", "2027-10-11": "Columbus Day", "2027-11-11": "Veterans Day", "2027-11-25": "Thanksgiving", "2027-12-25": "Christmas Day", "2028-01-01": "New Year's Day", "2028-01-17": "MLK Jr. Day", "2028-02-21": "Presidents' Day", "2028-05-29": "Memorial Day", "2028-06-19": "Juneteenth", "2028-07-04": "4th of July", "2028-09-04": "Labor Day", "2028-10-09": "Columbus Day", "2028-11-11": "Veterans Day", "2028-11-23": "Thanksgiving", "2028-12-25": "Christmas Day"};
   const GITHUB_OWNER = "davidvargas72";
   const GITHUB_REPO = "mammothcharm";
@@ -240,8 +243,11 @@
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   let current = new Date(now.getFullYear(), now.getMonth(), 1);
   const ALL_CATEGORIES = ["owner", "direct", "airbnb", "vrbo"];
-  const selectedFilters = new Set(); // empty = All
+  const selectedFilters = new Set(); // source categories; empty = all sources
+  let filterModified = false;
   let showPast = false;
+  const STD_CHECKIN = "16:00";
+  const STD_CHECKOUT = "10:00";
 
   function getAdminPat() {
     try { return localStorage.getItem("mc_admin_pat") || ""; } catch (e) { return ""; }
@@ -273,23 +279,29 @@
         if (ov && ov.new_start && ov.new_end && ov.new_end > ov.new_start) {
           const origS = ov.orig_start || s.orig_start || s.start;
           const origE = ov.orig_end || s.orig_end || s.end;
-          if (s.start !== ov.new_start || s.end !== ov.new_end || !s.modified) {
+          const nextCi = ov.checkin_time || STD_CHECKIN;
+          const nextCo = ov.checkout_time || STD_CHECKOUT;
+          if (s.start !== ov.new_start || s.end !== ov.new_end || s.checkin_time !== nextCi || s.checkout_time !== nextCo || !s.modified) {
+            if (s.start !== ov.new_start || s.end !== ov.new_end) datesChanged = true;
             s.orig_start = origS;
             s.orig_end = origE;
             s.start = ov.new_start;
             s.end = ov.new_end;
+            s.checkin_time = nextCi;
+            s.checkout_time = nextCo;
             s.nights = Math.round((parseLocal(s.end) - parseLocal(s.start)) / 86400000);
             s.modified = true;
             changed = true;
-            datesChanged = true;
           }
         } else if (s.modified && s.orig_start && s.orig_end) {
+          if (s.start !== s.orig_start || s.end !== s.orig_end) datesChanged = true;
           s.start = s.orig_start;
           s.end = s.orig_end;
+          s.checkin_time = STD_CHECKIN;
+          s.checkout_time = STD_CHECKOUT;
           s.nights = Math.round((parseLocal(s.end) - parseLocal(s.start)) / 86400000);
           s.modified = false;
           changed = true;
-          datesChanged = true;
         }
       });
     }
@@ -366,15 +378,37 @@
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function isCategoryActive(cat) {
-    return selectedFilters.size === 0 || selectedFilters.has(cat);
+  function formatTime12(hhmm) {
+    if (!hhmm) return "";
+    const parts = String(hhmm).split(":");
+    const h24 = parseInt(parts[0], 10);
+    const mm = parseInt(parts[1] || "0", 10);
+    if (isNaN(h24)) return hhmm;
+    const suffix = h24 >= 12 ? "pm" : "am";
+    const h12 = (h24 % 12) === 0 ? 12 : (h24 % 12);
+    return mm === 0 ? `${h12} ${suffix}` : `${h12}:${String(mm).padStart(2, "0")} ${suffix}`;
+  }
+  function describeModifications(s) {
+    const parts = [];
+    if (s.orig_start && s.start !== s.orig_start) parts.push("Check-In Date");
+    if (s.checkin_time && s.checkin_time !== STD_CHECKIN) parts.push(`Check-In Time (${formatTime12(s.checkin_time)})`);
+    if (s.orig_end && s.end !== s.orig_end) parts.push("Check-Out Date");
+    if (s.checkout_time && s.checkout_time !== STD_CHECKOUT) parts.push(`Check-Out Time (${formatTime12(s.checkout_time)})`);
+    return parts.join(" · ");
+  }
+
+  function isStayActive(stay) {
+    if (!stay) return false;
+    const catOk = selectedFilters.size === 0 || selectedFilters.has(stay.category);
+    const modOk = !filterModified || Boolean(stay.modified);
+    return catOk && modOk;
   }
 
   function syncFilterButtons() {
-    const isAll = selectedFilters.size === 0;
+    const isAll = selectedFilters.size === 0 && !filterModified;
     document.querySelectorAll(".filter-pill").forEach(btn => {
       const key = btn.getAttribute("data-filter");
-      const active = key === "all" ? isAll : selectedFilters.has(key);
+      const active = key === "all" ? isAll : (key === "modified" ? filterModified : selectedFilters.has(key));
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
@@ -383,6 +417,9 @@
   function toggleFilter(filter) {
     if (filter === "all") {
       selectedFilters.clear();
+      filterModified = false;
+    } else if (filter === "modified") {
+      filterModified = !filterModified;
     } else {
       if (selectedFilters.has(filter)) {
         selectedFilters.delete(filter);
@@ -410,14 +447,18 @@
   }
 
   function updateFilterCounts(baseStays) {
-    const counts = { all: baseStays.length, owner: 0, direct: 0, airbnb: 0, vrbo: 0 };
-    baseStays.forEach(s => { if (counts[s.category] !== undefined) counts[s.category]++; });
+    const counts = { all: baseStays.length, owner: 0, direct: 0, airbnb: 0, vrbo: 0, modified: 0 };
+    baseStays.forEach(s => {
+      if (counts[s.category] !== undefined) counts[s.category]++;
+      if (s.modified) counts.modified++;
+    });
     const labels = {
       all: "All",
       owner: "Owner",
       direct: "Direct",
       airbnb: "Airbnb",
-      vrbo: "Vrbo"
+      vrbo: "Vrbo",
+      modified: "Modified"
     };
     document.querySelectorAll(".filter-pill").forEach(btn => {
       const key = btn.getAttribute("data-filter");
@@ -429,15 +470,15 @@
     const baseStays = showPast ? allStays : allStays.filter(s => s.end >= todayStr);
     updateFilterCounts(baseStays);
 
-    const filtered = selectedFilters.size === 0 ? baseStays : baseStays.filter(s => selectedFilters.has(s.category));
+    const filtered = baseStays.filter(s => isStayActive(s));
     const totalNights = filtered.reduce((sum, s) => sum + (s.nights || 0), 0);
 
-    document.getElementById("summaryHeading").innerText = showPast ? "All Stays (Including Past)" : "Upcoming Stays";
-    document.getElementById("summaryTotals").innerText = `${filtered.length} ${filtered.length === 1 ? "Stay" : "Stays"} · ${totalNights} ${totalNights === 1 ? "Night" : "Nights"}`;
+    document.getElementById("summaryHeading").innerText = showPast ? "All Reservations (Including Past)" : "Upcoming Reservations";
+    document.getElementById("summaryTotals").innerText = `${filtered.length} ${filtered.length === 1 ? "Reservation" : "Reservations"} · ${totalNights} ${totalNights === 1 ? "Night" : "Nights"}`;
 
     const listEl = document.getElementById("staysList");
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div style="color:var(--slate-500); font-size:0.88rem; padding:8px 4px; font-weight:600;">No matching stays found.</div>`;
+      listEl.innerHTML = `<div style="color:var(--slate-500); font-size:0.88rem; padding:8px 4px; font-weight:600;">No matching reservations found.</div>`;
       return;
     }
 
@@ -450,8 +491,12 @@
       const codeHtml = s.url && s.code
         ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="res-code-link" onclick="event.stopPropagation()" title="Open reservation in ${escapeHtml(s.typeLabel)}">${escapeHtml(s.code)} &nearr;</a>`
         : (s.code ? `<span class="res-code-pill">${escapeHtml(s.code)}</span>` : "");
+      const modSummary = s.modified ? describeModifications(s) : "";
       const modHtml = (s.modified && s.res_key)
-        ? `<a href="direct_bookings.html?modify=${encodeURIComponent(s.res_key)}" class="mod-pill-link" onclick="event.stopPropagation()" title="View or edit modification in Admin">Modified</a>`
+        ? `<a href="direct_reservations.html?modify=${encodeURIComponent(s.res_key)}" class="mod-pill-link" onclick="event.stopPropagation()" title="${escapeHtml(modSummary ? "Modified: " + modSummary + " — click to edit in Admin" : "View or edit modification in Admin")}">Modified</a>`
+        : "";
+      const modNoteHtml = modSummary
+        ? `<div class="stay-mod-note">Modified: ${escapeHtml(modSummary)}</div>`
         : "";
       return `
         <div class="stay-row${isPast ? " past" : ""}" onclick="jumpToMonth('${s.start}')" title="Jump calendar to ${formatReadableDate(s.start)}">
@@ -460,6 +505,7 @@
             <div class="stay-details">
               <div class="stay-name">${escapeHtml(s.label)} ${codeHtml} ${modHtml} ${statusChip}</div>
               <div class="stay-dates">Check-In: ${formatReadableDate(s.start)} &rarr; Check-Out: ${formatReadableDate(s.end)}</div>
+              ${modNoteHtml}
             </div>
           </div>
           <div class="stay-right">
@@ -500,7 +546,7 @@
 
   function colorForStay(stay) {
     if (!stay) return CAT_COLORS.open;
-    if (!isCategoryActive(stay.category)) return CAT_COLORS.muted;
+    if (!isStayActive(stay)) return CAT_COLORS.muted;
     return CAT_COLORS[stay.category] || CAT_COLORS.muted;
   }
 
@@ -558,7 +604,7 @@
       let tagHtml = "";
       const tagStay = slot.checkInStay || (d === 1 && slot.pm ? slot.pm : null);
       if (tagStay) {
-        const isMuted = !isCategoryActive(tagStay.category);
+        const isMuted = !isStayActive(tagStay);
         tagHtml = `<div class="day-tag${isMuted ? " muted" : ""}">${escapeHtml(tagStay.label)}</div>`;
       }
 
@@ -597,7 +643,7 @@
       localStorage.removeItem("mc_admin_pass");
       localStorage.removeItem("mc_admin_pat");
     } catch (e) {}
-    window.location.href = "direct_bookings.html";
+    window.location.href = "direct_reservations.html";
   }
   function renderAll() {
     renderSummary();

@@ -111,14 +111,14 @@
   body.standalone-mode { background: #f1f5f9; padding-bottom: 40px; }
   body.standalone-mode .cal-container { width: calc(100% - 28px); }
   @media (max-width: 650px) {
-    .admin-nav-bar { flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }
+    .admin-nav-bar { flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }
     .admin-nav-brand { font-size: 1.05rem; justify-content: center; text-align: center; }
-    .admin-nav-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }
-    .admin-nav-link { padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }
+    .admin-nav-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }
+    .admin-nav-link { padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }
   }
   @media (max-width: 380px) {
-    .admin-nav-actions { gap: 4px; }
-    .admin-nav-link { padding: 5px 6px; font-size: 0.68rem; }
+    .admin-nav-actions { gap: 3px; }
+    .admin-nav-link { padding: 5px 5px; font-size: 0.64rem; }
   }
 </style>
 </head>
@@ -126,8 +126,8 @@
 <header class="admin-nav-bar" id="adminNavBar">
   <div class="admin-nav-brand">MAMMOTH CHARM</div>
   <div class="admin-nav-actions">
-    <a href="direct_bookings.html" class="admin-nav-link">Admin</a>
-    <a href="all_bookings.html" class="admin-nav-link">Bookings</a>
+    <a href="direct_reservations.html" class="admin-nav-link">Admin</a>
+    <a href="reservations.html" class="admin-nav-link">Reservations</a>
     <a href="pricing.html" class="admin-nav-link active">Pricing</a>
     <a href="calendar_cleaner.html" class="admin-nav-link">Cleaning</a>
     <button type="button" class="admin-nav-link" onclick="signOut()">Sign Out</button>
@@ -148,7 +148,7 @@
       <span class="legend-pill pill-unavail">Unavailable</span>
       <span class="pill-holiday">★ US Holiday</span>
     </div>
-    <span class="updated-label">Updated: Dec 31, 2026 at 1:44 pm</span>
+    <span class="updated-label">Updated: Dec 31, 2026 at 5:16 pm</span>
   </div>
   <div class="quote-prompt">
     <span id="promptText">Click an available Check-In and Check-Out date to calculate your instant stay quote.</span>
@@ -496,7 +496,7 @@
       localStorage.removeItem("mc_admin_pass");
       localStorage.removeItem("mc_admin_pat");
     } catch (e) {}
-    window.location.href = "direct_bookings.html";
+    window.location.href = "direct_reservations.html";
   }
   try {
     const isStandalone = (window.self === window.top);

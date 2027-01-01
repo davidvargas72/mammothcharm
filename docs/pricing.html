@@ -119,6 +119,32 @@
   .rate-box.direct .rate-box-total { color: var(--text-direct); }
   .rate-box.standard .rate-box-total { color: var(--text-standard); }
   .rate-box-sub { font-size: 0.74rem; font-weight: 600; color: #475569; }
+  .rate-box-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .rate-act-btn { background: #ffffff; border: 1px solid #cbd5e1; color: var(--slate-800); border-radius: 5px; padding: 4px 9px; font-size: 0.72rem; font-weight: 800; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .rate-act-btn:hover { border-color: var(--slate-900); color: var(--slate-900); }
+  .rate-box.custom .rate-act-btn.email-btn { border-color: #a78bfa; color: var(--text-custom); }
+  .rate-box.custom .rate-act-btn.email-btn:hover { background: var(--text-custom); border-color: var(--text-custom); color: #ffffff; }
+  .rate-box.direct .rate-act-btn.email-btn { border-color: #4ade80; color: var(--text-direct); }
+  .rate-box.direct .rate-act-btn.email-btn:hover { background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }
+  .admin-only-btn { display: none; }
+  .email-quote-panel { display: none; margin-top: 12px; padding: 14px; background: #ffffff; border: 1.5px solid var(--cyan-500); border-radius: 8px; flex-direction: column; gap: 10px; }
+  .email-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .email-panel-title { font-size: 0.88rem; font-weight: 800; color: var(--slate-900); }
+  .email-panel-close { background: transparent; border: none; color: var(--slate-500); font-size: 1rem; font-weight: 800; cursor: pointer; padding: 2px 6px; }
+  .email-panel-close:hover { color: var(--slate-900); }
+  .email-setup-box { display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 10px 12px; font-size: 0.78rem; color: #92400e; }
+  .email-setup-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .email-form-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+  .email-input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; color: var(--slate-900); font-family: inherit; }
+  .email-input:focus { outline: 2px solid var(--cyan-500); border-color: transparent; }
+  .email-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .btn-send-email { background: var(--cyan-500); color: var(--slate-900); border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .btn-send-email:hover:not(:disabled) { background: var(--cyan-600); }
+  .btn-send-email:disabled { opacity: 0.55; cursor: not-allowed; }
+  .email-url-toggle { background: transparent; border: none; color: var(--slate-500); font-size: 0.72rem; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
+  .email-status { font-size: 0.8rem; font-weight: 700; display: none; }
+  .email-status.ok { display: block; color: #166534; }
+  .email-status.err { display: block; color: #dc2626; }
   .quote-error { color: #be123c; font-size: 0.85rem; font-weight: 700; }
 
   .monthly-holidays { background: #f8fafc; padding: 12px 18px; font-size: 0.85rem; color: #334155; border-top: 1px solid #cbd5e1; }
@@ -128,12 +154,13 @@
 
   @media (max-width: 760px) {
     .quote-compare { grid-template-columns: 1fr; }
+    .email-form-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 650px) {
-    .admin-header { flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }
+    .admin-header { flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }
     .brand-title { font-size: 1.05rem; justify-content: center; text-align: center; }
-    .header-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }
-    .btn-outline { padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }
+    .header-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }
+    .btn-outline { padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }
     .page-banner-title { font-size: 1.35rem; }
     .page-banner-sub { font-size: 0.84rem; }
     .discount-bar { padding: 9px 12px; flex-wrap: nowrap; gap: 8px; }
@@ -170,8 +197,8 @@
     .holiday-list { flex-direction: column; gap: 3px; }
   }
   @media (max-width: 380px) {
-    .header-actions { gap: 4px; }
-    .btn-outline { padding: 5px 6px; font-size: 0.68rem; }
+    .header-actions { gap: 3px; }
+    .btn-outline { padding: 5px 5px; font-size: 0.64rem; }
   }
 </style>
 </head>
@@ -180,8 +207,8 @@
   <header class="admin-header">
     <div class="brand-title">MAMMOTH CHARM</div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline">Admin</a>
-      <a href="all_bookings.html" class="btn-outline">Bookings</a>
+      <a href="direct_reservations.html" class="btn-outline">Admin</a>
+      <a href="reservations.html" class="btn-outline">Reservations</a>
       <a href="pricing.html" class="btn-outline active">Pricing</a>
       <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
       <button type="button" class="btn-outline" onclick="signOut()">Sign Out</button>
@@ -228,7 +255,7 @@
           <span class="legend-pill pill-standard-rate">$ Standard Rate</span>
           <span class="pill-holiday">★ US Holiday</span>
         </div>
-        <span class="updated-label">Updated: Dec 31, 2026 at 1:44 pm</span>
+        <span class="updated-label">Updated: Dec 31, 2026 at 5:16 pm</span>
       </div>
       <div class="quote-prompt">
         <span id="promptText">Click an available Check-In and Check-Out date to compare rates.</span>
@@ -255,6 +282,10 @@
               </div>
               <span class="rate-box-total" id="customTotal">$0</span>
               <span class="rate-box-sub" id="customSub"></span>
+              <div class="rate-box-actions">
+                <button type="button" class="rate-act-btn" onclick="copyTextQuote('custom', this)" title="Copy plain-text quote for texting">Copy Quote</button>
+                <button type="button" class="rate-act-btn email-btn admin-only-btn" onclick="openEmailQuote('custom')" title="Send styled HTML quote email from Gmail">Email Quote</button>
+              </div>
             </div>
             <div class="rate-box direct">
               <div class="rate-box-top">
@@ -263,6 +294,10 @@
               </div>
               <span class="rate-box-total" id="directTotal">$0</span>
               <span class="rate-box-sub" id="directSub"></span>
+              <div class="rate-box-actions">
+                <button type="button" class="rate-act-btn" onclick="copyTextQuote('direct', this)" title="Copy plain-text quote for texting">Copy Quote</button>
+                <button type="button" class="rate-act-btn email-btn admin-only-btn" onclick="openEmailQuote('direct')" title="Send styled HTML quote email from Gmail">Email Quote</button>
+              </div>
             </div>
             <div class="rate-box standard">
               <div class="rate-box-top">
@@ -270,6 +305,31 @@
               </div>
               <span class="rate-box-total" id="stdTotal">$0</span>
               <span class="rate-box-sub" id="stdSub"></span>
+            </div>
+          </div>
+          <div class="email-quote-panel" id="emailQuotePanel">
+            <div class="email-panel-head">
+              <span class="email-panel-title" id="emailPanelTitle">Email Quote</span>
+              <button type="button" class="email-panel-close" onclick="closeEmailQuote()" aria-label="Close">&times;</button>
+            </div>
+            <div class="email-setup-box" id="emailSetupBox">
+              <div><strong>One-time setup:</strong> Paste your Google Apps Script Web App URL below to enable HTML quote emails from your Gmail.</div>
+              <div class="email-setup-row">
+                <input type="url" id="quoteEmailUrlInput" class="email-input" style="flex:1; min-width:220px;" placeholder="https://script.google.com/macros/s/.../exec">
+                <button type="button" class="btn-send-email" id="saveEmailUrlBtn" onclick="saveQuoteEmailUrl()">Save URL</button>
+              </div>
+            </div>
+            <div class="email-form-grid">
+              <input type="email" id="quoteRecipientEmail" class="email-input" placeholder="Guest Email Address *" required>
+              <input type="text" id="quoteRecipientName" class="email-input" placeholder="Guest First Name (optional)">
+            </div>
+            <textarea id="quotePersonalNote" class="email-input" rows="2" placeholder="Optional personal note (e.g., Welcome back! Happy to offer you a special return-guest rate.)"></textarea>
+            <div class="email-actions">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-send-email" id="sendEmailQuoteBtn" onclick="sendEmailQuote()">Send HTML Email</button>
+                <span id="emailQuoteStatus" class="email-status"></span>
+              </div>
+              <button type="button" class="email-url-toggle" onclick="toggleEmailUrlSetup()">Configure Gmail URL</button>
             </div>
           </div>
         </div>
@@ -293,7 +353,11 @@
   let activeDirectPct = 15;
   let customPct = 25;
   let pricingSettingsSha = null;
+  let pricingSettingsObj = {};
+  let quoteEmailUrl = "";
   let pricingToastTimer = null;
+  let latestQuoteData = null;
+  let activeEmailTier = "custom";
 
   try {
     const savedCustom = parseFloat(localStorage.getItem(CUSTOM_PCT_STORAGE_KEY));
@@ -357,6 +421,7 @@
     const pat = getAdminPat();
     if (!pat) return;
     document.getElementById("discountBar").style.display = "flex";
+    document.querySelectorAll(".admin-only-btn").forEach(el => { el.style.display = "inline-block"; });
     try {
       const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${PRICING_SETTINGS_PATH}?t=${Date.now()}`;
       const res = await fetch(url, {
@@ -364,6 +429,7 @@
       });
       if (res.status === 404) {
         pricingSettingsSha = null;
+        pricingSettingsObj = {};
         return;
       }
       if (res.ok) {
@@ -371,16 +437,69 @@
         pricingSettingsSha = data.sha;
         const decoded = atob(data.content.replace(/\n/g, ""));
         const parsed = JSON.parse(decoded || "{}");
-        if (parsed && typeof parsed.direct_discount_pct === "number" && parsed.direct_discount_pct >= 0 && parsed.direct_discount_pct <= 90) {
-          savedDirectPct = parsed.direct_discount_pct;
-          activeDirectPct = savedDirectPct;
-          document.getElementById("directPctInput").value = savedDirectPct;
-          updateDiscountBarState();
-          renderCalendar();
-          if (checkInDate && checkOutDate) calculateQuote();
+        if (parsed && typeof parsed === "object") {
+          pricingSettingsObj = parsed;
+          if (typeof parsed.quote_email_url === "string") {
+            quoteEmailUrl = parsed.quote_email_url.trim();
+            const urlInp = document.getElementById("quoteEmailUrlInput");
+            if (urlInp) urlInp.value = quoteEmailUrl;
+          }
+          if (typeof parsed.direct_discount_pct === "number" && parsed.direct_discount_pct >= 0 && parsed.direct_discount_pct <= 90) {
+            savedDirectPct = parsed.direct_discount_pct;
+            activeDirectPct = savedDirectPct;
+            document.getElementById("directPctInput").value = savedDirectPct;
+            updateDiscountBarState();
+            renderCalendar();
+            if (checkInDate && checkOutDate) calculateQuote();
+          }
         }
       }
     } catch (e) {}
+  }
+  async function savePricingSettingsPatch(patchObj, commitMsg) {
+    const pat = getAdminPat();
+    if (!pat) throw new Error("Sign in via Admin first.");
+    const getUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${PRICING_SETTINGS_PATH}?t=${Date.now()}`;
+    const getRes = await fetch(getUrl, {
+      headers: { "Authorization": `Bearer ${pat}`, "Accept": "application/vnd.github+json" }
+    });
+    let latestSha = pricingSettingsSha;
+    let baseObj = Object.assign({}, pricingSettingsObj);
+    if (getRes.status === 404) {
+      latestSha = null;
+    } else if (getRes.ok) {
+      const data = await getRes.json();
+      latestSha = data.sha;
+      const decoded = atob(data.content.replace(/\n/g, ""));
+      const parsed = JSON.parse(decoded || "{}");
+      if (parsed && typeof parsed === "object") baseObj = parsed;
+    } else {
+      throw new Error(`GitHub API error (${getRes.status}). Sign in again via Admin.`);
+    }
+    const merged = Object.assign({}, baseObj, patchObj, { updated_at: new Date().toISOString() });
+    const jsonStr = JSON.stringify(merged, null, 2) + "\n";
+    const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+    const payload = { message: commitMsg, content: base64Content };
+    if (latestSha) payload.sha = latestSha;
+
+    const putUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${PRICING_SETTINGS_PATH}`;
+    const putRes = await fetch(putUrl, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${pat}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!putRes.ok) {
+      const errData = await putRes.json().catch(() => ({}));
+      throw new Error(errData.message || `Failed to save settings (${putRes.status})`);
+    }
+    const result = await putRes.json();
+    pricingSettingsSha = result.content.sha;
+    pricingSettingsObj = merged;
+    return merged;
   }
   async function saveDirectDiscount() {
     const pat = getAdminPat();
@@ -396,57 +515,167 @@
     btn.classList.add("saving");
     btn.innerText = "Saving...";
     try {
-      const getUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${PRICING_SETTINGS_PATH}?t=${Date.now()}`;
-      const getRes = await fetch(getUrl, {
-        headers: { "Authorization": `Bearer ${pat}`, "Accept": "application/vnd.github+json" }
-      });
-      let latestSha = pricingSettingsSha;
-      if (getRes.status === 404) {
-        latestSha = null;
-      } else if (getRes.ok) {
-        const data = await getRes.json();
-        latestSha = data.sha;
-      } else {
-        throw new Error(`GitHub API error (${getRes.status}). Sign in again via Admin.`);
-      }
-
-      const jsonStr = JSON.stringify({ direct_discount_pct: newPct, updated_at: new Date().toISOString() }, null, 2) + "\n";
-      const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
-      const payload = {
-        message: `Update Direct Rate discount to ${formatPctLabel(newPct)}% off`,
-        content: base64Content
-      };
-      if (latestSha) payload.sha = latestSha;
-
-      const putUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${PRICING_SETTINGS_PATH}`;
-      const putRes = await fetch(putUrl, {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${pat}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
-      if (!putRes.ok) {
-        const errData = await putRes.json().catch(() => ({}));
-        throw new Error(errData.message || `Failed to save settings (${putRes.status})`);
-      }
-      const result = await putRes.json();
-      pricingSettingsSha = result.content.sha;
+      await savePricingSettingsPatch({ direct_discount_pct: newPct }, `Update Direct Rate discount to ${formatPctLabel(newPct)}% off`);
       savedDirectPct = newPct;
       activeDirectPct = newPct;
       document.getElementById("directPctInput").value = newPct;
       updateDiscountBarState();
       renderCalendar();
       if (checkInDate && checkOutDate) calculateQuote();
-      showPricingToast(`Saved Direct Rate discount (${formatPctLabel(newPct)}% off)! GitHub Actions is rebuilding your GoDaddy Direct Rates calendar (~30-60 seconds).`, false);
+      showPricingToast(`Saved Direct Rate discount (${formatPctLabel(newPct)}% off)! Calendars will update within ~30–60 seconds.`, false);
     } catch (err) {
       showPricingToast("Error: " + err.message, true);
     } finally {
       btn.classList.remove("saving");
       btn.innerText = "Save";
       updateDiscountBarState();
+    }
+  }
+  function getTierQuote(tier) {
+    if (!latestQuoteData) return null;
+    if (tier === "direct") {
+      return {
+        tier: "direct",
+        label: `Direct Rate (${formatPctLabel(latestQuoteData.directPct)}% Off)`,
+        discountPct: latestQuoteData.directPct,
+        nightly: latestQuoteData.directSubtotal,
+        total: latestQuoteData.directTotal,
+        savings: latestQuoteData.directSavings,
+        stdTotal: latestQuoteData.stdTotal,
+        stdNightly: latestQuoteData.stdSubtotal,
+        cleaningFee: CLEANING_FEE,
+        nights: latestQuoteData.nights,
+        checkInDisplay: latestQuoteData.checkInDisplay,
+        checkOutDisplay: latestQuoteData.checkOutDisplay
+      };
+    }
+    return {
+      tier: "custom",
+      label: `Special Rate (${formatPctLabel(latestQuoteData.customPct)}% Off)`,
+      discountPct: latestQuoteData.customPct,
+      nightly: latestQuoteData.customSubtotal,
+      total: latestQuoteData.customTotal,
+      savings: latestQuoteData.customSavings,
+      stdTotal: latestQuoteData.stdTotal,
+      stdNightly: latestQuoteData.stdSubtotal,
+      cleaningFee: CLEANING_FEE,
+      nights: latestQuoteData.nights,
+      checkInDisplay: latestQuoteData.checkInDisplay,
+      checkOutDisplay: latestQuoteData.checkOutDisplay
+    };
+  }
+  function copyTextQuote(tier, btnEl) {
+    const q = getTierQuote(tier);
+    if (!q) return;
+    const nightWord = q.nights === 1 ? "Night" : "Nights";
+    const lines = [
+      `Mammoth Charm Quote`,
+      `${q.checkInDisplay} – ${q.checkOutDisplay} (${q.nights} ${nightWord})`,
+      `${q.label}: $${q.total.toLocaleString()} total`,
+      `($${q.nightly.toLocaleString()} nightly + $${q.cleaningFee} cleaning fee)`
+    ];
+    if (q.savings > 0) {
+      lines.push(`Saves $${q.savings.toLocaleString()} vs. Standard Rate ($${q.stdTotal.toLocaleString()})`);
+    }
+    const text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (btnEl) {
+          const orig = btnEl.innerText;
+          btnEl.innerText = "Copied ✓";
+          setTimeout(() => { btnEl.innerText = orig; }, 2000);
+        }
+      }).catch(() => showPricingToast("Could not access clipboard.", true));
+    }
+  }
+  function openEmailQuote(tier) {
+    activeEmailTier = tier;
+    const q = getTierQuote(tier);
+    if (!q) return;
+    const panel = document.getElementById("emailQuotePanel");
+    document.getElementById("emailPanelTitle").innerText = `Email ${q.label} — $${q.total.toLocaleString()}`;
+    document.getElementById("emailQuoteStatus").className = "email-status";
+    document.getElementById("emailQuoteStatus").innerText = "";
+    document.getElementById("emailSetupBox").style.display = quoteEmailUrl ? "none" : "block";
+    panel.style.display = "flex";
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function closeEmailQuote() {
+    document.getElementById("emailQuotePanel").style.display = "none";
+  }
+  function toggleEmailUrlSetup() {
+    const box = document.getElementById("emailSetupBox");
+    box.style.display = (box.style.display === "block") ? "none" : "block";
+  }
+  async function saveQuoteEmailUrl() {
+    const inp = document.getElementById("quoteEmailUrlInput");
+    const val = (inp ? inp.value : "").trim();
+    if (!val || !val.startsWith("https://script.google.com/")) {
+      showPricingToast("Please enter a valid Google Apps Script Web App URL (https://script.google.com/...).", true);
+      return;
+    }
+    const btn = document.getElementById("saveEmailUrlBtn");
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+    try {
+      await savePricingSettingsPatch({ quote_email_url: val }, "Save Gmail quote email Web App URL");
+      quoteEmailUrl = val;
+      document.getElementById("emailSetupBox").style.display = "none";
+      showPricingToast("Saved Gmail Web App URL! You can now send HTML quote emails.", false);
+    } catch (err) {
+      showPricingToast("Error saving URL: " + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Save URL";
+    }
+  }
+  async function sendEmailQuote() {
+    const pat = getAdminPat();
+    const statusEl = document.getElementById("emailQuoteStatus");
+    const btn = document.getElementById("sendEmailQuoteBtn");
+    const q = getTierQuote(activeEmailTier);
+    const to = (document.getElementById("quoteRecipientEmail").value || "").trim();
+    const guestName = (document.getElementById("quoteRecipientName").value || "").trim();
+    const note = (document.getElementById("quotePersonalNote").value || "").trim();
+
+    if (!quoteEmailUrl) {
+      document.getElementById("emailSetupBox").style.display = "block";
+      statusEl.className = "email-status err";
+      statusEl.innerText = "Paste and save your Google Apps Script Web App URL first.";
+      return;
+    }
+    if (!to || !to.includes("@")) {
+      statusEl.className = "email-status err";
+      statusEl.innerText = "Enter a valid guest email address.";
+      return;
+    }
+    if (!q || !pat) return;
+
+    btn.disabled = true;
+    btn.innerText = "Sending...";
+    statusEl.className = "email-status";
+    statusEl.innerText = "";
+
+    try {
+      const res = await fetch(quoteEmailUrl, {
+        method: "POST",
+        body: JSON.stringify({ pat, to, guestName, note, quote: q })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Failed to send email (${res.status})`);
+      }
+      statusEl.className = "email-status ok";
+      statusEl.innerText = `Sent to ${to} ✓`;
+      document.getElementById("quoteRecipientEmail").value = "";
+      document.getElementById("quoteRecipientName").value = "";
+      document.getElementById("quotePersonalNote").value = "";
+    } catch (err) {
+      statusEl.className = "email-status err";
+      statusEl.innerText = "Error: " + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Send HTML Email";
     }
   }
   function handleCustomPctChange() {
@@ -538,6 +767,8 @@
     document.getElementById("promptText").innerText = "Click an available Check-In and Check-Out date to compare rates.";
     document.getElementById("clearBtn").style.display = "none";
     document.getElementById("quoteCard").style.display = "none";
+    closeEmailQuote();
+    latestQuoteData = null;
     renderCalendar();
   }
   function calculateQuote() {
@@ -607,6 +838,26 @@
 
     document.getElementById("stdTotal").innerText = `$${stdTotal.toLocaleString()}`;
     document.getElementById("stdSub").innerText = `$${stdSubtotal.toLocaleString()} nightly + $${CLEANING_FEE} clean`;
+
+    latestQuoteData = {
+      nights,
+      checkInDisplay: formatDisplayDate(checkInDate),
+      checkOutDisplay: formatDisplayDate(checkOutDate),
+      customPct,
+      directPct: activeDirectPct,
+      customSubtotal,
+      customTotal,
+      customSavings,
+      directSubtotal,
+      directTotal,
+      directSavings,
+      stdSubtotal,
+      stdTotal
+    };
+    if (document.getElementById("emailQuotePanel").style.display === "flex") {
+      const q = getTierQuote(activeEmailTier);
+      if (q) document.getElementById("emailPanelTitle").innerText = `Email ${q.label} — $${q.total.toLocaleString()}`;
+    }
   }
   function renderCalendar() {
     const year = current.getFullYear(), month = current.getMonth();
@@ -708,7 +959,7 @@
       localStorage.removeItem("mc_admin_pass");
       localStorage.removeItem("mc_admin_pat");
     } catch (e) {}
-    window.location.href = "direct_bookings.html";
+    window.location.href = "direct_reservations.html";
   }
   updateDiscountBarState();
   renderCalendar();
