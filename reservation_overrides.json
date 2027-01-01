@@ -1,1 +1,14 @@
-{}
+{
+  "airbnb:HM4RAW45P8": {
+    "res_key": "airbnb:HM4RAW45P8",
+    "category": "airbnb",
+    "orig_start": "2026-12-29",
+    "orig_end": "2027-01-03",
+    "new_start": "2026-12-29",
+    "new_end": "2027-01-03",
+    "checkin_time": "16:00",
+    "checkout_time": "16:00",
+    "reason": "",
+    "updated_at": "2027-01-01T01:28:36.257Z"
+  }
+}
