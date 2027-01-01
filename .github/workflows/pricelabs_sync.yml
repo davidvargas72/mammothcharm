@@ -10,7 +10,7 @@ on:
       - 'direct_bookings.json'
       - 'pricing_settings.json'
       - 'reservation_overrides.json'
-      - 'direct_bookings.html'
+      - 'direct_reservations.html'
 
 permissions:
   contents: write
@@ -51,11 +51,13 @@ jobs:
       - name: Commit and push updated calendar
         run: |
           mkdir -p docs
-          cp direct_bookings.html docs/direct_bookings.html
+          cp direct_reservations.html docs/direct_reservations.html
+          rm -f docs/direct_bookings.html docs/all_bookings.html
           if [ -f cleaning_status.json ] && [ ! -f docs/cleaning_status.json ]; then cp cleaning_status.json docs/cleaning_status.json; fi
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/
           if [ -f reservations_snapshot.json ]; then git add reservations_snapshot.json; fi
           if [ -f reservation_overrides.json ]; then git add reservation_overrides.json; fi
+          if [ -f ical_links.json ]; then git add ical_links.json; fi
           git diff --quiet && git diff --staged --quiet || (git commit -m "Automated update of calendars and iCal feeds" && git pull --rebase origin main && git push)
