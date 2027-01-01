@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Mammoth Charm</title>
+<style>
+  :root {
+    --slate-900: #0f172a;
+    --slate-800: #1e293b;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --slate-50:  #f8fafc;
+    --cyan-500:  #00c4b3;
+    --cyan-600:  #00a89a;
+    --red-600:   #dc2626;
+    --red-50:    #fef2f2;
+    --green-700: #15803d;
+    --green-50:  #f0fdf4;
+    --amber-700: #b45309;
+    --amber-500: #f59e0b;
+    --amber-50:  #fffbeb;
+    --bg-owner: #dbeafe; --border-owner: #93c5fd; --text-owner: #1d4ed8;
+    --bg-direct: #ede9fe; --border-direct: #c4b5fd; --text-direct: #6d28d9;
+    --bg-airbnb: #ffe4e6; --border-airbnb: #fda4af; --text-airbnb: #be123c;
+    --bg-vrbo: #fef3c7; --border-vrbo: #fcd34d; --text-vrbo: #b45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--slate-100); color: var(--slate-800); min-height: 100vh; }
+
+  .admin-header { background: var(--slate-900); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .brand-title { font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; line-height: 1.2; }
+  .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn-outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; line-height: 1.2; font-family: inherit; }
+  .btn-outline:hover { border-color: var(--cyan-500); color: var(--cyan-500); }
+  .btn-outline.active { border-color: var(--cyan-500); color: var(--cyan-500); background: rgba(0, 196, 179, 0.12); }
+
+  .login-wrap { max-width: 440px; margin: 60px auto; padding: 0 16px; }
+  .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 24px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
+  .card-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .card-title { font-size: 1.2rem; font-weight: 800; color: var(--slate-900); margin: 0; }
+  .card-sub { font-size: 0.86rem; color: var(--slate-500); margin-bottom: 18px; line-height: 1.45; }
+  .info-tip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; background: var(--slate-100); border: 1px solid #cbd5e1; color: var(--slate-500); font-size: 0.72rem; font-weight: 800; cursor: help; flex-shrink: 0; user-select: none; }
+  .info-tip:hover { background: var(--slate-900); border-color: var(--slate-900); color: #fff; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; color: var(--slate-700); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .form-input, .form-select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; color: var(--slate-900); background: #fff; transition: border-color 0.15s, background 0.15s; }
+  .form-input:focus, .form-select:focus { outline: 2px solid var(--cyan-500); border-color: transparent; }
+
+  .remember-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--slate-700); margin: 12px 0 18px; font-weight: 600; cursor: pointer; }
+  .btn-primary { width: 100%; background: var(--cyan-500); color: var(--slate-900); border: none; padding: 11px 18px; border-radius: 6px; font-weight: 800; font-size: 0.94rem; cursor: pointer; transition: background 0.15s; }
+  .btn-primary:hover { background: var(--cyan-600); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary-compact { background: var(--cyan-500); color: var(--slate-900); border: none; padding: 10px 20px; border-radius: 6px; font-weight: 800; font-size: 0.88rem; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+  .btn-primary-compact:hover { background: var(--cyan-600); }
+  .btn-primary-compact:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .dashboard { display: none; max-width: 960px; margin: 28px auto 60px; padding: 0 16px; flex-direction: column; gap: 22px; }
+  .status-banner { display: none; padding: 11px 15px; border-radius: 8px; font-size: 0.86rem; font-weight: 700; line-height: 1.4; }
+  .status-banner.success { display: block; background: var(--green-50); color: var(--green-700); border: 1px solid #86efac; }
+  .status-banner.error { display: block; background: var(--red-50); color: var(--red-600); border: 1px solid #fca5a5; }
+
+  .form-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 12px; align-items: end; }
+  .form-actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+
+  .list-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .list-header-left { display: flex; align-items: center; gap: 8px; }
+  .past-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; user-select: none; }
+  .past-toggle input { width: 15px; height: 15px; accent-color: var(--cyan-600); cursor: pointer; }
+
+  .filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 11px 14px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; margin-bottom: 14px; }
+  .filter-pills { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .filter-pill { border: 1px solid #cbd5e1; background: #ffffff; color: var(--slate-700); padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .filter-pill:hover { border-color: var(--slate-900); color: var(--slate-900); }
+  .filter-pill.active[data-filter="all"] { background: var(--slate-900); border-color: var(--slate-900); color: #ffffff; }
+  .filter-pill.active[data-filter="owner"] { background: var(--text-owner); border-color: var(--text-owner); color: #ffffff; }
+  .filter-pill.active[data-filter="direct"] { background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }
+  .filter-pill.active[data-filter="airbnb"] { background: var(--text-airbnb); border-color: var(--text-airbnb); color: #ffffff; }
+  .filter-pill.active[data-filter="vrbo"] { background: var(--text-vrbo); border-color: var(--text-vrbo); color: #ffffff; }
+  .filter-pill.active[data-filter="modified"] { background: #d97706; border-color: #d97706; color: #ffffff; }
+  .summary-count { font-size: 0.78rem; font-weight: 800; color: var(--slate-500); white-space: nowrap; }
+
+  .bookings-list { display: flex; flex-direction: column; gap: 10px; }
+  .booking-card { border: 1px solid var(--slate-200); border-radius: 8px; background: var(--slate-50); overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
+  .booking-card.past { opacity: 0.78; }
+  .booking-card.is-modified { border-color: #f59e0b; background: #fffdf7; }
+  .booking-card.highlight-target { border-color: var(--cyan-600); box-shadow: 0 0 0 3px rgba(0, 196, 179, 0.28); }
+  .booking-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; flex-wrap: wrap; gap: 12px; }
+
+  .b-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 240px; }
+  .b-label { font-size: 0.96rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .b-type { font-size: 0.68rem; font-weight: 800; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; border: 1px solid transparent; }
+  .b-type.owner { background: var(--bg-owner); color: var(--text-owner); border-color: var(--border-owner); }
+  .b-type.direct { background: var(--bg-direct); color: var(--text-direct); border-color: var(--border-direct); }
+  .b-type.airbnb { background: var(--bg-airbnb); color: var(--text-airbnb); border-color: var(--border-airbnb); }
+  .b-type.vrbo { background: var(--bg-vrbo); color: var(--text-vrbo); border-color: var(--border-vrbo); }
+  .b-status { font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+  .b-status.live { background: #16a34a; color: #ffffff; }
+  .b-status.past { background: #e2e8f0; color: #475569; }
+  .b-mod-badge { font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; letter-spacing: 0.02em; cursor: help; }
+  .res-code-link { font-size: 0.7rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 4px; background: #ffffff; color: #0f766e; border: 1px solid #99f6e4; text-decoration: none; white-space: nowrap; }
+  .res-code-link:hover { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+  .res-code-pill { font-size: 0.7rem; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 4px; background: #ffffff; color: #475569; border: 1px solid #cbd5e1; white-space: nowrap; }
+
+  .b-dates { font-size: 0.85rem; color: var(--slate-700); font-weight: 600; }
+  .b-nights-chip { font-size: 0.74rem; font-weight: 700; color: var(--slate-500); margin-left: 6px; }
+
+  .b-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .btn-sm { padding: 6px 12px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; white-space: nowrap; transition: all 0.15s; }
+  .btn-edit { background: #fff; border-color: #cbd5e1; color: var(--slate-800); }
+  .btn-edit:hover { border-color: var(--slate-800); }
+  .btn-modify { background: #f0fdfa; border-color: #5eead4; color: #0f766e; }
+  .btn-modify:hover { background: var(--cyan-500); border-color: var(--cyan-600); color: var(--slate-900); }
+  .btn-modify.active { background: var(--slate-900); border-color: var(--slate-900); color: #ffffff; }
+  .btn-delete { background: var(--red-50); border-color: #fecaca; color: var(--red-600); }
+  .btn-delete:hover { background: #fee2e2; }
+
+  .modify-drawer { border-top: 1px solid var(--slate-200); background: #ffffff; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .modify-drawer-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .modify-drawer-title { font-size: 0.88rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 7px; }
+  .modify-manual-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+  .modify-four-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .mod-field { display: flex; flex-direction: column; }
+  .field-mod-tag { display: none; font-size: 0.6rem; font-weight: 800; padding: 1px 5px; border-radius: 3px; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; letter-spacing: 0.02em; }
+  .field-orig-ref { display: none; font-size: 0.7rem; font-weight: 600; color: #b45309; margin-top: 3px; }
+  .mod-field.is-changed .form-input,
+  .mod-field.is-changed .form-select { border: 2px solid #f59e0b; background: #fffbeb; font-weight: 700; }
+  .mod-field.is-changed .field-mod-tag { display: inline-block; }
+  .mod-field.is-changed .field-orig-ref { display: block; }
+
+  .reason-wrap { display: none; }
+  .reason-wrap.visible { display: block; }
+
+  .check-box { border-radius: 6px; padding: 9px 12px; font-size: 0.81rem; font-weight: 700; line-height: 1.4; display: flex; flex-direction: column; gap: 4px; }
+  .check-box.warn { background: var(--amber-50); color: var(--amber-700); border: 1px solid #fcd34d; }
+  .check-box.err { background: var(--red-50); color: var(--red-600); border: 1px solid #fca5a5; }
+  .modify-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn-mod-save { background: var(--cyan-500); color: var(--slate-900); border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+  .btn-mod-save:hover:not(:disabled) { background: var(--cyan-600); }
+  .btn-mod-save:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+  .btn-mod-del { background: var(--red-50); color: var(--red-600); border: 1px solid #fecaca; padding: 7px 13px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .btn-mod-del:hover { background: #fee2e2; }
+  .btn-mod-cancel { background: var(--slate-100); color: var(--slate-700); border: 1px solid #cbd5e1; padding: 7px 13px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .btn-mod-cancel:hover { background: var(--slate-200); }
+
+  .ical-list { display: flex; flex-direction: column; gap: 10px; }
+  .ics-box { background: var(--slate-50); border: 1px dashed #94a3b8; border-radius: 6px; padding: 10px 13px; font-size: 0.82rem; color: var(--slate-700); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .ics-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 200px; }
+  .ics-name { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate-500); }
+  .ics-url { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--slate-900); word-break: break-all; font-size: 0.78rem; }
+
+  @media (max-width: 760px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .modify-manual-grid { grid-template-columns: 1fr; }
+    .modify-four-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 650px) {
+    .admin-header { flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }
+    .brand-title { font-size: 1.05rem; justify-content: center; text-align: center; }
+    .header-actions { width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }
+    .btn-outline { padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }
+    .card { padding: 18px 14px; }
+    .filter-pill { padding: 5px 9px; font-size: 0.72rem; }
+    .booking-row { padding: 12px; }
+  }
+  @media (max-width: 460px) {
+    .modify-four-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 380px) {
+    .header-actions { gap: 3px; }
+    .btn-outline { padding: 5px 5px; font-size: 0.64rem; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="brand-title">MAMMOTH CHARM</div>
+    <div class="header-actions">
+      <a href="direct_reservations.html" class="btn-outline active">Admin</a>
+      <a href="reservations.html" class="btn-outline">Reservations</a>
+      <a href="pricing.html" class="btn-outline">Pricing</a>
+      <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
+      <button type="button" class="btn-outline" id="logoutBtn" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="login-wrap" id="loginView">
+    <div class="card">
+      <h1 class="card-title" style="margin-bottom:6px;">Admin Sign In</h1>
+      <p class="card-sub">Enter your GitHub Personal Access Token to manage reservations, view private guest names, and update rates or cleaning status.</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">GitHub Personal Access Token (PAT)</label>
+          <input type="password" id="loginToken" class="form-input" placeholder="ghp_... or github_pat_..." required>
+        </div>
+        <label class="remember-row">
+          <input type="checkbox" id="rememberMe" checked>
+          Remember token on this device
+        </label>
+        <button type="submit" id="loginSubmitBtn" class="btn-primary">Unlock Admin Portal</button>
+        <div id="loginError" style="color:var(--red-600); font-size:0.84rem; font-weight:700; margin-top:10px; display:none;"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="dashboard" id="dashboardView">
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">Add Direct Reservation</h2>
+        <span class="info-tip" title="Adding, modifying, or deleting a reservation automatically updates all calendars and direct_bookings.ics within ~30 seconds.">i</span>
+      </div>
+
+      <form onsubmit="saveNewReservation(event)">
+        <div class="form-grid">
+          <div>
+            <label class="form-label">Guest Name *</label>
+            <input type="text" id="stayLabel" class="form-input" placeholder="Guest Name" required>
+          </div>
+          <div>
+            <label class="form-label">Reservation Type</label>
+            <select id="stayType" class="form-select">
+              <option value="Direct">Direct</option>
+              <option value="Owner">Owner</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Check-In Date *</label>
+            <input type="date" id="checkIn" class="form-input" required>
+          </div>
+          <div>
+            <label class="form-label">Check-Out Date *</label>
+            <input type="date" id="checkOut" class="form-input" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary-compact" id="saveBtn">Add Reservation</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" id="manageReservationsCard">
+      <div class="list-header-row">
+        <div class="list-header-left">
+          <h2 class="card-title" id="listHeader">Manage Reservations</h2>
+          <span class="info-tip" title="Modify dates or check-in/check-out times for any Owner, Direct, Airbnb, or Vrbo reservation. Changes sync across all calendars; deleting an STR modification restores original dates and times.">i</span>
+        </div>
+        <label class="past-toggle">
+          <input type="checkbox" id="showPastToggle" onchange="renderReservationsList()">
+          Show Past Reservations
+        </label>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-pills" role="group" aria-label="Filter reservations by type">
+          <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true" onclick="toggleFilter('all')">All</button>
+          <button type="button" class="filter-pill" data-filter="owner" aria-pressed="false" onclick="toggleFilter('owner')">Owner</button>
+          <button type="button" class="filter-pill" data-filter="direct" aria-pressed="false" onclick="toggleFilter('direct')">Direct</button>
+          <button type="button" class="filter-pill" data-filter="airbnb" aria-pressed="false" onclick="toggleFilter('airbnb')">Airbnb</button>
+          <button type="button" class="filter-pill" data-filter="vrbo" aria-pressed="false" onclick="toggleFilter('vrbo')">Vrbo</button>
+          <button type="button" class="filter-pill" data-filter="modified" aria-pressed="false" onclick="toggleFilter('modified')">Modified</button>
+        </div>
+        <span class="summary-count" id="listTotals">0 Reservations</span>
+      </div>
+
+      <div id="bookingsContainer" class="bookings-list">
+        <div style="color:var(--slate-500); font-size:0.9rem;">Loading reservations...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">iCal Links</h2>
+        <span class="info-tip" title="Direct Reservations iCal exports your manual reservations and extended OTA nights. Airbnb and Vrbo iCal links are loaded privately via your GitHub token.">i</span>
+      </div>
+      <div class="ical-list">
+        <div class="ics-box">
+          <div class="ics-meta">
+            <span class="ics-name">Direct Reservations (direct_bookings.ics)</span>
+            <span class="ics-url" id="icsUrlDisplay">https://davidvargas72.github.io/mammothcharm/direct_bookings.ics</span>
+          </div>
+          <button type="button" class="btn-sm btn-edit" onclick="copyTextValue('icsUrlDisplay', 'Direct iCal')">Copy</button>
+        </div>
+        <div class="ics-box" id="airbnbIcsRow" style="display:none;">
+          <div class="ics-meta">
+            <span class="ics-name">Airbnb iCal</span>
+            <span class="ics-url" id="airbnbIcsDisplay"></span>
+          </div>
+          <button type="button" class="btn-sm btn-edit" onclick="copyTextValue('airbnbIcsDisplay', 'Airbnb iCal')">Copy</button>
+        </div>
+        <div class="ics-box" id="vrboIcsRow" style="display:none;">
+          <div class="ics-meta">
+            <span class="ics-name">Vrbo iCal</span>
+            <span class="ics-url" id="vrboIcsDisplay"></span>
+          </div>
+          <button type="button" class="btn-sm btn-edit" onclick="copyTextValue('vrboIcsDisplay', 'Vrbo iCal')">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const GITHUB_OWNER   = "davidvargas72";
+  const GITHUB_REPO    = "mammothcharm";
+  const JSON_FILEPATH  = "direct_bookings.json";
+  const SNAPSHOT_PATH  = "reservations_snapshot.json";
+  const OTA_GUESTS_PATH = "ota_guests.json";
+  const OVERRIDES_PATH = "reservation_overrides.json";
+  const ICAL_LINKS_PATH = "ical_links.json";
+
+  const STD_CHECKIN = "16:00";
+  const STD_CHECKOUT = "10:00";
+  const TIGHT_TURNOVER_MINS = 240; // 4 hours
+
+  const ALL_CATEGORIES = ["owner", "direct", "airbnb", "vrbo"];
+  const selectedFilters = new Set(); // source categories; empty = all sources
+  let filterModified = false;
+
+  let githubToken = "";
+  let currentBookings = [];
+  let currentFileSha = null;
+  let snapshotList = null;
+  let otaGuestsData = null;
+  let currentOverrides = {};
+  let overridesFileSha = null;
+
+  let allReservations = [];
+  let openModifyKey = null;
+  let pendingModifyKey = null;
+  let highlightKey = null;
+
+  try {
+    const qp = new URLSearchParams(window.location.search).get("modify");
+    if (qp) pendingModifyKey = qp.trim();
+  } catch (e) {}
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showStatus(msg, type = "success") {
+    const banner = document.getElementById("statusBanner");
+    banner.className = "status-banner " + type;
+    banner.innerText = msg;
+    banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function parseLocal(dStr) {
+    const [y, m, d] = dStr.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function diffNights(startStr, endStr) {
+    if (!startStr || !endStr) return 0;
+    return Math.round((parseLocal(endStr) - parseLocal(startStr)) / 86400000);
+  }
+
+  function formatReadableDate(dStr) {
+    if (!dStr) return "";
+    return parseLocal(dStr).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function formatShortDate(dStr) {
+    if (!dStr) return "";
+    return parseLocal(dStr).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+
+  function formatTime12(hhmm) {
+    if (!hhmm) return "";
+    const parts = String(hhmm).split(":");
+    const h24 = parseInt(parts[0], 10);
+    const mm = parseInt(parts[1] || "0", 10);
+    if (isNaN(h24)) return hhmm;
+    const suffix = h24 >= 12 ? "pm" : "am";
+    const h12 = (h24 % 12) === 0 ? 12 : (h24 % 12);
+    return mm === 0 ? `${h12}:00 ${suffix}` : `${h12}:${String(mm).padStart(2, "0")} ${suffix}`;
+  }
+
+  function formatTimeCompact(hhmm) {
+    if (!hhmm) return "";
+    const parts = String(hhmm).split(":");
+    const h24 = parseInt(parts[0], 10);
+    const mm = parseInt(parts[1] || "0", 10);
+    if (isNaN(h24)) return hhmm;
+    const suffix = h24 >= 12 ? "pm" : "am";
+    const h12 = (h24 % 12) === 0 ? 12 : (h24 % 12);
+    return mm === 0 ? `${h12} ${suffix}` : `${h12}:${String(mm).padStart(2, "0")} ${suffix}`;
+  }
+
+  function timeToMins(hhmm) {
+    const parts = String(hhmm || "00:00").split(":");
+    return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  }
+
+  function formatHoursSpan(mins) {
+    const hrs = Math.round((mins / 60) * 10) / 10;
+    return hrs === 1 ? "1 hour" : `${hrs} hours`;
+  }
+
+  function buildTimeOptionsHtml(selectedHhmm, standardHhmm) {
+    const opts = [];
+    for (let h = 6; h <= 23; h++) {
+      for (let m = 0; m < 60; m += 30) {
+        if (h === 23 && m > 0) break;
+        const val = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        const label = formatTime12(val) + (val === standardHhmm ? " (Standard)" : "");
+        opts.push(`<option value="${val}"${val === selectedHhmm ? " selected" : ""}>${label}</option>`);
+      }
+    }
+    return opts.join("");
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const t = document.getElementById("loginToken").value.trim();
+    const err = document.getElementById("loginError");
+    const btn = document.getElementById("loginSubmitBtn");
+
+    if (!t) {
+      err.style.display = "block";
+      err.innerText = "Please enter your GitHub Personal Access Token.";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Verifying Token...";
+    err.style.display = "none";
+
+    try {
+      const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`, {
+        headers: {
+          "Authorization": `Bearer ${t}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (!checkRes.ok) {
+        throw new Error("Invalid token or missing repository access. Verify your PAT has 'repo' scope.");
+      }
+
+      githubToken = t;
+      if (document.getElementById("rememberMe").checked) {
+        localStorage.setItem("mc_admin_pat", t);
+      } else {
+        localStorage.removeItem("mc_admin_pat");
+      }
+      localStorage.removeItem("mc_admin_user");
+      localStorage.removeItem("mc_admin_pass");
+
+      unlockDashboard();
+    } catch (loginErr) {
+      err.style.display = "block";
+      err.innerText = loginErr.message || "Could not verify GitHub token.";
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Unlock Admin Portal";
+    }
+  }
+
+  function unlockDashboard() {
+    document.getElementById("loginView").style.display = "none";
+    document.getElementById("dashboardView").style.display = "flex";
+    document.getElementById("icsUrlDisplay").innerText = `${window.location.origin}${window.location.pathname.replace(/\/[^\/]*$/, '')}/direct_bookings.ics`;
+    loadAllDataFromGitHub();
+  }
+
+  function logout() {
+    localStorage.removeItem("mc_admin_user");
+    localStorage.removeItem("mc_admin_pass");
+    localStorage.removeItem("mc_admin_pat");
+    githubToken = "";
+    document.getElementById("dashboardView").style.display = "none";
+    document.getElementById("loginView").style.display = "block";
+  }
+
+  async function fetchGitHubJson(path, required = false) {
+    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${path}?t=${Date.now()}`;
+    const res = await fetch(url, {
+      headers: {
+        "Authorization": `Bearer ${githubToken}`,
+        "Accept": "application/vnd.github+json"
+      }
+    });
+    if (res.status === 404) {
+      return { found: false, sha: null, data: null };
+    }
+    if (!res.ok) {
+      if (required) {
+        throw new Error(`GitHub API returned ${res.status} loading ${path}. Verify your Personal Access Token has 'repo' permissions.`);
+      }
+      return { found: false, sha: null, data: null };
+    }
+    const payload = await res.json();
+    const decoded = atob(payload.content.replace(/\n/g, ""));
+    let parsed = null;
+    try {
+      parsed = JSON.parse(decoded || "null");
+    } catch (e) {
+      parsed = null;
+    }
+    return { found: true, sha: payload.sha, data: parsed };
+  }
+
+  async function loadAllDataFromGitHub() {
+    const container = document.getElementById("bookingsContainer");
+    try {
+      const [manualRes, snapRes, otaRes, ovRes, icalRes] = await Promise.all([
+        fetchGitHubJson(JSON_FILEPATH, true),
+        fetchGitHubJson(SNAPSHOT_PATH, false),
+        fetchGitHubJson(OTA_GUESTS_PATH, false),
+        fetchGitHubJson(OVERRIDES_PATH, false),
+        fetchGitHubJson(ICAL_LINKS_PATH, false)
+      ]);
+
+      currentFileSha = manualRes.sha;
+      currentBookings = Array.isArray(manualRes.data) ? manualRes.data : [];
+      currentBookings.sort((a, b) => (a.start > b.start ? 1 : -1));
+
+      snapshotList = (snapRes.found && Array.isArray(snapRes.data)) ? snapRes.data : null;
+      otaGuestsData = (otaRes.found && otaRes.data && typeof otaRes.data === "object") ? otaRes.data : null;
+
+      overridesFileSha = ovRes.sha;
+      currentOverrides = (ovRes.found && ovRes.data && typeof ovRes.data === "object") ? ovRes.data : {};
+
+      if (icalRes.found && icalRes.data && typeof icalRes.data === "object") {
+        if (icalRes.data.airbnb) {
+          document.getElementById("airbnbIcsDisplay").innerText = icalRes.data.airbnb;
+          document.getElementById("airbnbIcsRow").style.display = "flex";
+        }
+        if (icalRes.data.vrbo) {
+          document.getElementById("vrboIcsDisplay").innerText = icalRes.data.vrbo;
+          document.getElementById("vrboIcsRow").style.display = "flex";
+        }
+      }
+
+      rebuildUnifiedReservations();
+      handlePendingDeepLink();
+      renderReservationsList();
+    } catch (err) {
+      showStatus(err.message, "error");
+      container.innerHTML = `<div style="color:var(--red-600); font-weight:700;">Could not load reservations. Check your GitHub token.</div>`;
+    }
+  }
+
+  function hasValidOverride(ov, origStart, origEnd) {
+    if (!ov || typeof ov !== "object") return false;
+    const ns = ov.new_start || origStart;
+    const ne = ov.new_end || origEnd;
+    if (!ns || !ne || ne <= ns) return false;
+    const ci = ov.checkin_time || STD_CHECKIN;
+    const co = ov.checkout_time || STD_CHECKOUT;
+    return (ns !== origStart || ne !== origEnd || ci !== STD_CHECKIN || co !== STD_CHECKOUT);
+  }
+
+  function rebuildUnifiedReservations() {
+    const list = [];
+    const seenKeys = new Set();
+    const airbnbMap = (otaGuestsData && otaGuestsData.airbnb) ? otaGuestsData.airbnb : {};
+    const vrboMap = (otaGuestsData && otaGuestsData.vrbo) ? otaGuestsData.vrbo : {};
+
+    // 1. Live Direct & Owner reservations from direct_bookings.json
+    (currentBookings || []).forEach((b, idx) => {
+      if (!b || !b.start || !b.end) return;
+      const isOwner = (b.type === "Owner" || b.type === "Owner Stay") || (b.label && b.label.toLowerCase().includes("owner"));
+      const stayId = String(b.id || `${b.start}_${b.end}`);
+      const resKey = `manual:${stayId}`;
+      seenKeys.add(resKey);
+
+      const ov = currentOverrides[resKey];
+      const isMod = hasValidOverride(ov, b.start, b.end);
+      const effStart = isMod ? (ov.new_start || b.start) : b.start;
+      const effEnd = isMod ? (ov.new_end || b.end) : b.end;
+      const ciTime = isMod ? (ov.checkin_time || STD_CHECKIN) : STD_CHECKIN;
+      const coTime = isMod ? (ov.checkout_time || STD_CHECKOUT) : STD_CHECKOUT;
+
+      list.push({
+        res_key: resKey,
+        manualIdx: idx,
+        category: isOwner ? "owner" : "direct",
+        typeLabel: isOwner ? "Owner" : "Direct",
+        label: b.label || (isOwner ? "Owner Reservation" : "Direct Reservation"),
+        orig_start: b.start,
+        orig_end: b.end,
+        start: effStart,
+        end: effEnd,
+        checkin_time: ciTime,
+        checkout_time: coTime,
+        nights: diffNights(effStart, effEnd),
+        code: "",
+        url: "",
+        modified: isMod,
+        reason: isMod ? (ov.reason || "") : ""
+      });
+    });
+
+    // 2. Airbnb & Vrbo reservations from reservations_snapshot.json
+    if (Array.isArray(snapshotList)) {
+      snapshotList.forEach(item => {
+        if (!item || !item.res_key || !item.start || !item.end) return;
+        if (item.category !== "airbnb" && item.category !== "vrbo") return;
+        if (seenKeys.has(item.res_key)) return;
+        seenKeys.add(item.res_key);
+
+        let label = item.label || (item.category === "vrbo" ? "Vrbo Reservation" : "Airbnb Reservation");
+        let code = item.code || "";
+        let url = item.url || "";
+
+        if (item.category === "airbnb" && code && airbnbMap[code]) {
+          const entry = airbnbMap[code];
+          label = typeof entry === "string" ? entry : (entry.name || label);
+        } else if (item.category === "vrbo") {
+          const entry = vrboMap[`${item.start}_${item.end}`];
+          if (entry) {
+            if (typeof entry === "string") {
+              label = entry;
+            } else {
+              if (entry.name) label = entry.name;
+              if (entry.id) code = entry.id;
+              if (entry.url) url = entry.url;
+            }
+            if (!url) url = "https://www.vrbo.com/supply/reservations?propertyId=110853247";
+          }
+        }
+
+        const ov = currentOverrides[item.res_key];
+        const isMod = hasValidOverride(ov, item.start, item.end);
+        const effStart = isMod ? (ov.new_start || item.start) : item.start;
+        const effEnd = isMod ? (ov.new_end || item.end) : item.end;
+        const ciTime = isMod ? (ov.checkin_time || STD_CHECKIN) : STD_CHECKIN;
+        const coTime = isMod ? (ov.checkout_time || STD_CHECKOUT) : STD_CHECKOUT;
+
+        list.push({
+          res_key: item.res_key,
+          manualIdx: -1,
+          category: item.category,
+          typeLabel: item.category === "vrbo" ? "Vrbo" : "Airbnb",
+          label: label,
+          orig_start: item.start,
+          orig_end: item.end,
+          start: effStart,
+          end: effEnd,
+          checkin_time: ciTime,
+          checkout_time: coTime,
+          nights: diffNights(effStart, effEnd),
+          code: code,
+          url: url,
+          modified: isMod,
+          reason: isMod ? (ov.reason || "") : ""
+        });
+      });
+    }
+
+    // 3. Retained OTA overrides whose original checkout passed and dropped off OTA iCal
+    Object.keys(currentOverrides || {}).forEach(resKey => {
+      if (seenKeys.has(resKey)) return;
+      if (!resKey.startsWith("airbnb:") && !resKey.startsWith("vrbo:")) return;
+      const ov = currentOverrides[resKey];
+      if (!ov || !ov.new_start || !ov.new_end || ov.new_end <= ov.new_start) return;
+
+      const isAirbnb = resKey.startsWith("airbnb:");
+      const origS = ov.orig_start || ov.new_start;
+      const origE = ov.orig_end || ov.new_end;
+      let code = "";
+      let url = "";
+      let label = isAirbnb ? "Airbnb Reservation" : "Vrbo Reservation";
+
+      if (isAirbnb) {
+        const suffix = resKey.slice("airbnb:".length);
+        if (suffix && !suffix.includes("_")) {
+          code = suffix;
+          url = `https://www.airbnb.com/hosting/reservations/details/${code}`;
+          if (airbnbMap[code]) {
+            const entry = airbnbMap[code];
+            label = typeof entry === "string" ? entry : (entry.name || label);
+          }
+        }
+      } else {
+        const entry = vrboMap[`${origS}_${origE}`];
+        if (entry) {
+          if (typeof entry === "string") {
+            label = entry;
+          } else {
+            if (entry.name) label = entry.name;
+            if (entry.id) code = entry.id;
+            if (entry.url) url = entry.url;
+          }
+          if (!url) url = "https://www.vrbo.com/supply/reservations?propertyId=110853247";
+        }
+      }
+
+      seenKeys.add(resKey);
+      list.push({
+        res_key: resKey,
+        manualIdx: -1,
+        category: isAirbnb ? "airbnb" : "vrbo",
+        typeLabel: isAirbnb ? "Airbnb" : "Vrbo",
+        label: label,
+        orig_start: origS,
+        orig_end: origE,
+        start: ov.new_start,
+        end: ov.new_end,
+        checkin_time: ov.checkin_time || STD_CHECKIN,
+        checkout_time: ov.checkout_time || STD_CHECKOUT,
+        nights: diffNights(ov.new_start, ov.new_end),
+        code: code,
+        url: url,
+        modified: true,
+        reason: ov.reason || ""
+      });
+    });
+
+    list.sort((a, b) => (a.start !== b.start ? (a.start > b.start ? 1 : -1) : (a.end > b.end ? 1 : -1)));
+    allReservations = list;
+  }
+
+  function handlePendingDeepLink() {
+    if (!pendingModifyKey) return;
+    const target = allReservations.find(r => r.res_key === pendingModifyKey);
+    if (!target) {
+      pendingModifyKey = null;
+      return;
+    }
+    const todayStr = getTodayStr();
+    if (target.end < todayStr) {
+      const toggle = document.getElementById("showPastToggle");
+      if (toggle) toggle.checked = true;
+    }
+    selectedFilters.clear();
+    filterModified = false;
+    syncFilterButtons();
+    openModifyKey = target.res_key;
+    highlightKey = target.res_key;
+    pendingModifyKey = null;
+
+    setTimeout(() => {
+      const idx = allReservations.findIndex(r => r.res_key === highlightKey);
+      const card = idx >= 0 ? document.getElementById(`resCard_${idx}`) : null;
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setTimeout(() => {
+        highlightKey = null;
+        if (card) card.classList.remove("highlight-target");
+      }, 3000);
+    }, 120);
+  }
+
+  function isResActive(r) {
+    const catOk = selectedFilters.size === 0 || selectedFilters.has(r.category);
+    const modOk = !filterModified || Boolean(r.modified);
+    return catOk && modOk;
+  }
+
+  function syncFilterButtons() {
+    const isAll = selectedFilters.size === 0 && !filterModified;
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      const key = btn.getAttribute("data-filter");
+      const active = key === "all" ? isAll : (key === "modified" ? filterModified : selectedFilters.has(key));
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function toggleFilter(filter) {
+    if (filter === "all") {
+      selectedFilters.clear();
+      filterModified = false;
+    } else if (filter === "modified") {
+      filterModified = !filterModified;
+    } else {
+      if (selectedFilters.has(filter)) {
+        selectedFilters.delete(filter);
+      } else {
+        selectedFilters.add(filter);
+      }
+      if (selectedFilters.size === ALL_CATEGORIES.length) {
+        selectedFilters.clear();
+      }
+    }
+    syncFilterButtons();
+    renderReservationsList();
+  }
+
+  function updateFilterCounts(baseList) {
+    const counts = { all: baseList.length, owner: 0, direct: 0, airbnb: 0, vrbo: 0, modified: 0 };
+    baseList.forEach(r => {
+      if (counts[r.category] !== undefined) counts[r.category]++;
+      if (r.modified) counts.modified++;
+    });
+    const labels = { all: "All", owner: "Owner", direct: "Direct", airbnb: "Airbnb", vrbo: "Vrbo", modified: "Modified" };
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      const key = btn.getAttribute("data-filter");
+      btn.innerText = `${labels[key]} (${counts[key]})`;
+    });
+  }
+
+  function buildModTooltip(r) {
+    const lines = [];
+    if (r.start !== r.orig_start) lines.push(`Check-In Date: ${formatShortDate(r.orig_start)} → ${formatShortDate(r.start)}`);
+    if (r.checkin_time !== STD_CHECKIN) lines.push(`Check-In Time: ${formatTimeCompact(r.checkin_time)}`);
+    if (r.end !== r.orig_end) lines.push(`Check-Out Date: ${formatShortDate(r.orig_end)} → ${formatShortDate(r.end)}`);
+    if (r.checkout_time !== STD_CHECKOUT) lines.push(`Check-Out Time: ${formatTimeCompact(r.checkout_time)}`);
+    if (r.reason) lines.push(`Reason: ${r.reason}`);
+    return lines.join(" | ");
+  }
+
+  function evaluateModification(res, newStart, newEnd, newCiTime, newCoTime, reason, newLabel, newType) {
+    const errors = [];
+    const warnings = [];
+
+    const isManual = res.manualIdx >= 0;
+    const labelChanged = isManual && (newLabel || "").trim() !== res.label;
+    const typeChanged = isManual && newType && newType !== res.typeLabel;
+    const dateChanged = (newStart !== res.orig_start || newEnd !== res.orig_end);
+    const timeChanged = (newCiTime !== STD_CHECKIN || newCoTime !== STD_CHECKOUT);
+    const anyChanged = labelChanged || typeChanged || dateChanged || timeChanged;
+
+    if (isManual && !(newLabel || "").trim()) {
+      errors.push("Guest Name is required.");
+    }
+    if (!newStart || !newEnd) {
+      errors.push("Both Arrival and Departure dates are required.");
+      return { valid: false, dateChanged, anyChanged, errors, warnings };
+    }
+    if (newEnd <= newStart) {
+      errors.push("Departure date must be after Arrival date.");
+      return { valid: false, dateChanged, anyChanged, errors, warnings };
+    }
+    if (!anyChanged) {
+      return { valid: false, dateChanged, anyChanged, errors, warnings };
+    }
+
+    // Check overlaps and same-day turnover windows against all OTHER reservations
+    allReservations.forEach(other => {
+      if (other.res_key === res.res_key) return;
+      if (newStart < other.end && other.start < newEnd) {
+        errors.push(`Conflict: Overlaps with ${other.label} (${other.typeLabel}, ${formatShortDate(other.start)} – ${formatShortDate(other.end)}).`);
+      } else if (other.end === newStart) {
+        const otherCoMins = timeToMins(other.checkout_time || STD_CHECKOUT);
+        const myCiMins = timeToMins(newCiTime);
+        const gap = myCiMins - otherCoMins;
+        if (gap <= 0) {
+          errors.push(`Same-Day Time Conflict on ${formatShortDate(newStart)}: ${other.label} checks out at ${formatTimeCompact(other.checkout_time || STD_CHECKOUT)}, which overlaps ${formatTimeCompact(newCiTime)} check-in.`);
+        } else if (gap < TIGHT_TURNOVER_MINS) {
+          warnings.push(`Tight Same-Day Turnover on ${formatReadableDate(newStart)}: only ${formatHoursSpan(gap)} between ${other.label}'s ${formatTimeCompact(other.checkout_time || STD_CHECKOUT)} check-out and ${formatTimeCompact(newCiTime)} check-in.`);
+        }
+      } else if (other.start === newEnd) {
+        const myCoMins = timeToMins(newCoTime);
+        const otherCiMins = timeToMins(other.checkin_time || STD_CHECKIN);
+        const gap = otherCiMins - myCoMins;
+        if (gap <= 0) {
+          errors.push(`Same-Day Time Conflict on ${formatShortDate(newEnd)}: ${formatTimeCompact(newCoTime)} check-out overlaps ${other.label}'s ${formatTimeCompact(other.checkin_time || STD_CHECKIN)} check-in.`);
+        } else if (gap < TIGHT_TURNOVER_MINS) {
+          warnings.push(`Tight Same-Day Turnover on ${formatReadableDate(newEnd)}: only ${formatHoursSpan(gap)} between ${formatTimeCompact(newCoTime)} check-out and ${other.label}'s ${formatTimeCompact(other.checkin_time || STD_CHECKIN)} check-in.`);
+        }
+      }
+    });
+
+    if (dateChanged && !(reason || "").trim()) {
+      errors.push("Reason for Date Modification is required when changing dates.");
+    }
+
+    return { valid: errors.length === 0, dateChanged, anyChanged, errors, warnings };
+  }
+
+  function renderCheckBoxHtml(check) {
+    if (check.errors.length > 0) {
+      return `<div class="check-box err">${check.errors.map(e => `<div>&#10060; ${escapeHtml(e)}</div>`).join("")}</div>`;
+    }
+    if (check.warnings.length > 0) {
+      return `<div class="check-box warn">${check.warnings.map(w => `<div>&#9888;&#65039; ${escapeHtml(w)}</div>`).join("")}</div>`;
+    }
+    return "";
+  }
+
+  function onModifyInputChange(idx) {
+    const res = allReservations[idx];
+    if (!res) return;
+    const startEl = document.getElementById(`modStart_${idx}`);
+    const endEl = document.getElementById(`modEnd_${idx}`);
+    const ciEl = document.getElementById(`modCiTime_${idx}`);
+    const coEl = document.getElementById(`modCoTime_${idx}`);
+    const reasonEl = document.getElementById(`modReason_${idx}`);
+    const reasonWrap = document.getElementById(`modReasonWrap_${idx}`);
+    const labelEl = document.getElementById(`modLabel_${idx}`);
+    const typeEl = document.getElementById(`modType_${idx}`);
+    const boxEl = document.getElementById(`modCheck_${idx}`);
+    const saveBtn = document.getElementById(`modSaveBtn_${idx}`);
+    if (!startEl || !endEl || !ciEl || !coEl || !boxEl || !saveBtn) return;
+
+    const newStart = startEl.value;
+    const newEnd = endEl.value;
+    const newCi = ciEl.value;
+    const newCo = coEl.value;
+    const reason = reasonEl ? reasonEl.value : "";
+    const newLabel = labelEl ? labelEl.value : res.label;
+    const newType = typeEl ? typeEl.value : res.typeLabel;
+
+    // Live per-field amber highlights
+    const setChanged = (id, changed) => {
+      const wrap = document.getElementById(id);
+      if (wrap) wrap.classList.toggle("is-changed", Boolean(changed));
+    };
+    setChanged(`fStart_${idx}`, newStart !== res.orig_start);
+    setChanged(`fEnd_${idx}`, newEnd !== res.orig_end);
+    setChanged(`fCi_${idx}`, newCi !== STD_CHECKIN);
+    setChanged(`fCo_${idx}`, newCo !== STD_CHECKOUT);
+    if (labelEl) setChanged(`fLabel_${idx}`, newLabel.trim() !== res.label);
+    if (typeEl) setChanged(`fType_${idx}`, newType !== res.typeLabel);
+
+    const check = evaluateModification(res, newStart, newEnd, newCi, newCo, reason, newLabel, newType);
+    if (reasonWrap) reasonWrap.classList.toggle("visible", check.dateChanged);
+    boxEl.innerHTML = renderCheckBoxHtml(check);
+    saveBtn.disabled = !check.valid;
+  }
+
+  function toggleModifyDrawer(idx) {
+    const res = allReservations[idx];
+    if (!res) return;
+    openModifyKey = (openModifyKey === res.res_key) ? null : res.res_key;
+    renderReservationsList();
+  }
+
+  function renderReservationsList() {
+    const container = document.getElementById("bookingsContainer");
+    const showPastEl = document.getElementById("showPastToggle");
+    const showPast = Boolean(showPastEl && showPastEl.checked);
+    const todayStr = getTodayStr();
+
+    const listHeader = document.getElementById("listHeader");
+    if (listHeader) {
+      listHeader.innerText = showPast ? "Manage Reservations (Including Past)" : "Manage Reservations";
+    }
+
+    const baseList = showPast ? allReservations : allReservations.filter(r => r.end >= todayStr);
+    updateFilterCounts(baseList);
+
+    const visible = baseList.filter(r => isResActive(r));
+    const modCount = visible.filter(r => r.modified).length;
+    const totalsEl = document.getElementById("listTotals");
+    if (totalsEl) {
+      const resWord = visible.length === 1 ? "Reservation" : "Reservations";
+      totalsEl.innerText = modCount > 0
+        ? `${visible.length} ${resWord} · ${modCount} Modified`
+        : `${visible.length} ${resWord}`;
+    }
+
+    if (visible.length === 0) {
+      container.innerHTML = `<div style="color:var(--slate-500); font-size:0.9rem; padding:8px 0;">No matching reservations found.</div>`;
+      return;
+    }
+
+    container.innerHTML = visible.map(r => {
+      const idx = allReservations.indexOf(r);
+      const isPast = r.end < todayStr;
+      const isLive = r.start <= todayStr && todayStr < r.end;
+      const isOpen = openModifyKey === r.res_key;
+      const isHighlighted = highlightKey === r.res_key;
+      const isManual = r.manualIdx >= 0;
+
+      const statusChip = isLive
+        ? `<span class="b-status live">In Progress</span>`
+        : (isPast ? `<span class="b-status past">Past</span>` : "");
+
+      const codeHtml = r.url && r.code
+        ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="res-code-link" title="Open reservation in ${escapeHtml(r.typeLabel)}">${escapeHtml(r.code)} &nearr;</a>`
+        : (r.code ? `<span class="res-code-pill">${escapeHtml(r.code)}</span>` : "");
+
+      const modBadge = r.modified
+        ? `<span class="b-mod-badge" title="${escapeHtml(buildModTooltip(r))}">Modified</span>`
+        : "";
+
+      const deleteBtn = isManual
+        ? `<button type="button" class="btn-sm btn-delete" onclick="deleteManualReservation(${r.manualIdx})">Delete</button>`
+        : (r.modified ? `<button type="button" class="btn-sm btn-delete" onclick="deleteModification(${idx})" title="Delete modification and restore original dates/times">Delete</button>` : "");
+
+      const modifyBtnText = isOpen ? "Close" : "Modify";
+
+      let drawerHtml = "";
+      if (isOpen) {
+        const startChanged = r.start !== r.orig_start;
+        const endChanged = r.end !== r.orig_end;
+        const ciChanged = r.checkin_time !== STD_CHECKIN;
+        const coChanged = r.checkout_time !== STD_CHECKOUT;
+        const initialCheck = evaluateModification(r, r.start, r.end, r.checkin_time, r.checkout_time, r.reason, r.label, r.typeLabel);
+
+        const drawerTip = isManual
+          ? "Edit guest name, type, dates, or check-in/check-out times. Changes sync across all calendars within ~30 seconds."
+          : "Extended nights are automatically blocked in direct_bookings.ics. Shortened nights update Cleaning, Reservations, Pricing & GoDaddy (OTA platforms keep their original blocked dates unless changed there).";
+
+        const manualFieldsHtml = isManual ? `
+          <div class="modify-manual-grid">
+            <div class="mod-field" id="fLabel_${idx}">
+              <label class="form-label" for="modLabel_${idx}">Guest Name * <span class="field-mod-tag">Modified</span></label>
+              <input type="text" id="modLabel_${idx}" class="form-input" value="${escapeHtml(r.label)}" oninput="onModifyInputChange(${idx})" required>
+              <span class="field-orig-ref">Original: ${escapeHtml(r.label)}</span>
+            </div>
+            <div class="mod-field" id="fType_${idx}">
+              <label class="form-label" for="modType_${idx}">Reservation Type <span class="field-mod-tag">Modified</span></label>
+              <select id="modType_${idx}" class="form-select" onchange="onModifyInputChange(${idx})">
+                <option value="Direct"${r.typeLabel === "Direct" ? " selected" : ""}>Direct</option>
+                <option value="Owner"${r.typeLabel === "Owner" ? " selected" : ""}>Owner</option>
+              </select>
+              <span class="field-orig-ref">Original: ${escapeHtml(r.typeLabel)}</span>
+            </div>
+          </div>
+        ` : "";
+
+        const delModBtn = r.modified
+          ? `<button type="button" class="btn-mod-del" onclick="deleteModification(${idx})">Delete Modification</button>`
+          : "";
+
+        drawerHtml = `
+          <div class="modify-drawer">
+            <div class="modify-drawer-header">
+              <span class="modify-drawer-title">
+                Modify Reservation
+                <span class="info-tip" title="${escapeHtml(drawerTip)}">i</span>
+              </span>
+            </div>
+            ${manualFieldsHtml}
+            <div class="modify-four-grid">
+              <div class="mod-field${startChanged ? " is-changed" : ""}" id="fStart_${idx}">
+                <label class="form-label" for="modStart_${idx}">Arrival Date <span class="field-mod-tag">Modified</span></label>
+                <input type="date" id="modStart_${idx}" class="form-input" value="${escapeHtml(r.start)}" oninput="onModifyInputChange(${idx})" required>
+                <span class="field-orig-ref">Original: ${formatShortDate(r.orig_start)}</span>
+              </div>
+              <div class="mod-field${ciChanged ? " is-changed" : ""}" id="fCi_${idx}">
+                <label class="form-label" for="modCiTime_${idx}">Check-In Time <span class="field-mod-tag">Modified</span></label>
+                <select id="modCiTime_${idx}" class="form-select" onchange="onModifyInputChange(${idx})">
+                  ${buildTimeOptionsHtml(r.checkin_time, STD_CHECKIN)}
+                </select>
+                <span class="field-orig-ref">Standard: 4:00 pm</span>
+              </div>
+              <div class="mod-field${endChanged ? " is-changed" : ""}" id="fEnd_${idx}">
+                <label class="form-label" for="modEnd_${idx}">Departure Date <span class="field-mod-tag">Modified</span></label>
+                <input type="date" id="modEnd_${idx}" class="form-input" value="${escapeHtml(r.end)}" oninput="onModifyInputChange(${idx})" required>
+                <span class="field-orig-ref">Original: ${formatShortDate(r.orig_end)}</span>
+              </div>
+              <div class="mod-field${coChanged ? " is-changed" : ""}" id="fCo_${idx}">
+                <label class="form-label" for="modCoTime_${idx}">Check-Out Time <span class="field-mod-tag">Modified</span></label>
+                <select id="modCoTime_${idx}" class="form-select" onchange="onModifyInputChange(${idx})">
+                  ${buildTimeOptionsHtml(r.checkout_time, STD_CHECKOUT)}
+                </select>
+                <span class="field-orig-ref">Standard: 10:00 am</span>
+              </div>
+            </div>
+            <div class="reason-wrap${initialCheck.dateChanged ? " visible" : ""}" id="modReasonWrap_${idx}">
+              <label class="form-label" for="modReason_${idx}">Reason for Date Modification *</label>
+              <input type="text" id="modReason_${idx}" class="form-input" value="${escapeHtml(r.reason)}" placeholder="e.g., Snowed in — extended 1 night" oninput="onModifyInputChange(${idx})">
+            </div>
+            <div id="modCheck_${idx}">${renderCheckBoxHtml(initialCheck)}</div>
+            <div class="modify-actions">
+              <button type="button" class="btn-mod-save" id="modSaveBtn_${idx}" onclick="saveModification(${idx})" ${initialCheck.valid ? "" : "disabled"}>Save Modification</button>
+              ${delModBtn}
+              <button type="button" class="btn-mod-cancel" onclick="toggleModifyDrawer(${idx})">Cancel</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const cardClasses = [
+        "booking-card",
+        isPast ? "past" : "",
+        r.modified ? "is-modified" : "",
+        isHighlighted ? "highlight-target" : ""
+      ].filter(Boolean).join(" ");
+
+      return `
+        <div class="${cardClasses}" id="resCard_${idx}">
+          <div class="booking-row">
+            <div class="b-info">
+              <div class="b-label">
+                <span class="b-type ${r.category}">${escapeHtml(r.typeLabel)}</span>
+                <span>${escapeHtml(r.label)}</span>
+                ${codeHtml}
+                ${modBadge}
+                ${statusChip}
+              </div>
+              <div class="b-dates">
+                Check-In: ${formatReadableDate(r.start)} &rarr; Check-Out: ${formatReadableDate(r.end)}
+                <span class="b-nights-chip">(${r.nights} ${r.nights === 1 ? "Night" : "Nights"})</span>
+              </div>
+            </div>
+            <div class="b-actions">
+              <button type="button" class="btn-sm btn-modify${isOpen ? " active" : ""}" onclick="toggleModifyDrawer(${idx})">${modifyBtnText}</button>
+              ${deleteBtn}
+            </div>
+          </div>
+          ${drawerHtml}
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function saveModification(idx) {
+    const res = allReservations[idx];
+    if (!res) return;
+    const isManual = res.manualIdx >= 0;
+    const newStart = document.getElementById(`modStart_${idx}`).value;
+    const newEnd = document.getElementById(`modEnd_${idx}`).value;
+    const newCi = document.getElementById(`modCiTime_${idx}`).value;
+    const newCo = document.getElementById(`modCoTime_${idx}`).value;
+    const reasonEl = document.getElementById(`modReason_${idx}`);
+    const reason = reasonEl ? reasonEl.value.trim() : "";
+    const labelEl = document.getElementById(`modLabel_${idx}`);
+    const typeEl = document.getElementById(`modType_${idx}`);
+    const newLabel = labelEl ? labelEl.value.trim() : res.label;
+    const newType = typeEl ? typeEl.value : res.typeLabel;
+
+    const check = evaluateModification(res, newStart, newEnd, newCi, newCo, reason, newLabel, newType);
+    if (!check.valid) {
+      onModifyInputChange(idx);
+      return;
+    }
+
+    const saveBtn = document.getElementById(`modSaveBtn_${idx}`);
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerText = "Saving...";
+    }
+
+    try {
+      // 1. If manual reservation Guest Name or Reservation Type changed, update direct_bookings.json
+      if (isManual && (newLabel !== res.label || newType !== res.typeLabel)) {
+        const updatedList = [...currentBookings];
+        const prev = updatedList[res.manualIdx];
+        updatedList[res.manualIdx] = Object.assign({}, prev, {
+          label: newLabel,
+          type: newType
+        });
+        await commitBookingsToGitHub(updatedList, `Update reservation details: ${newLabel}`);
+      }
+
+      // 2. Save or clear date/time override in reservation_overrides.json
+      const hasOverrideDelta = (newStart !== res.orig_start || newEnd !== res.orig_end || newCi !== STD_CHECKIN || newCo !== STD_CHECKOUT);
+      if (hasOverrideDelta || currentOverrides[res.res_key]) {
+        const latest = await fetchGitHubJson(OVERRIDES_PATH, false);
+        const updatedOverrides = (latest.found && latest.data && typeof latest.data === "object")
+          ? Object.assign({}, latest.data)
+          : Object.assign({}, currentOverrides);
+        const latestSha = latest.found ? latest.sha : overridesFileSha;
+
+        if (hasOverrideDelta) {
+          updatedOverrides[res.res_key] = {
+            res_key: res.res_key,
+            category: isManual ? (newType === "Owner" ? "owner" : "direct") : res.category,
+            orig_start: res.orig_start,
+            orig_end: res.orig_end,
+            new_start: newStart,
+            new_end: newEnd,
+            checkin_time: newCi,
+            checkout_time: newCo,
+            reason: (newStart !== res.orig_start || newEnd !== res.orig_end) ? reason : "",
+            updated_at: new Date().toISOString()
+          };
+        } else {
+          delete updatedOverrides[res.res_key];
+        }
+
+        await commitOverridesToGitHub(
+          updatedOverrides,
+          latestSha,
+          hasOverrideDelta
+            ? `Modify ${res.typeLabel} reservation (${newStart}..${newEnd}, in ${newCi}, out ${newCo})`
+            : `Clear modification for ${res.typeLabel} reservation`
+        );
+      }
+
+      openModifyKey = null;
+      rebuildUnifiedReservations();
+      renderReservationsList();
+      showStatus(`Saved modification for ${newLabel}. Calendars will update within ~30–60 seconds.`, "success");
+    } catch (err) {
+      showStatus("Error saving modification: " + err.message, "error");
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerText = "Save Modification";
+      }
+    }
+  }
+
+  async function deleteModification(idx) {
+    const res = allReservations[idx];
+    if (!res || !res.modified) return;
+    if (!confirm(`Delete the modification for "${res.label}" and restore original dates (${formatShortDate(res.orig_start)} – ${formatShortDate(res.orig_end)}) and standard times (4 pm / 10 am)?\n\nThis only deletes the modification; the original reservation stays intact.`)) {
+      return;
+    }
+
+    try {
+      const latest = await fetchGitHubJson(OVERRIDES_PATH, false);
+      const updatedOverrides = (latest.found && latest.data && typeof latest.data === "object")
+        ? Object.assign({}, latest.data)
+        : Object.assign({}, currentOverrides);
+      const latestSha = latest.found ? latest.sha : overridesFileSha;
+
+      delete updatedOverrides[res.res_key];
+
+      await commitOverridesToGitHub(
+        updatedOverrides,
+        latestSha,
+        `Delete modification for ${res.typeLabel} reservation (${res.orig_start}..${res.orig_end})`
+      );
+
+      if (openModifyKey === res.res_key) openModifyKey = null;
+      rebuildUnifiedReservations();
+      renderReservationsList();
+      showStatus(`Deleted modification for ${res.label}. Original dates and standard times restored.`, "success");
+    } catch (err) {
+      showStatus("Error deleting modification: " + err.message, "error");
+    }
+  }
+
+  async function commitOverridesToGitHub(updatedOverrides, sha, commitMessage) {
+    const jsonString = JSON.stringify(updatedOverrides, null, 2) + "\n";
+    const base64Content = btoa(unescape(encodeURIComponent(jsonString)));
+    const payload = {
+      message: commitMessage,
+      content: base64Content
+    };
+    if (sha) payload.sha = sha;
+
+    const putUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${OVERRIDES_PATH}`;
+    const res = await fetch(putUrl, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${githubToken}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || `Failed to save ${OVERRIDES_PATH} (${res.status})`);
+    }
+    const result = await res.json();
+    overridesFileSha = result.content.sha;
+    currentOverrides = updatedOverrides;
+  }
+
+  async function saveNewReservation(e) {
+    e.preventDefault();
+    const label = document.getElementById("stayLabel").value.trim();
+    const type  = document.getElementById("stayType").value;
+    const start = document.getElementById("checkIn").value;
+    const end   = document.getElementById("checkOut").value;
+
+    if (end <= start) {
+      showStatus("Check-Out date must be after Check-In date.", "error");
+      return;
+    }
+
+    const entry = {
+      id: "stay-" + Date.now(),
+      start: start,
+      end: end,
+      label: label,
+      type: type
+    };
+
+    const updatedList = [...currentBookings, entry];
+    updatedList.sort((a, b) => (a.start > b.start ? 1 : -1));
+
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    btn.innerText = "Adding...";
+    try {
+      await commitBookingsToGitHub(updatedList, `Add reservation: ${label} (${start} to ${end})`);
+      document.getElementById("stayLabel").value = "";
+      document.getElementById("stayType").value = "Direct";
+      document.getElementById("checkIn").value = "";
+      document.getElementById("checkOut").value = "";
+      rebuildUnifiedReservations();
+      renderReservationsList();
+      showStatus(`Added reservation for ${label}. Calendars will update within ~30–60 seconds.`, "success");
+    } catch (err) {
+      showStatus("Error adding reservation: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Add Reservation";
+    }
+  }
+
+  async function deleteManualReservation(idx) {
+    const b = currentBookings[idx];
+    if (!b) return;
+    const resKey = `manual:${b.id || `${b.start}_${b.end}`}`;
+    const hasMod = Boolean(currentOverrides[resKey]);
+    const extraMsg = hasMod ? "\n\nIts active modification will also be deleted." : "";
+    if (!confirm(`Delete reservation "${b.label}" (${formatShortDate(b.start)} – ${formatShortDate(b.end)})? This will reopen those dates on your calendars.${extraMsg}`)) {
+      return;
+    }
+    try {
+      const updatedList = currentBookings.filter((_, i) => i !== idx);
+      await commitBookingsToGitHub(updatedList, `Delete cancelled reservation: ${b.label} (${b.start} to ${b.end})`);
+      if (hasMod) {
+        try {
+          const latest = await fetchGitHubJson(OVERRIDES_PATH, false);
+          const nextOv = (latest.found && latest.data && typeof latest.data === "object")
+            ? Object.assign({}, latest.data)
+            : Object.assign({}, currentOverrides);
+          if (nextOv[resKey]) {
+            delete nextOv[resKey];
+            await commitOverridesToGitHub(nextOv, latest.found ? latest.sha : overridesFileSha, `Delete override for deleted reservation: ${b.label}`);
+          }
+        } catch (ovErr) {}
+      }
+      if (openModifyKey === resKey) openModifyKey = null;
+      rebuildUnifiedReservations();
+      renderReservationsList();
+      showStatus(`Deleted reservation for ${b.label}. Calendars will update within ~30–60 seconds.`, "success");
+    } catch (err) {
+      showStatus("Error deleting reservation: " + err.message, "error");
+    }
+  }
+
+  async function commitBookingsToGitHub(updatedList, commitMessage) {
+    const latest = await fetchGitHubJson(JSON_FILEPATH, false);
+    const latestSha = latest.found ? latest.sha : currentFileSha;
+
+    const jsonString = JSON.stringify(updatedList, null, 2) + "\n";
+    const base64Content = btoa(unescape(encodeURIComponent(jsonString)));
+
+    const payload = {
+      message: commitMessage,
+      content: base64Content
+    };
+    if (latestSha) {
+      payload.sha = latestSha;
+    }
+
+    const putUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${JSON_FILEPATH}`;
+    const res = await fetch(putUrl, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${githubToken}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || `Failed to save ${JSON_FILEPATH}`);
+    }
+
+    const result = await res.json();
+    currentFileSha = result.content.sha;
+    currentBookings = updatedList;
+  }
+
+  function copyTextValue(elId, label) {
+    const el = document.getElementById(elId);
+    if (!el || !el.innerText) return;
+    navigator.clipboard.writeText(el.innerText.trim());
+    showStatus(`Copied ${label} URL to clipboard.`, "success");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedT = localStorage.getItem("mc_admin_pat");
+    if (savedT) {
+      githubToken = savedT;
+      unlockDashboard();
+    }
+  });
+</script>
+</body>
+</html>

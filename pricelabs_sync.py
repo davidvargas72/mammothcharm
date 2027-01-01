@@ -49,6 +49,7 @@ PUBLIC_DIR = "docs"
 MANUAL_BOOKINGS_FILE = "direct_bookings.json"
 RESERVATION_OVERRIDES_FILE = "reservation_overrides.json"
 RESERVATIONS_SNAPSHOT_FILE = "reservations_snapshot.json"
+ICAL_LINKS_FILE = "ical_links.json"
 CLEANING_STATUS_FILE = os.path.join(PUBLIC_DIR, "cleaning_status.json")
 LEGACY_CLEANING_STATUS_FILE = "cleaning_status.json"
 PRICING_SETTINGS_FILE = "pricing_settings.json"
@@ -60,10 +61,12 @@ OUTPUT_DISCOUNTED_FILENAME = os.path.join(PUBLIC_DIR, os.getenv("OUTPUT_DISCOUNT
 OUTPUT_STANDARD_HTML = os.path.join(PUBLIC_DIR, "calendar.html")
 OUTPUT_DISCOUNTED_HTML = os.path.join(PUBLIC_DIR, "calendar_discounted.html")
 OUTPUT_CLEANER_HTML = os.path.join(PUBLIC_DIR, "calendar_cleaner.html")
-OUTPUT_ALL_BOOKINGS_HTML = os.path.join(PUBLIC_DIR, "all_bookings.html")
+OUTPUT_RESERVATIONS_HTML = os.path.join(PUBLIC_DIR, "reservations.html")
 OUTPUT_PRICING_HTML = os.path.join(PUBLIC_DIR, "pricing.html")
 
 TIMEZONE_STR = "America/Los_Angeles"
+DEFAULT_CHECKIN_TIME = "16:00"
+DEFAULT_CHECKOUT_TIME = "10:00"
 DEFAULT_DIRECT_DISCOUNT_PCT = 15
 DISCOUNT_MULTIPLIER = 1.0 - (DEFAULT_DIRECT_DISCOUNT_PCT / 100.0)
 CLEANING_FEE = 250          # $250 flat cleaning fee per stay
@@ -155,6 +158,8 @@ def load_manual_bookings(filepath: str = MANUAL_BOOKINGS_FILE) -> Tuple[Set[str]
                     "end": e_str,
                     "orig_start": s_str,
                     "orig_end": e_str,
+                    "checkin_time": DEFAULT_CHECKIN_TIME,
+                    "checkout_time": DEFAULT_CHECKOUT_TIME,
                     "label": label,
                     "type": stay_type,
                     "modified": False,
@@ -232,6 +237,8 @@ def merge_airbnb_and_manual_blocks(
         ob_modified = bool(ob.get("modified", False))
         ob_orig_start = ob.get("orig_start", ob["start"])
         ob_orig_end = ob.get("orig_end", ob["end"])
+        ob_checkin_time = ob.get("checkin_time", DEFAULT_CHECKIN_TIME)
+        ob_checkout_time = ob.get("checkout_time", DEFAULT_CHECKOUT_TIME)
         curr = s_date
         seg_start = None
         while curr < e_date:
@@ -253,6 +260,8 @@ def merge_airbnb_and_manual_blocks(
                         "modified": ob_modified,
                         "orig_start": ob_orig_start,
                         "orig_end": ob_orig_end,
+                        "checkin_time": ob_checkin_time,
+                        "checkout_time": ob_checkout_time,
                     })
                     seg_start = None
             curr += timedelta(days=1)
@@ -268,6 +277,8 @@ def merge_airbnb_and_manual_blocks(
                 "modified": ob_modified,
                 "orig_start": ob_orig_start,
                 "orig_end": ob_orig_end,
+                "checkin_time": ob_checkin_time,
+                "checkout_time": ob_checkout_time,
             })
     combined.sort(key=lambda x: (x["start"], x["end"]))
     return combined
@@ -285,6 +296,29 @@ def _expand_blocks_to_dates(blocks: List[Dict[str, Any]]) -> Set[str]:
         except ValueError:
             continue
     return dates
+
+
+def _normalize_hhmm(val: Any, default: str) -> str:
+    s = str(val or "").strip()
+    if re.match(r"^\d{2}:\d{2}$", s):
+        hh, mm = int(s[:2]), int(s[3:])
+        if 0 <= hh <= 23 and 0 <= mm <= 59:
+            return s
+    return default
+
+
+def save_ical_links(airbnb_url: str, vrbo_url: str, filepath: str = ICAL_LINKS_FILE) -> None:
+    payload = {
+        "airbnb": (airbnb_url or "").strip(),
+        "vrbo": (vrbo_url or "").strip(),
+    }
+    try:
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2)
+            f.write("\n")
+        logger.info(f"Saved private iCal links metadata to {filepath}.")
+    except Exception as e:
+        logger.warning(f"Failed to write {filepath}: {e}")
 
 
 def load_reservation_overrides(filepath: str = RESERVATION_OVERRIDES_FILE) -> Dict[str, Any]:
@@ -493,6 +527,8 @@ def cleanup_and_apply_overrides(
             b["orig_end"] = b["end"]
             b["start"] = ov["new_start"]
             b["end"] = ov["new_end"]
+            b["checkin_time"] = _normalize_hhmm(ov.get("checkin_time"), DEFAULT_CHECKIN_TIME)
+            b["checkout_time"] = _normalize_hhmm(ov.get("checkout_time"), DEFAULT_CHECKOUT_TIME)
             b["modified"] = True
             echo_pairs.add((b["start"], b["end"]))
 
@@ -505,6 +541,8 @@ def cleanup_and_apply_overrides(
             b["orig_end"] = orig_e
             b["start"] = ov["new_start"]
             b["end"] = ov["new_end"]
+            b["checkin_time"] = _normalize_hhmm(ov.get("checkin_time"), DEFAULT_CHECKIN_TIME)
+            b["checkout_time"] = _normalize_hhmm(ov.get("checkout_time"), DEFAULT_CHECKOUT_TIME)
             b["modified"] = True
             applied_airbnb_keys.add(b["res_key"])
             _collect_ota_extensions(orig_s, orig_e, b["start"], b["end"])
@@ -518,6 +556,8 @@ def cleanup_and_apply_overrides(
             b["orig_end"] = orig_e
             b["start"] = ov["new_start"]
             b["end"] = ov["new_end"]
+            b["checkin_time"] = _normalize_hhmm(ov.get("checkin_time"), DEFAULT_CHECKIN_TIME)
+            b["checkout_time"] = _normalize_hhmm(ov.get("checkout_time"), DEFAULT_CHECKOUT_TIME)
             b["modified"] = True
             applied_vrbo_keys.add(b["res_key"])
             _collect_ota_extensions(orig_s, orig_e, b["start"], b["end"])
@@ -535,6 +575,8 @@ def cleanup_and_apply_overrides(
                     "end": ov["new_end"],
                     "orig_start": ov.get("orig_start", ov["new_start"]),
                     "orig_end": ov.get("orig_end", ov["new_end"]),
+                    "checkin_time": _normalize_hhmm(ov.get("checkin_time"), DEFAULT_CHECKIN_TIME),
+                    "checkout_time": _normalize_hhmm(ov.get("checkout_time"), DEFAULT_CHECKOUT_TIME),
                     "label": "Airbnb Reservation",
                     "type": "Airbnb",
                     "code": code,
@@ -551,6 +593,8 @@ def cleanup_and_apply_overrides(
                     "end": ov["new_end"],
                     "orig_start": ov.get("orig_start", ov["new_start"]),
                     "orig_end": ov.get("orig_end", ov["new_end"]),
+                    "checkin_time": _normalize_hhmm(ov.get("checkin_time"), DEFAULT_CHECKIN_TIME),
+                    "checkout_time": _normalize_hhmm(ov.get("checkout_time"), DEFAULT_CHECKOUT_TIME),
                     "label": "Vrbo Reservation",
                     "type": "Vrbo",
                     "code": "",
@@ -633,6 +677,8 @@ class AirbnbICalExtractor:
                             "end": e_str,
                             "orig_start": s_str,
                             "orig_end": e_str,
+                            "checkin_time": DEFAULT_CHECKIN_TIME,
+                            "checkout_time": DEFAULT_CHECKOUT_TIME,
                             "label": "Airbnb Reservation",
                             "type": "Airbnb",
                             "code": res_code,
@@ -706,6 +752,8 @@ class VrboICalExtractor:
                             "end": e_str,
                             "orig_start": s_str,
                             "orig_end": e_str,
+                            "checkin_time": DEFAULT_CHECKIN_TIME,
+                            "checkout_time": DEFAULT_CHECKOUT_TIME,
                             "label": label,
                             "type": "Vrbo",
                             "code": "",
@@ -1021,14 +1069,14 @@ class HTMLCalendarBuilder:
   body.standalone-mode {{ background: #f1f5f9; padding-bottom: 40px; }}
   body.standalone-mode .cal-container {{ width: calc(100% - 28px); }}
   @media (max-width: 650px) {{
-    .admin-nav-bar {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .admin-nav-bar {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }}
     .admin-nav-brand {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
-    .admin-nav-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
-    .admin-nav-link {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
+    .admin-nav-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }}
+    .admin-nav-link {{ padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }}
   }}
   @media (max-width: 380px) {{
-    .admin-nav-actions {{ gap: 4px; }}
-    .admin-nav-link {{ padding: 5px 6px; font-size: 0.68rem; }}
+    .admin-nav-actions {{ gap: 3px; }}
+    .admin-nav-link {{ padding: 5px 5px; font-size: 0.64rem; }}
   }}
 </style>
 </head>
@@ -1036,8 +1084,8 @@ class HTMLCalendarBuilder:
 <header class="admin-nav-bar" id="adminNavBar">
   <div class="admin-nav-brand">MAMMOTH CHARM</div>
   <div class="admin-nav-actions">
-    <a href="direct_bookings.html" class="admin-nav-link">Admin</a>
-    <a href="all_bookings.html" class="admin-nav-link">Bookings</a>
+    <a href="direct_reservations.html" class="admin-nav-link">Admin</a>
+    <a href="reservations.html" class="admin-nav-link">Reservations</a>
     <a href="pricing.html" class="admin-nav-link active">Pricing</a>
     <a href="calendar_cleaner.html" class="admin-nav-link">Cleaning</a>
     <button type="button" class="admin-nav-link" onclick="signOut()">Sign Out</button>
@@ -1406,7 +1454,7 @@ class HTMLCalendarBuilder:
       localStorage.removeItem("mc_admin_pass");
       localStorage.removeItem("mc_admin_pat");
     }} catch (e) {{}}
-    window.location.href = "direct_bookings.html";
+    window.location.href = "direct_reservations.html";
   }}
   try {{
     const isStandalone = (window.self === window.top);
@@ -1451,7 +1499,9 @@ class CleanerCalendarBuilder:
             all_blocks.append({
                 "start": s_obj.strftime("%Y-%m-%d"),
                 "end": e_obj.strftime("%Y-%m-%d"),
-                "label": b.get("label", "Booked")
+                "checkin_time": b.get("checkin_time", DEFAULT_CHECKIN_TIME),
+                "checkout_time": b.get("checkout_time", DEFAULT_CHECKOUT_TIME),
+                "label": b.get("label", "Reserved")
             })
 
         if not all_blocks and raw_booked_dates:
@@ -1505,19 +1555,43 @@ class CleanerCalendarBuilder:
         upcoming_windows: List[Dict[str, Any]] = []
         for idx, b in enumerate(all_blocks):
             co_str = b["end"]
+            co_time = b.get("checkout_time", DEFAULT_CHECKOUT_TIME)
             co_date = datetime.strptime(co_str, "%Y-%m-%d").date()
-            next_ci_str = next((nb["start"] for nb in all_blocks[idx + 1:] if nb["start"] >= co_str), None)
+            next_block = next((nb for nb in all_blocks[idx + 1:] if nb["start"] >= co_str), None)
+            next_ci_str = next_block["start"] if next_block else None
+            next_ci_time = next_block.get("checkin_time", DEFAULT_CHECKIN_TIME) if next_block else DEFAULT_CHECKIN_TIME
             if next_ci_str == co_str:
                 if co_date >= today:
-                    upcoming_windows.append({"type": "SAME_DAY", "checkout_date": co_str, "next_checkin_date": next_ci_str, "gap_days": 0})
+                    upcoming_windows.append({
+                        "type": "SAME_DAY",
+                        "checkout_date": co_str,
+                        "checkout_time": co_time,
+                        "next_checkin_date": next_ci_str,
+                        "next_checkin_time": next_ci_time,
+                        "gap_days": 0
+                    })
             elif next_ci_str:
                 next_ci_date = datetime.strptime(next_ci_str, "%Y-%m-%d").date()
                 if next_ci_date >= today:
                     gap_days = (next_ci_date - co_date).days
-                    upcoming_windows.append({"type": "WINDOW", "checkout_date": co_str, "next_checkin_date": next_ci_str, "gap_days": gap_days})
+                    upcoming_windows.append({
+                        "type": "WINDOW",
+                        "checkout_date": co_str,
+                        "checkout_time": co_time,
+                        "next_checkin_date": next_ci_str,
+                        "next_checkin_time": next_ci_time,
+                        "gap_days": gap_days
+                    })
             else:
                 if co_date >= today - timedelta(days=14):
-                    upcoming_windows.append({"type": "OPEN_ENDED", "checkout_date": co_str, "next_checkin_date": None, "gap_days": None})
+                    upcoming_windows.append({
+                        "type": "OPEN_ENDED",
+                        "checkout_date": co_str,
+                        "checkout_time": co_time,
+                        "next_checkin_date": None,
+                        "next_checkin_time": None,
+                        "gap_days": None
+                    })
             if len(upcoming_windows) >= 8:
                 break
 
@@ -1588,6 +1662,9 @@ class CleanerCalendarBuilder:
   .win-badge.ready {{ background: #16a34a; color: #ffffff; }}
   .win-badge.cleaned {{ background: #0f766e; color: #ffffff; }}
   .win-badge.normal {{ background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }}
+  .win-badge.time-alert {{ background: #fff7ed; color: #c2410c; border: 1.5px solid #f97316; }}
+  .win-badges {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+  .time-mod-pill {{ display: inline-block; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; border-radius: 4px; padding: 0 5px; font-weight: 900; }}
   .win-details {{ font-size: 0.86rem; color: #1e293b; font-weight: 600; flex: 1; min-width: 200px; }}
   .win-right {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
   .win-meta {{ font-size: 0.78rem; color: #475569; font-weight: 700; white-space: nowrap; }}
@@ -1678,14 +1755,14 @@ class CleanerCalendarBuilder:
   body.standalone-mode {{ background: #f1f5f9; padding-bottom: 40px; }}
   body.standalone-mode .dashboard-wrap {{ padding: 0 14px; }}
   @media (max-width: 650px) {{
-    .admin-nav-bar {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .admin-nav-bar {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }}
     .admin-nav-brand {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
-    .admin-nav-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
-    .admin-nav-link {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
+    .admin-nav-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }}
+    .admin-nav-link {{ padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }}
   }}
   @media (max-width: 380px) {{
-    .admin-nav-actions {{ gap: 4px; }}
-    .admin-nav-link {{ padding: 5px 6px; font-size: 0.68rem; }}
+    .admin-nav-actions {{ gap: 3px; }}
+    .admin-nav-link {{ padding: 5px 5px; font-size: 0.64rem; }}
   }}
 </style>
 </head>
@@ -1693,8 +1770,8 @@ class CleanerCalendarBuilder:
 <header class="admin-nav-bar" id="adminNavBar">
   <div class="admin-nav-brand">MAMMOTH CHARM</div>
   <div class="admin-nav-actions">
-    <a href="direct_bookings.html" class="admin-nav-link">Admin</a>
-    <a href="all_bookings.html" class="admin-nav-link">Bookings</a>
+    <a href="direct_reservations.html" class="admin-nav-link">Admin</a>
+    <a href="reservations.html" class="admin-nav-link">Reservations</a>
     <a href="pricing.html" class="admin-nav-link">Pricing</a>
     <a href="calendar_cleaner.html" class="admin-nav-link active">Cleaning</a>
     <button type="button" class="admin-nav-link" onclick="signOut()">Sign Out</button>
@@ -1731,7 +1808,7 @@ class CleanerCalendarBuilder:
     <div class="legend">
       <div class="legend-items">
         <span class="legend-pill pill-open" id="legendOpen">Open</span>
-        <span class="legend-pill pill-booked" id="legendBooked">Booked</span>
+        <span class="legend-pill pill-booked" id="legendBooked">Reserved</span>
         <span class="legend-pill pill-turnover" id="legendTurnover">Same-Day Turnover</span>
         <span class="pill-holiday" id="legendHoliday">★ US Holiday</span>
       </div>
@@ -1773,7 +1850,7 @@ class CleanerCalendarBuilder:
       todayBtn: "Today",
       nextBtn: "Next \u2192",
       legendOpen: "Open",
-      legendBooked: "Booked",
+      legendBooked: "Reserved",
       legendTurnover: "Same-Day Turnover",
       legendHoliday: "\u2605 US Holiday",
       weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -1786,11 +1863,15 @@ class CleanerCalendarBuilder:
       readyToCleanBadge: "READY TO CLEAN",
       cleanedBadge: "CLEANED \u2713",
       sameDayClean: "Clean between",
-      sameDayMeta: "Guests Check-In at 4 pm",
-      dueTodayMeta: "Guests Check-In today at 4 pm",
-      cleanByMeta: (dateText) => `Clean by ${{dateText}} at 4 pm`,
+      sameDayMeta: (timeText) => `Guests Check-In at ${{timeText}}`,
+      dueTodayMeta: (timeText) => `Guests Check-In today at ${{timeText}}`,
+      cleanByMeta: (dateText, timeText) => `Clean by ${{dateText}} at ${{timeText}}`,
       cleanedMeta: "Cleaned & Ready",
-      cleanedBeforeMeta: (dateText) => `Cleaned \u00b7 Check-In ${{dateText}} at 4 pm`,
+      cleanedBeforeMeta: (dateText, timeText) => `Cleaned \u00b7 Check-In ${{dateText}} at ${{timeText}}`,
+      lateCheckOutBadge: (timeText) => `LATE CHECK-OUT (${{timeText.toUpperCase()}})`,
+      earlyCheckOutBadge: (timeText) => `EARLY CHECK-OUT (${{timeText.toUpperCase()}})`,
+      earlyCheckInBadge: (timeText) => `EARLY CHECK-IN (${{timeText.toUpperCase()}})`,
+      lateCheckInBadge: (timeText) => `LATE CHECK-IN (${{timeText.toUpperCase()}})`,
       markCleanedBtn: "Mark Cleaned \u2713",
       undoCleanedBtn: "Undo",
       savingBtn: "Saving...",
@@ -1799,7 +1880,7 @@ class CleanerCalendarBuilder:
       dayWindowBadge: (n) => `${{n}}-DAY WINDOW`,
       checkOutLabel: "Check-Out:",
       checkInLabel: "Check-In:",
-      atTime: "at",
+      atTimeFor: (_hhmm) => "at",
       daysAvailableMeta: (n) => `${{n}} ${{n === 1 ? "Day" : "Days"}} Available to Clean`,
       openWindowBadge: "OPEN WINDOW",
       openAfterward: "Open calendar afterward",
@@ -1831,11 +1912,15 @@ class CleanerCalendarBuilder:
       readyToCleanBadge: "LISTO PARA LIMPIAR",
       cleanedBadge: "LIMPIO \u2713",
       sameDayClean: "Limpiar entre",
-      sameDayMeta: "Hu\u00e9spedes entran a las 4 pm",
-      dueTodayMeta: "Hu\u00e9spedes entran hoy a las 4 pm",
-      cleanByMeta: (dateText) => `Limpiar antes del ${{dateText}} a las 4 pm`,
+      sameDayMeta: (timeText, hhmm) => `Hu\u00e9spedes entran ${{esAtPrep(hhmm)}} ${{timeText}}`,
+      dueTodayMeta: (timeText, hhmm) => `Hu\u00e9spedes entran hoy ${{esAtPrep(hhmm)}} ${{timeText}}`,
+      cleanByMeta: (dateText, timeText, hhmm) => `Limpiar antes del ${{dateText}} ${{esAtPrep(hhmm)}} ${{timeText}}`,
       cleanedMeta: "Limpio y Listo",
-      cleanedBeforeMeta: (dateText) => `Limpio \u00b7 Entrada ${{dateText}} a las 4 pm`,
+      cleanedBeforeMeta: (dateText, timeText, hhmm) => `Limpio \u00b7 Entrada ${{dateText}} ${{esAtPrep(hhmm)}} ${{timeText}}`,
+      lateCheckOutBadge: (timeText) => `SALIDA TARDE (${{timeText.toUpperCase()}})`,
+      earlyCheckOutBadge: (timeText) => `SALIDA TEMPRANO (${{timeText.toUpperCase()}})`,
+      earlyCheckInBadge: (timeText) => `ENTRADA TEMPRANO (${{timeText.toUpperCase()}})`,
+      lateCheckInBadge: (timeText) => `ENTRADA TARDE (${{timeText.toUpperCase()}})`,
       markCleanedBtn: "Marcar Limpio \u2713",
       undoCleanedBtn: "Deshacer",
       savingBtn: "Guardando...",
@@ -1844,7 +1929,7 @@ class CleanerCalendarBuilder:
       dayWindowBadge: (n) => `VENTANA DE ${{n}} ${{n === 1 ? "D\u00cdA" : "D\u00cdAS"}}`,
       checkOutLabel: "Salida:",
       checkInLabel: "Entrada:",
-      atTime: "a las",
+      atTimeFor: (hhmm) => esAtPrep(hhmm),
       daysAvailableMeta: (n) => `${{n}} ${{n === 1 ? "d\u00eda disponible" : "d\u00edas disponibles"}} para limpiar`,
       openWindowBadge: "VENTANA ABIERTA",
       openAfterward: "Calendario abierto despu\u00e9s",
@@ -2054,6 +2139,43 @@ class CleanerCalendarBuilder:
       renderWindowsList();
     }}
   }}
+  function esAtPrep(hhmm) {{
+    const hh = parseInt(String(hhmm || "16:00").split(":")[0], 10);
+    return (hh === 1 || hh === 13) ? "a la" : "a las";
+  }}
+  function formatCleanTime(hhmm, fallback) {{
+    const val = String(hhmm || fallback || "10:00");
+    const parts = val.split(":");
+    const h24 = parseInt(parts[0], 10);
+    const mm = parseInt(parts[1] || "0", 10);
+    if (isNaN(h24)) return fallback || "10 am";
+    const suffix = h24 >= 12 ? "pm" : "am";
+    const h12 = (h24 % 12) === 0 ? 12 : (h24 % 12);
+    return mm === 0 ? `${{h12}} ${{suffix}}` : `${{h12}}:${{String(mm).padStart(2, "0")}} ${{suffix}}`;
+  }}
+  function formatTimeHtml(hhmm, defaultHhmm) {{
+    const txt = formatCleanTime(hhmm, defaultHhmm);
+    const isCustom = Boolean(hhmm && hhmm !== defaultHhmm);
+    return isCustom ? `<span class="time-mod-pill">${{txt}}</span>` : txt;
+  }}
+  function buildTimeAlertBadges(w, t) {{
+    const badges = [];
+    const coHhmm = w.checkout_time || "10:00";
+    if (coHhmm > "10:00") {{
+      badges.push(`<span class="win-badge time-alert">${{t.lateCheckOutBadge(formatCleanTime(coHhmm, "10:00"))}}</span>`);
+    }} else if (coHhmm < "10:00") {{
+      badges.push(`<span class="win-badge time-alert">${{t.earlyCheckOutBadge(formatCleanTime(coHhmm, "10:00"))}}</span>`);
+    }}
+    if (w.next_checkin_date) {{
+      const ciHhmm = w.next_checkin_time || "16:00";
+      if (ciHhmm < "16:00") {{
+        badges.push(`<span class="win-badge time-alert">${{t.earlyCheckInBadge(formatCleanTime(ciHhmm, "16:00"))}}</span>`);
+      }} else if (ciHhmm > "16:00") {{
+        badges.push(`<span class="win-badge time-alert">${{t.lateCheckInBadge(formatCleanTime(ciHhmm, "16:00"))}}</span>`);
+      }}
+    }}
+    return badges.join("");
+  }}
   function renderWindowsList() {{
     const t = I18N[currentLang];
     const container = document.getElementById("windowsList");
@@ -2074,34 +2196,43 @@ class CleanerCalendarBuilder:
       const actionBtn = canToggle
         ? `<button type="button" class="win-action-btn${{isCleaned ? " undo" : ""}}" onclick="toggleCleaned('${{w.checkout_date}}', this)">${{isCleaned ? t.undoCleanedBtn : t.markCleanedBtn}}</button>`
         : "";
+      const coHhmm = w.checkout_time || "10:00";
+      const ciHhmm = w.next_checkin_time || "16:00";
+      const coTimeHtml = formatTimeHtml(coHhmm, "10:00");
+      const ciTimeHtml = formatTimeHtml(ciHhmm, "16:00");
+      const ciTimeText = formatCleanTime(ciHhmm, "16:00");
+      const timeAlertsHtml = isCleaned ? "" : buildTimeAlertBadges(w, t);
+      const sameDayRangeHtml = (coHhmm !== "10:00" || ciHhmm !== "16:00")
+        ? `${{coTimeHtml}} &ndash; ${{ciTimeHtml}}`
+        : `<strong>${{formatCleanTime(coHhmm, "10:00")}} &ndash; ${{ciTimeText}}</strong>`;
 
       if (isCleaned) {{
         const detailsHtml = w.type === "SAME_DAY"
-          ? `<strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} <strong>10 am &ndash; 4 pm</strong>`
+          ? `<strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} ${{sameDayRangeHtml}}`
           : (w.type === "WINDOW"
-            ? `<strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm`
-            : `<strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; ${{t.openAfterward}}`);
-        const metaHtml = w.next_checkin_date ? t.cleanedBeforeMeta(formatShortDate(w.next_checkin_date)) : t.cleanedMeta;
+            ? `<strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTimeFor(coHhmm)}} ${{coTimeHtml}} &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTimeFor(ciHhmm)}} ${{ciTimeHtml}}`
+            : `<strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTimeFor(coHhmm)}} ${{coTimeHtml}} &rarr; ${{t.openAfterward}}`);
+        const metaHtml = w.next_checkin_date ? t.cleanedBeforeMeta(formatShortDate(w.next_checkin_date), ciTimeText, ciHhmm) : t.cleanedMeta;
         return `<div class="window-row cleaned"><span class="win-badge cleaned">${{t.cleanedBadge}}</span><div class="win-details">${{detailsHtml}}</div><div class="win-right"><span class="win-meta">${{metaHtml}}</span>${{actionBtn}}</div></div>`;
       }}
 
       if (w.type === "SAME_DAY") {{
         const badge = (w.checkout_date === todayStr) ? t.sameDayTodayBadge : t.sameDayBadge;
-        const meta = (w.checkout_date === todayStr) ? t.dueTodayMeta : t.sameDayMeta;
-        return `<div class="window-row urgent"><span class="win-badge urgent">${{badge}}</span><div class="win-details"><strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} <strong>10 am &ndash; 4 pm</strong></div><div class="win-right"><span class="win-meta">${{meta}}</span>${{actionBtn}}</div></div>`;
+        const meta = (w.checkout_date === todayStr) ? t.dueTodayMeta(ciTimeText, ciHhmm) : t.sameDayMeta(ciTimeText, ciHhmm);
+        return `<div class="window-row urgent"><div class="win-badges"><span class="win-badge urgent">${{badge}}</span>${{timeAlertsHtml}}</div><div class="win-details"><strong>${{formatShortDate(w.checkout_date)}}</strong> &mdash; ${{t.sameDayClean}} ${{sameDayRangeHtml}}</div><div class="win-right"><span class="win-meta">${{meta}}</span>${{actionBtn}}</div></div>`;
       }} else if (w.type === "WINDOW") {{
         if (w.next_checkin_date === todayStr) {{
-          return `<div class="window-row urgent"><span class="win-badge urgent">${{t.dueTodayBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><div class="win-right"><span class="win-meta">${{t.dueTodayMeta}}</span>${{actionBtn}}</div></div>`;
+          return `<div class="window-row urgent"><div class="win-badges"><span class="win-badge urgent">${{t.dueTodayBadge}}</span>${{timeAlertsHtml}}</div><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTimeFor(coHhmm)}} ${{coTimeHtml}} &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTimeFor(ciHhmm)}} ${{ciTimeHtml}}</div><div class="win-right"><span class="win-meta">${{t.dueTodayMeta(ciTimeText, ciHhmm)}}</span>${{actionBtn}}</div></div>`;
         }} else if (w.checkout_date <= todayStr && todayStr < w.next_checkin_date) {{
-          return `<div class="window-row ready"><span class="win-badge ready">${{t.readyToCleanBadge}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><div class="win-right"><span class="win-meta">${{t.cleanByMeta(formatShortDate(w.next_checkin_date))}}</span>${{actionBtn}}</div></div>`;
+          return `<div class="window-row ready"><div class="win-badges"><span class="win-badge ready">${{t.readyToCleanBadge}}</span>${{timeAlertsHtml}}</div><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTimeFor(coHhmm)}} ${{coTimeHtml}} &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTimeFor(ciHhmm)}} ${{ciTimeHtml}}</div><div class="win-right"><span class="win-meta">${{t.cleanByMeta(formatShortDate(w.next_checkin_date), ciTimeText, ciHhmm)}}</span>${{actionBtn}}</div></div>`;
         }}
-        return `<div class="window-row"><span class="win-badge normal">${{t.dayWindowBadge(w.gap_days)}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTime}} 4 pm</div><div class="win-right"><span class="win-meta">${{t.daysAvailableMeta(w.gap_days)}}</span>${{actionBtn}}</div></div>`;
+        return `<div class="window-row"><div class="win-badges"><span class="win-badge normal">${{t.dayWindowBadge(w.gap_days)}}</span>${{timeAlertsHtml}}</div><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTimeFor(coHhmm)}} ${{coTimeHtml}} &rarr; <strong>${{t.checkInLabel}}</strong> ${{formatShortDate(w.next_checkin_date)}} ${{t.atTimeFor(ciHhmm)}} ${{ciTimeHtml}}</div><div class="win-right"><span class="win-meta">${{t.daysAvailableMeta(w.gap_days)}}</span>${{actionBtn}}</div></div>`;
       }} else {{
         const isReady = w.checkout_date <= todayStr;
         const rowCls = isReady ? "window-row ready" : "window-row";
         const badgeCls = isReady ? "win-badge ready" : "win-badge normal";
         const badgeTxt = isReady ? t.readyToCleanBadge : t.openWindowBadge;
-        return `<div class="${{rowCls}}"><span class="${{badgeCls}}">${{badgeTxt}}</span><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTime}} 10 am &rarr; ${{t.openAfterward}}</div><div class="win-right"><span class="win-meta">${{t.flexibleClean}}</span>${{actionBtn}}</div></div>`;
+        return `<div class="${{rowCls}}"><div class="win-badges"><span class="${{badgeCls}}">${{badgeTxt}}</span>${{timeAlertsHtml}}</div><div class="win-details"><strong>${{t.checkOutLabel}}</strong> ${{formatShortDate(w.checkout_date)}} ${{t.atTimeFor(coHhmm)}} ${{coTimeHtml}} &rarr; ${{t.openAfterward}}</div><div class="win-right"><span class="win-meta">${{t.flexibleClean}}</span>${{actionBtn}}</div></div>`;
       }}
     }}).join("");
   }}
@@ -2178,7 +2309,7 @@ class CleanerCalendarBuilder:
       localStorage.removeItem("mc_admin_pass");
       localStorage.removeItem("mc_admin_pat");
     }} catch (e) {{}}
-    window.location.href = "direct_bookings.html";
+    window.location.href = "direct_reservations.html";
   }}
   try {{
     const isStandalone = (window.self === window.top);
@@ -2196,10 +2327,10 @@ class CleanerCalendarBuilder:
 
 
 # ---------------------------------------------------------------------------
-# 5. All Bookings Overview Dashboard Builder (all_bookings.html)
+# 5. Reservations Overview Dashboard Builder (reservations.html)
 # ---------------------------------------------------------------------------
 class AllBookingsCalendarBuilder:
-    def __init__(self, title: str = "Bookings | Mammoth Charm"):
+    def __init__(self, title: str = "Reservations | Mammoth Charm"):
         self.title = title
 
     def _normalize_stays(self, event_blocks: List[Dict[str, str]]) -> List[Dict[str, Any]]:
@@ -2223,11 +2354,11 @@ class AllBookingsCalendarBuilder:
             if low_type in ("owner", "owner stay") or "owner" in low_label:
                 category = "owner"
                 type_label = "Owner"
-                label = "Owner Stay"
-            elif low_type in ("direct", "direct booking", "guest stay"):
+                label = "Owner Reservation"
+            elif low_type in ("direct", "direct booking", "direct reservation", "guest stay"):
                 category = "direct"
                 type_label = "Direct"
-                label = "Direct Booking"
+                label = "Direct Reservation"
             elif low_type == "vrbo" or "vrbo" in low_label:
                 category = "vrbo"
                 type_label = "Vrbo"
@@ -2243,6 +2374,8 @@ class AllBookingsCalendarBuilder:
                 "end": e_str,
                 "orig_start": b.get("orig_start", s_str),
                 "orig_end": b.get("orig_end", e_str),
+                "checkin_time": b.get("checkin_time", DEFAULT_CHECKIN_TIME),
+                "checkout_time": b.get("checkout_time", DEFAULT_CHECKOUT_TIME),
                 "nights": (e_date - s_date).days,
                 "label": label,
                 "category": category,
@@ -2315,6 +2448,7 @@ class AllBookingsCalendarBuilder:
   .filter-pill.active[data-filter="direct"] {{ background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }}
   .filter-pill.active[data-filter="airbnb"] {{ background: var(--text-airbnb); border-color: var(--text-airbnb); color: #ffffff; }}
   .filter-pill.active[data-filter="vrbo"] {{ background: var(--text-vrbo); border-color: var(--text-vrbo); color: #ffffff; }}
+  .filter-pill.active[data-filter="modified"] {{ background: #d97706; border-color: #d97706; color: #ffffff; }}
 
   .past-toggle {{ display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--slate-700); cursor: pointer; user-select: none; }}
   .past-toggle input {{ width: 15px; height: 15px; accent-color: var(--cyan-600); cursor: pointer; }}
@@ -2345,6 +2479,7 @@ class AllBookingsCalendarBuilder:
   .stay-details {{ display: flex; flex-direction: column; gap: 2px; }}
   .stay-name {{ font-size: 0.9rem; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
   .stay-dates {{ font-size: 0.82rem; font-weight: 600; color: var(--slate-700); }}
+  .stay-mod-note {{ font-size: 0.74rem; font-weight: 700; color: #b45309; }}
   .stay-right {{ display: flex; align-items: center; gap: 10px; white-space: nowrap; }}
   .nights-pill {{ font-size: 0.76rem; font-weight: 800; color: var(--slate-700); background: #ffffff; border: 1px solid #cbd5e1; padding: 4px 9px; border-radius: 999px; }}
   .jump-hint {{ font-size: 0.75rem; font-weight: 700; color: var(--cyan-600); }}
@@ -2385,10 +2520,10 @@ class AllBookingsCalendarBuilder:
   .holiday-item {{ display: flex; align-items: center; gap: 6px; font-weight: 500; }}
 
   @media (max-width: 650px) {{
-    .admin-header {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .admin-header {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }}
     .brand-title {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
-    .header-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
-    .btn-outline {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
+    .header-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }}
+    .btn-outline {{ padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }}
     .page-banner-title {{ font-size: 1.35rem; }}
     .page-banner-sub {{ font-size: 0.84rem; }}
     .summary-header {{ padding: 10px 12px; }}
@@ -2417,8 +2552,8 @@ class AllBookingsCalendarBuilder:
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
   @media (max-width: 380px) {{
-    .header-actions {{ gap: 4px; }}
-    .btn-outline {{ padding: 5px 6px; font-size: 0.68rem; }}
+    .header-actions {{ gap: 3px; }}
+    .btn-outline {{ padding: 5px 5px; font-size: 0.64rem; }}
   }}
 </style>
 </head>
@@ -2427,8 +2562,8 @@ class AllBookingsCalendarBuilder:
   <header class="admin-header">
     <div class="brand-title">MAMMOTH CHARM</div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline">Admin</a>
-      <a href="all_bookings.html" class="btn-outline active">Bookings</a>
+      <a href="direct_reservations.html" class="btn-outline">Admin</a>
+      <a href="reservations.html" class="btn-outline active">Reservations</a>
       <a href="pricing.html" class="btn-outline">Pricing</a>
       <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
       <button type="button" class="btn-outline" onclick="signOut()">Sign Out</button>
@@ -2437,33 +2572,34 @@ class AllBookingsCalendarBuilder:
 
   <div class="auth-lock-card" id="authLockCard">
     <h1 class="auth-lock-title">Sign In Required</h1>
-    <p class="auth-lock-sub">Guest names and booking details are kept private. Sign in once with your GitHub token on the Admin page to unlock Bookings on this device.</p>
-    <a href="direct_bookings.html" class="auth-lock-btn">Go to Admin Sign In</a>
+    <p class="auth-lock-sub">Guest names and reservation details are kept private. Sign in once with your GitHub token on the Admin page to unlock Reservations on this device.</p>
+    <a href="direct_reservations.html" class="auth-lock-btn">Go to Admin Sign In</a>
   </div>
 
   <div class="dashboard-wrap" id="bookingsWrap" style="display: none;">
 
     <div class="page-banner">
-      <h1 class="page-banner-title">BOOKINGS</h1>
+      <h1 class="page-banner-title">RESERVATIONS</h1>
       <p class="page-banner-sub">Owner, Direct, Airbnb &amp; Vrbo Calendar</p>
     </div>
 
     <div class="summary-card">
       <div class="summary-header">
-        <h2 class="summary-title" id="summaryHeading">Upcoming Stays</h2>
-        <span class="summary-totals" id="summaryTotals">0 Stays &middot; 0 Nights</span>
+        <h2 class="summary-title" id="summaryHeading">Upcoming Reservations</h2>
+        <span class="summary-totals" id="summaryTotals">0 Reservations &middot; 0 Nights</span>
       </div>
       <div class="filter-bar">
-        <div class="filter-pills" role="group" aria-label="Filter bookings by type">
+        <div class="filter-pills" role="group" aria-label="Filter reservations by type">
           <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true" onclick="toggleFilter('all')">All</button>
           <button type="button" class="filter-pill" data-filter="owner" aria-pressed="false" onclick="toggleFilter('owner')">Owner</button>
           <button type="button" class="filter-pill" data-filter="direct" aria-pressed="false" onclick="toggleFilter('direct')">Direct</button>
           <button type="button" class="filter-pill" data-filter="airbnb" aria-pressed="false" onclick="toggleFilter('airbnb')">Airbnb</button>
           <button type="button" class="filter-pill" data-filter="vrbo" aria-pressed="false" onclick="toggleFilter('vrbo')">Vrbo</button>
+          <button type="button" class="filter-pill" data-filter="modified" aria-pressed="false" onclick="toggleFilter('modified')">Modified</button>
         </div>
         <label class="past-toggle">
           <input type="checkbox" id="showPastToggle" onchange="togglePastStays()">
-          Show Past Stays
+          Show Past Reservations
         </label>
       </div>
       <div class="stays-list" id="staysList"></div>
@@ -2508,8 +2644,11 @@ class AllBookingsCalendarBuilder:
   const todayStr = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-${{String(now.getDate()).padStart(2, '0')}}`;
   let current = new Date(now.getFullYear(), now.getMonth(), 1);
   const ALL_CATEGORIES = ["owner", "direct", "airbnb", "vrbo"];
-  const selectedFilters = new Set(); // empty = All
+  const selectedFilters = new Set(); // source categories; empty = all sources
+  let filterModified = false;
   let showPast = false;
+  const STD_CHECKIN = "16:00";
+  const STD_CHECKOUT = "10:00";
 
   function getAdminPat() {{
     try {{ return localStorage.getItem("mc_admin_pat") || ""; }} catch (e) {{ return ""; }}
@@ -2541,23 +2680,29 @@ class AllBookingsCalendarBuilder:
         if (ov && ov.new_start && ov.new_end && ov.new_end > ov.new_start) {{
           const origS = ov.orig_start || s.orig_start || s.start;
           const origE = ov.orig_end || s.orig_end || s.end;
-          if (s.start !== ov.new_start || s.end !== ov.new_end || !s.modified) {{
+          const nextCi = ov.checkin_time || STD_CHECKIN;
+          const nextCo = ov.checkout_time || STD_CHECKOUT;
+          if (s.start !== ov.new_start || s.end !== ov.new_end || s.checkin_time !== nextCi || s.checkout_time !== nextCo || !s.modified) {{
+            if (s.start !== ov.new_start || s.end !== ov.new_end) datesChanged = true;
             s.orig_start = origS;
             s.orig_end = origE;
             s.start = ov.new_start;
             s.end = ov.new_end;
+            s.checkin_time = nextCi;
+            s.checkout_time = nextCo;
             s.nights = Math.round((parseLocal(s.end) - parseLocal(s.start)) / 86400000);
             s.modified = true;
             changed = true;
-            datesChanged = true;
           }}
         }} else if (s.modified && s.orig_start && s.orig_end) {{
+          if (s.start !== s.orig_start || s.end !== s.orig_end) datesChanged = true;
           s.start = s.orig_start;
           s.end = s.orig_end;
+          s.checkin_time = STD_CHECKIN;
+          s.checkout_time = STD_CHECKOUT;
           s.nights = Math.round((parseLocal(s.end) - parseLocal(s.start)) / 86400000);
           s.modified = false;
           changed = true;
-          datesChanged = true;
         }}
       }});
     }}
@@ -2634,15 +2779,37 @@ class AllBookingsCalendarBuilder:
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }}
 
-  function isCategoryActive(cat) {{
-    return selectedFilters.size === 0 || selectedFilters.has(cat);
+  function formatTime12(hhmm) {{
+    if (!hhmm) return "";
+    const parts = String(hhmm).split(":");
+    const h24 = parseInt(parts[0], 10);
+    const mm = parseInt(parts[1] || "0", 10);
+    if (isNaN(h24)) return hhmm;
+    const suffix = h24 >= 12 ? "pm" : "am";
+    const h12 = (h24 % 12) === 0 ? 12 : (h24 % 12);
+    return mm === 0 ? `${{h12}} ${{suffix}}` : `${{h12}}:${{String(mm).padStart(2, "0")}} ${{suffix}}`;
+  }}
+  function describeModifications(s) {{
+    const parts = [];
+    if (s.orig_start && s.start !== s.orig_start) parts.push("Check-In Date");
+    if (s.checkin_time && s.checkin_time !== STD_CHECKIN) parts.push(`Check-In Time (${{formatTime12(s.checkin_time)}})`);
+    if (s.orig_end && s.end !== s.orig_end) parts.push("Check-Out Date");
+    if (s.checkout_time && s.checkout_time !== STD_CHECKOUT) parts.push(`Check-Out Time (${{formatTime12(s.checkout_time)}})`);
+    return parts.join(" · ");
+  }}
+
+  function isStayActive(stay) {{
+    if (!stay) return false;
+    const catOk = selectedFilters.size === 0 || selectedFilters.has(stay.category);
+    const modOk = !filterModified || Boolean(stay.modified);
+    return catOk && modOk;
   }}
 
   function syncFilterButtons() {{
-    const isAll = selectedFilters.size === 0;
+    const isAll = selectedFilters.size === 0 && !filterModified;
     document.querySelectorAll(".filter-pill").forEach(btn => {{
       const key = btn.getAttribute("data-filter");
-      const active = key === "all" ? isAll : selectedFilters.has(key);
+      const active = key === "all" ? isAll : (key === "modified" ? filterModified : selectedFilters.has(key));
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }});
@@ -2651,6 +2818,9 @@ class AllBookingsCalendarBuilder:
   function toggleFilter(filter) {{
     if (filter === "all") {{
       selectedFilters.clear();
+      filterModified = false;
+    }} else if (filter === "modified") {{
+      filterModified = !filterModified;
     }} else {{
       if (selectedFilters.has(filter)) {{
         selectedFilters.delete(filter);
@@ -2678,14 +2848,18 @@ class AllBookingsCalendarBuilder:
   }}
 
   function updateFilterCounts(baseStays) {{
-    const counts = {{ all: baseStays.length, owner: 0, direct: 0, airbnb: 0, vrbo: 0 }};
-    baseStays.forEach(s => {{ if (counts[s.category] !== undefined) counts[s.category]++; }});
+    const counts = {{ all: baseStays.length, owner: 0, direct: 0, airbnb: 0, vrbo: 0, modified: 0 }};
+    baseStays.forEach(s => {{
+      if (counts[s.category] !== undefined) counts[s.category]++;
+      if (s.modified) counts.modified++;
+    }});
     const labels = {{
       all: "All",
       owner: "Owner",
       direct: "Direct",
       airbnb: "Airbnb",
-      vrbo: "Vrbo"
+      vrbo: "Vrbo",
+      modified: "Modified"
     }};
     document.querySelectorAll(".filter-pill").forEach(btn => {{
       const key = btn.getAttribute("data-filter");
@@ -2697,15 +2871,15 @@ class AllBookingsCalendarBuilder:
     const baseStays = showPast ? allStays : allStays.filter(s => s.end >= todayStr);
     updateFilterCounts(baseStays);
 
-    const filtered = selectedFilters.size === 0 ? baseStays : baseStays.filter(s => selectedFilters.has(s.category));
+    const filtered = baseStays.filter(s => isStayActive(s));
     const totalNights = filtered.reduce((sum, s) => sum + (s.nights || 0), 0);
 
-    document.getElementById("summaryHeading").innerText = showPast ? "All Stays (Including Past)" : "Upcoming Stays";
-    document.getElementById("summaryTotals").innerText = `${{filtered.length}} ${{filtered.length === 1 ? "Stay" : "Stays"}} · ${{totalNights}} ${{totalNights === 1 ? "Night" : "Nights"}}`;
+    document.getElementById("summaryHeading").innerText = showPast ? "All Reservations (Including Past)" : "Upcoming Reservations";
+    document.getElementById("summaryTotals").innerText = `${{filtered.length}} ${{filtered.length === 1 ? "Reservation" : "Reservations"}} · ${{totalNights}} ${{totalNights === 1 ? "Night" : "Nights"}}`;
 
     const listEl = document.getElementById("staysList");
     if (filtered.length === 0) {{
-      listEl.innerHTML = `<div style="color:var(--slate-500); font-size:0.88rem; padding:8px 4px; font-weight:600;">No matching stays found.</div>`;
+      listEl.innerHTML = `<div style="color:var(--slate-500); font-size:0.88rem; padding:8px 4px; font-weight:600;">No matching reservations found.</div>`;
       return;
     }}
 
@@ -2718,8 +2892,12 @@ class AllBookingsCalendarBuilder:
       const codeHtml = s.url && s.code
         ? `<a href="${{escapeHtml(s.url)}}" target="_blank" rel="noopener noreferrer" class="res-code-link" onclick="event.stopPropagation()" title="Open reservation in ${{escapeHtml(s.typeLabel)}}">${{escapeHtml(s.code)}} &nearr;</a>`
         : (s.code ? `<span class="res-code-pill">${{escapeHtml(s.code)}}</span>` : "");
+      const modSummary = s.modified ? describeModifications(s) : "";
       const modHtml = (s.modified && s.res_key)
-        ? `<a href="direct_bookings.html?modify=${{encodeURIComponent(s.res_key)}}" class="mod-pill-link" onclick="event.stopPropagation()" title="View or edit modification in Admin">Modified</a>`
+        ? `<a href="direct_reservations.html?modify=${{encodeURIComponent(s.res_key)}}" class="mod-pill-link" onclick="event.stopPropagation()" title="${{escapeHtml(modSummary ? "Modified: " + modSummary + " — click to edit in Admin" : "View or edit modification in Admin")}}">Modified</a>`
+        : "";
+      const modNoteHtml = modSummary
+        ? `<div class="stay-mod-note">Modified: ${{escapeHtml(modSummary)}}</div>`
         : "";
       return `
         <div class="stay-row${{isPast ? " past" : ""}}" onclick="jumpToMonth('${{s.start}}')" title="Jump calendar to ${{formatReadableDate(s.start)}}">
@@ -2728,6 +2906,7 @@ class AllBookingsCalendarBuilder:
             <div class="stay-details">
               <div class="stay-name">${{escapeHtml(s.label)}} ${{codeHtml}} ${{modHtml}} ${{statusChip}}</div>
               <div class="stay-dates">Check-In: ${{formatReadableDate(s.start)}} &rarr; Check-Out: ${{formatReadableDate(s.end)}}</div>
+              ${{modNoteHtml}}
             </div>
           </div>
           <div class="stay-right">
@@ -2768,7 +2947,7 @@ class AllBookingsCalendarBuilder:
 
   function colorForStay(stay) {{
     if (!stay) return CAT_COLORS.open;
-    if (!isCategoryActive(stay.category)) return CAT_COLORS.muted;
+    if (!isStayActive(stay)) return CAT_COLORS.muted;
     return CAT_COLORS[stay.category] || CAT_COLORS.muted;
   }}
 
@@ -2826,7 +3005,7 @@ class AllBookingsCalendarBuilder:
       let tagHtml = "";
       const tagStay = slot.checkInStay || (d === 1 && slot.pm ? slot.pm : null);
       if (tagStay) {{
-        const isMuted = !isCategoryActive(tagStay.category);
+        const isMuted = !isStayActive(tagStay);
         tagHtml = `<div class="day-tag${{isMuted ? " muted" : ""}}">${{escapeHtml(tagStay.label)}}</div>`;
       }}
 
@@ -2865,7 +3044,7 @@ class AllBookingsCalendarBuilder:
       localStorage.removeItem("mc_admin_pass");
       localStorage.removeItem("mc_admin_pat");
     }} catch (e) {{}}
-    window.location.href = "direct_bookings.html";
+    window.location.href = "direct_reservations.html";
   }}
   function renderAll() {{
     renderSummary();
@@ -3042,6 +3221,32 @@ class CombinedPricingCalendarBuilder:
   .rate-box.direct .rate-box-total {{ color: var(--text-direct); }}
   .rate-box.standard .rate-box-total {{ color: var(--text-standard); }}
   .rate-box-sub {{ font-size: 0.74rem; font-weight: 600; color: #475569; }}
+  .rate-box-actions {{ display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }}
+  .rate-act-btn {{ background: #ffffff; border: 1px solid #cbd5e1; color: var(--slate-800); border-radius: 5px; padding: 4px 9px; font-size: 0.72rem; font-weight: 800; cursor: pointer; transition: all 0.15s; white-space: nowrap; }}
+  .rate-act-btn:hover {{ border-color: var(--slate-900); color: var(--slate-900); }}
+  .rate-box.custom .rate-act-btn.email-btn {{ border-color: #a78bfa; color: var(--text-custom); }}
+  .rate-box.custom .rate-act-btn.email-btn:hover {{ background: var(--text-custom); border-color: var(--text-custom); color: #ffffff; }}
+  .rate-box.direct .rate-act-btn.email-btn {{ border-color: #4ade80; color: var(--text-direct); }}
+  .rate-box.direct .rate-act-btn.email-btn:hover {{ background: var(--text-direct); border-color: var(--text-direct); color: #ffffff; }}
+  .admin-only-btn {{ display: none; }}
+  .email-quote-panel {{ display: none; margin-top: 12px; padding: 14px; background: #ffffff; border: 1.5px solid var(--cyan-500); border-radius: 8px; flex-direction: column; gap: 10px; }}
+  .email-panel-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }}
+  .email-panel-title {{ font-size: 0.88rem; font-weight: 800; color: var(--slate-900); }}
+  .email-panel-close {{ background: transparent; border: none; color: var(--slate-500); font-size: 1rem; font-weight: 800; cursor: pointer; padding: 2px 6px; }}
+  .email-panel-close:hover {{ color: var(--slate-900); }}
+  .email-setup-box {{ display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 10px 12px; font-size: 0.78rem; color: #92400e; }}
+  .email-setup-row {{ display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }}
+  .email-form-grid {{ display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }}
+  .email-input {{ width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; color: var(--slate-900); font-family: inherit; }}
+  .email-input:focus {{ outline: 2px solid var(--cyan-500); border-color: transparent; }}
+  .email-actions {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }}
+  .btn-send-email {{ background: var(--cyan-500); color: var(--slate-900); border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; cursor: pointer; white-space: nowrap; }}
+  .btn-send-email:hover:not(:disabled) {{ background: var(--cyan-600); }}
+  .btn-send-email:disabled {{ opacity: 0.55; cursor: not-allowed; }}
+  .email-url-toggle {{ background: transparent; border: none; color: var(--slate-500); font-size: 0.72rem; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }}
+  .email-status {{ font-size: 0.8rem; font-weight: 700; display: none; }}
+  .email-status.ok {{ display: block; color: #166534; }}
+  .email-status.err {{ display: block; color: #dc2626; }}
   .quote-error {{ color: #be123c; font-size: 0.85rem; font-weight: 700; }}
 
   .monthly-holidays {{ background: #f8fafc; padding: 12px 18px; font-size: 0.85rem; color: #334155; border-top: 1px solid #cbd5e1; }}
@@ -3051,12 +3256,13 @@ class CombinedPricingCalendarBuilder:
 
   @media (max-width: 760px) {{
     .quote-compare {{ grid-template-columns: 1fr; }}
+    .email-form-grid {{ grid-template-columns: 1fr; }}
   }}
   @media (max-width: 650px) {{
-    .admin-header {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 10px; gap: 10px; }}
+    .admin-header {{ flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; gap: 10px; }}
     .brand-title {{ font-size: 1.05rem; justify-content: center; text-align: center; }}
-    .header-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 6px; }}
-    .btn-outline {{ padding: 6px 9px; font-size: 0.74rem; flex-shrink: 0; }}
+    .header-actions {{ width: 100%; justify-content: center; flex-wrap: nowrap; gap: 5px; }}
+    .btn-outline {{ padding: 6px 7px; font-size: 0.71rem; flex-shrink: 0; }}
     .page-banner-title {{ font-size: 1.35rem; }}
     .page-banner-sub {{ font-size: 0.84rem; }}
     .discount-bar {{ padding: 9px 12px; flex-wrap: nowrap; gap: 8px; }}
@@ -3093,8 +3299,8 @@ class CombinedPricingCalendarBuilder:
     .holiday-list {{ flex-direction: column; gap: 3px; }}
   }}
   @media (max-width: 380px) {{
-    .header-actions {{ gap: 4px; }}
-    .btn-outline {{ padding: 5px 6px; font-size: 0.68rem; }}
+    .header-actions {{ gap: 3px; }}
+    .btn-outline {{ padding: 5px 5px; font-size: 0.64rem; }}
   }}
 </style>
 </head>
@@ -3103,8 +3309,8 @@ class CombinedPricingCalendarBuilder:
   <header class="admin-header">
     <div class="brand-title">MAMMOTH CHARM</div>
     <div class="header-actions">
-      <a href="direct_bookings.html" class="btn-outline">Admin</a>
-      <a href="all_bookings.html" class="btn-outline">Bookings</a>
+      <a href="direct_reservations.html" class="btn-outline">Admin</a>
+      <a href="reservations.html" class="btn-outline">Reservations</a>
       <a href="pricing.html" class="btn-outline active">Pricing</a>
       <a href="calendar_cleaner.html" class="btn-outline">Cleaning</a>
       <button type="button" class="btn-outline" onclick="signOut()">Sign Out</button>
@@ -3178,6 +3384,10 @@ class CombinedPricingCalendarBuilder:
               </div>
               <span class="rate-box-total" id="customTotal">$0</span>
               <span class="rate-box-sub" id="customSub"></span>
+              <div class="rate-box-actions">
+                <button type="button" class="rate-act-btn" onclick="copyTextQuote('custom', this)" title="Copy plain-text quote for texting">Copy Quote</button>
+                <button type="button" class="rate-act-btn email-btn admin-only-btn" onclick="openEmailQuote('custom')" title="Send styled HTML quote email from Gmail">Email Quote</button>
+              </div>
             </div>
             <div class="rate-box direct">
               <div class="rate-box-top">
@@ -3186,6 +3396,10 @@ class CombinedPricingCalendarBuilder:
               </div>
               <span class="rate-box-total" id="directTotal">$0</span>
               <span class="rate-box-sub" id="directSub"></span>
+              <div class="rate-box-actions">
+                <button type="button" class="rate-act-btn" onclick="copyTextQuote('direct', this)" title="Copy plain-text quote for texting">Copy Quote</button>
+                <button type="button" class="rate-act-btn email-btn admin-only-btn" onclick="openEmailQuote('direct')" title="Send styled HTML quote email from Gmail">Email Quote</button>
+              </div>
             </div>
             <div class="rate-box standard">
               <div class="rate-box-top">
@@ -3193,6 +3407,31 @@ class CombinedPricingCalendarBuilder:
               </div>
               <span class="rate-box-total" id="stdTotal">$0</span>
               <span class="rate-box-sub" id="stdSub"></span>
+            </div>
+          </div>
+          <div class="email-quote-panel" id="emailQuotePanel">
+            <div class="email-panel-head">
+              <span class="email-panel-title" id="emailPanelTitle">Email Quote</span>
+              <button type="button" class="email-panel-close" onclick="closeEmailQuote()" aria-label="Close">&times;</button>
+            </div>
+            <div class="email-setup-box" id="emailSetupBox">
+              <div><strong>One-time setup:</strong> Paste your Google Apps Script Web App URL below to enable HTML quote emails from your Gmail.</div>
+              <div class="email-setup-row">
+                <input type="url" id="quoteEmailUrlInput" class="email-input" style="flex:1; min-width:220px;" placeholder="https://script.google.com/macros/s/.../exec">
+                <button type="button" class="btn-send-email" id="saveEmailUrlBtn" onclick="saveQuoteEmailUrl()">Save URL</button>
+              </div>
+            </div>
+            <div class="email-form-grid">
+              <input type="email" id="quoteRecipientEmail" class="email-input" placeholder="Guest Email Address *" required>
+              <input type="text" id="quoteRecipientName" class="email-input" placeholder="Guest First Name (optional)">
+            </div>
+            <textarea id="quotePersonalNote" class="email-input" rows="2" placeholder="Optional personal note (e.g., Welcome back! Happy to offer you a special return-guest rate.)"></textarea>
+            <div class="email-actions">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-send-email" id="sendEmailQuoteBtn" onclick="sendEmailQuote()">Send HTML Email</button>
+                <span id="emailQuoteStatus" class="email-status"></span>
+              </div>
+              <button type="button" class="email-url-toggle" onclick="toggleEmailUrlSetup()">Configure Gmail URL</button>
             </div>
           </div>
         </div>
@@ -3216,7 +3455,11 @@ class CombinedPricingCalendarBuilder:
   let activeDirectPct = {pct_num};
   let customPct = 25;
   let pricingSettingsSha = null;
+  let pricingSettingsObj = {{}};
+  let quoteEmailUrl = "";
   let pricingToastTimer = null;
+  let latestQuoteData = null;
+  let activeEmailTier = "custom";
 
   try {{
     const savedCustom = parseFloat(localStorage.getItem(CUSTOM_PCT_STORAGE_KEY));
@@ -3280,6 +3523,7 @@ class CombinedPricingCalendarBuilder:
     const pat = getAdminPat();
     if (!pat) return;
     document.getElementById("discountBar").style.display = "flex";
+    document.querySelectorAll(".admin-only-btn").forEach(el => {{ el.style.display = "inline-block"; }});
     try {{
       const url = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}?t=${{Date.now()}}`;
       const res = await fetch(url, {{
@@ -3287,6 +3531,7 @@ class CombinedPricingCalendarBuilder:
       }});
       if (res.status === 404) {{
         pricingSettingsSha = null;
+        pricingSettingsObj = {{}};
         return;
       }}
       if (res.ok) {{
@@ -3294,16 +3539,69 @@ class CombinedPricingCalendarBuilder:
         pricingSettingsSha = data.sha;
         const decoded = atob(data.content.replace(/\\n/g, ""));
         const parsed = JSON.parse(decoded || "{{}}");
-        if (parsed && typeof parsed.direct_discount_pct === "number" && parsed.direct_discount_pct >= 0 && parsed.direct_discount_pct <= 90) {{
-          savedDirectPct = parsed.direct_discount_pct;
-          activeDirectPct = savedDirectPct;
-          document.getElementById("directPctInput").value = savedDirectPct;
-          updateDiscountBarState();
-          renderCalendar();
-          if (checkInDate && checkOutDate) calculateQuote();
+        if (parsed && typeof parsed === "object") {{
+          pricingSettingsObj = parsed;
+          if (typeof parsed.quote_email_url === "string") {{
+            quoteEmailUrl = parsed.quote_email_url.trim();
+            const urlInp = document.getElementById("quoteEmailUrlInput");
+            if (urlInp) urlInp.value = quoteEmailUrl;
+          }}
+          if (typeof parsed.direct_discount_pct === "number" && parsed.direct_discount_pct >= 0 && parsed.direct_discount_pct <= 90) {{
+            savedDirectPct = parsed.direct_discount_pct;
+            activeDirectPct = savedDirectPct;
+            document.getElementById("directPctInput").value = savedDirectPct;
+            updateDiscountBarState();
+            renderCalendar();
+            if (checkInDate && checkOutDate) calculateQuote();
+          }}
         }}
       }}
     }} catch (e) {{}}
+  }}
+  async function savePricingSettingsPatch(patchObj, commitMsg) {{
+    const pat = getAdminPat();
+    if (!pat) throw new Error("Sign in via Admin first.");
+    const getUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}?t=${{Date.now()}}`;
+    const getRes = await fetch(getUrl, {{
+      headers: {{ "Authorization": `Bearer ${{pat}}`, "Accept": "application/vnd.github+json" }}
+    }});
+    let latestSha = pricingSettingsSha;
+    let baseObj = Object.assign({{}}, pricingSettingsObj);
+    if (getRes.status === 404) {{
+      latestSha = null;
+    }} else if (getRes.ok) {{
+      const data = await getRes.json();
+      latestSha = data.sha;
+      const decoded = atob(data.content.replace(/\\n/g, ""));
+      const parsed = JSON.parse(decoded || "{{}}");
+      if (parsed && typeof parsed === "object") baseObj = parsed;
+    }} else {{
+      throw new Error(`GitHub API error (${{getRes.status}}). Sign in again via Admin.`);
+    }}
+    const merged = Object.assign({{}}, baseObj, patchObj, {{ updated_at: new Date().toISOString() }});
+    const jsonStr = JSON.stringify(merged, null, 2) + "\\n";
+    const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+    const payload = {{ message: commitMsg, content: base64Content }};
+    if (latestSha) payload.sha = latestSha;
+
+    const putUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}`;
+    const putRes = await fetch(putUrl, {{
+      method: "PUT",
+      headers: {{
+        "Authorization": `Bearer ${{pat}}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      }},
+      body: JSON.stringify(payload)
+    }});
+    if (!putRes.ok) {{
+      const errData = await putRes.json().catch(() => ({{}}));
+      throw new Error(errData.message || `Failed to save settings (${{putRes.status}})`);
+    }}
+    const result = await putRes.json();
+    pricingSettingsSha = result.content.sha;
+    pricingSettingsObj = merged;
+    return merged;
   }}
   async function saveDirectDiscount() {{
     const pat = getAdminPat();
@@ -3319,57 +3617,167 @@ class CombinedPricingCalendarBuilder:
     btn.classList.add("saving");
     btn.innerText = "Saving...";
     try {{
-      const getUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}?t=${{Date.now()}}`;
-      const getRes = await fetch(getUrl, {{
-        headers: {{ "Authorization": `Bearer ${{pat}}`, "Accept": "application/vnd.github+json" }}
-      }});
-      let latestSha = pricingSettingsSha;
-      if (getRes.status === 404) {{
-        latestSha = null;
-      }} else if (getRes.ok) {{
-        const data = await getRes.json();
-        latestSha = data.sha;
-      }} else {{
-        throw new Error(`GitHub API error (${{getRes.status}}). Sign in again via Admin.`);
-      }}
-
-      const jsonStr = JSON.stringify({{ direct_discount_pct: newPct, updated_at: new Date().toISOString() }}, null, 2) + "\\n";
-      const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
-      const payload = {{
-        message: `Update Direct Rate discount to ${{formatPctLabel(newPct)}}% off`,
-        content: base64Content
-      }};
-      if (latestSha) payload.sha = latestSha;
-
-      const putUrl = `https://api.github.com/repos/${{GITHUB_OWNER}}/${{GITHUB_REPO}}/contents/${{PRICING_SETTINGS_PATH}}`;
-      const putRes = await fetch(putUrl, {{
-        method: "PUT",
-        headers: {{
-          "Authorization": `Bearer ${{pat}}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        }},
-        body: JSON.stringify(payload)
-      }});
-      if (!putRes.ok) {{
-        const errData = await putRes.json().catch(() => ({{}}));
-        throw new Error(errData.message || `Failed to save settings (${{putRes.status}})`);
-      }}
-      const result = await putRes.json();
-      pricingSettingsSha = result.content.sha;
+      await savePricingSettingsPatch({{ direct_discount_pct: newPct }}, `Update Direct Rate discount to ${{formatPctLabel(newPct)}}% off`);
       savedDirectPct = newPct;
       activeDirectPct = newPct;
       document.getElementById("directPctInput").value = newPct;
       updateDiscountBarState();
       renderCalendar();
       if (checkInDate && checkOutDate) calculateQuote();
-      showPricingToast(`Saved Direct Rate discount (${{formatPctLabel(newPct)}}% off)! GitHub Actions is rebuilding your GoDaddy Direct Rates calendar (~30-60 seconds).`, false);
+      showPricingToast(`Saved Direct Rate discount (${{formatPctLabel(newPct)}}% off)! Calendars will update within ~30–60 seconds.`, false);
     }} catch (err) {{
       showPricingToast("Error: " + err.message, true);
     }} finally {{
       btn.classList.remove("saving");
       btn.innerText = "Save";
       updateDiscountBarState();
+    }}
+  }}
+  function getTierQuote(tier) {{
+    if (!latestQuoteData) return null;
+    if (tier === "direct") {{
+      return {{
+        tier: "direct",
+        label: `Direct Rate (${{formatPctLabel(latestQuoteData.directPct)}}% Off)`,
+        discountPct: latestQuoteData.directPct,
+        nightly: latestQuoteData.directSubtotal,
+        total: latestQuoteData.directTotal,
+        savings: latestQuoteData.directSavings,
+        stdTotal: latestQuoteData.stdTotal,
+        stdNightly: latestQuoteData.stdSubtotal,
+        cleaningFee: CLEANING_FEE,
+        nights: latestQuoteData.nights,
+        checkInDisplay: latestQuoteData.checkInDisplay,
+        checkOutDisplay: latestQuoteData.checkOutDisplay
+      }};
+    }}
+    return {{
+      tier: "custom",
+      label: `Special Rate (${{formatPctLabel(latestQuoteData.customPct)}}% Off)`,
+      discountPct: latestQuoteData.customPct,
+      nightly: latestQuoteData.customSubtotal,
+      total: latestQuoteData.customTotal,
+      savings: latestQuoteData.customSavings,
+      stdTotal: latestQuoteData.stdTotal,
+      stdNightly: latestQuoteData.stdSubtotal,
+      cleaningFee: CLEANING_FEE,
+      nights: latestQuoteData.nights,
+      checkInDisplay: latestQuoteData.checkInDisplay,
+      checkOutDisplay: latestQuoteData.checkOutDisplay
+    }};
+  }}
+  function copyTextQuote(tier, btnEl) {{
+    const q = getTierQuote(tier);
+    if (!q) return;
+    const nightWord = q.nights === 1 ? "Night" : "Nights";
+    const lines = [
+      `Mammoth Charm Quote`,
+      `${{q.checkInDisplay}} – ${{q.checkOutDisplay}} (${{q.nights}} ${{nightWord}})`,
+      `${{q.label}}: $${{q.total.toLocaleString()}} total`,
+      `($${{q.nightly.toLocaleString()}} nightly + $${{q.cleaningFee}} cleaning fee)`
+    ];
+    if (q.savings > 0) {{
+      lines.push(`Saves $${{q.savings.toLocaleString()}} vs. Standard Rate ($${{q.stdTotal.toLocaleString()}})`);
+    }}
+    const text = lines.join("\\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {{
+      navigator.clipboard.writeText(text).then(() => {{
+        if (btnEl) {{
+          const orig = btnEl.innerText;
+          btnEl.innerText = "Copied \u2713";
+          setTimeout(() => {{ btnEl.innerText = orig; }}, 2000);
+        }}
+      }}).catch(() => showPricingToast("Could not access clipboard.", true));
+    }}
+  }}
+  function openEmailQuote(tier) {{
+    activeEmailTier = tier;
+    const q = getTierQuote(tier);
+    if (!q) return;
+    const panel = document.getElementById("emailQuotePanel");
+    document.getElementById("emailPanelTitle").innerText = `Email ${{q.label}} — $${{q.total.toLocaleString()}}`;
+    document.getElementById("emailQuoteStatus").className = "email-status";
+    document.getElementById("emailQuoteStatus").innerText = "";
+    document.getElementById("emailSetupBox").style.display = quoteEmailUrl ? "none" : "block";
+    panel.style.display = "flex";
+    panel.scrollIntoView({{ behavior: "smooth", block: "nearest" }});
+  }}
+  function closeEmailQuote() {{
+    document.getElementById("emailQuotePanel").style.display = "none";
+  }}
+  function toggleEmailUrlSetup() {{
+    const box = document.getElementById("emailSetupBox");
+    box.style.display = (box.style.display === "block") ? "none" : "block";
+  }}
+  async function saveQuoteEmailUrl() {{
+    const inp = document.getElementById("quoteEmailUrlInput");
+    const val = (inp ? inp.value : "").trim();
+    if (!val || !val.startsWith("https://script.google.com/")) {{
+      showPricingToast("Please enter a valid Google Apps Script Web App URL (https://script.google.com/...).", true);
+      return;
+    }}
+    const btn = document.getElementById("saveEmailUrlBtn");
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+    try {{
+      await savePricingSettingsPatch({{ quote_email_url: val }}, "Save Gmail quote email Web App URL");
+      quoteEmailUrl = val;
+      document.getElementById("emailSetupBox").style.display = "none";
+      showPricingToast("Saved Gmail Web App URL! You can now send HTML quote emails.", false);
+    }} catch (err) {{
+      showPricingToast("Error saving URL: " + err.message, true);
+    }} finally {{
+      btn.disabled = false;
+      btn.innerText = "Save URL";
+    }}
+  }}
+  async function sendEmailQuote() {{
+    const pat = getAdminPat();
+    const statusEl = document.getElementById("emailQuoteStatus");
+    const btn = document.getElementById("sendEmailQuoteBtn");
+    const q = getTierQuote(activeEmailTier);
+    const to = (document.getElementById("quoteRecipientEmail").value || "").trim();
+    const guestName = (document.getElementById("quoteRecipientName").value || "").trim();
+    const note = (document.getElementById("quotePersonalNote").value || "").trim();
+
+    if (!quoteEmailUrl) {{
+      document.getElementById("emailSetupBox").style.display = "block";
+      statusEl.className = "email-status err";
+      statusEl.innerText = "Paste and save your Google Apps Script Web App URL first.";
+      return;
+    }}
+    if (!to || !to.includes("@")) {{
+      statusEl.className = "email-status err";
+      statusEl.innerText = "Enter a valid guest email address.";
+      return;
+    }}
+    if (!q || !pat) return;
+
+    btn.disabled = true;
+    btn.innerText = "Sending...";
+    statusEl.className = "email-status";
+    statusEl.innerText = "";
+
+    try {{
+      const res = await fetch(quoteEmailUrl, {{
+        method: "POST",
+        body: JSON.stringify({{ pat, to, guestName, note, quote: q }})
+      }});
+      const data = await res.json().catch(() => ({{}}));
+      if (!res.ok || !data.ok) {{
+        throw new Error(data.error || `Failed to send email (${{res.status}})`);
+      }}
+      statusEl.className = "email-status ok";
+      statusEl.innerText = `Sent to ${{to}} \u2713`;
+      document.getElementById("quoteRecipientEmail").value = "";
+      document.getElementById("quoteRecipientName").value = "";
+      document.getElementById("quotePersonalNote").value = "";
+    }} catch (err) {{
+      statusEl.className = "email-status err";
+      statusEl.innerText = "Error: " + err.message;
+    }} finally {{
+      btn.disabled = false;
+      btn.innerText = "Send HTML Email";
     }}
   }}
   function handleCustomPctChange() {{
@@ -3461,6 +3869,8 @@ class CombinedPricingCalendarBuilder:
     document.getElementById("promptText").innerText = "Click an available Check-In and Check-Out date to compare rates.";
     document.getElementById("clearBtn").style.display = "none";
     document.getElementById("quoteCard").style.display = "none";
+    closeEmailQuote();
+    latestQuoteData = null;
     renderCalendar();
   }}
   function calculateQuote() {{
@@ -3530,6 +3940,26 @@ class CombinedPricingCalendarBuilder:
 
     document.getElementById("stdTotal").innerText = `$${{stdTotal.toLocaleString()}}`;
     document.getElementById("stdSub").innerText = `$${{stdSubtotal.toLocaleString()}} nightly + $${{CLEANING_FEE}} clean`;
+
+    latestQuoteData = {{
+      nights,
+      checkInDisplay: formatDisplayDate(checkInDate),
+      checkOutDisplay: formatDisplayDate(checkOutDate),
+      customPct,
+      directPct: activeDirectPct,
+      customSubtotal,
+      customTotal,
+      customSavings,
+      directSubtotal,
+      directTotal,
+      directSavings,
+      stdSubtotal,
+      stdTotal
+    }};
+    if (document.getElementById("emailQuotePanel").style.display === "flex") {{
+      const q = getTierQuote(activeEmailTier);
+      if (q) document.getElementById("emailPanelTitle").innerText = `Email ${{q.label}} — $${{q.total.toLocaleString()}}`;
+    }}
   }}
   function renderCalendar() {{
     const year = current.getFullYear(), month = current.getMonth();
@@ -3631,7 +4061,7 @@ class CombinedPricingCalendarBuilder:
       localStorage.removeItem("mc_admin_pass");
       localStorage.removeItem("mc_admin_pat");
     }} catch (e) {{}}
-    window.location.href = "direct_bookings.html";
+    window.location.href = "direct_reservations.html";
   }}
   updateDiscountBarState();
   renderCalendar();
@@ -3669,6 +4099,8 @@ def main():
         vrbo_fetch_ok=vrbo_extractor.last_fetch_ok,
         overrides_filepath=RESERVATION_OVERRIDES_FILE,
     )
+
+    save_ical_links(AIRBNB_ICAL_URL, VRBO_ICAL_URL, ICAL_LINKS_FILE)
 
     save_reservations_snapshot(
         raw_manual_blocks,
@@ -3724,15 +4156,15 @@ def main():
     with open(OUTPUT_CLEANER_HTML, "w", encoding="utf-8") as f:
         f.write(cleaner_html_builder.build_html(combined_event_blocks, raw_booked_dates))
 
-    all_bookings_html_builder = AllBookingsCalendarBuilder(title="Bookings | Mammoth Charm")
-    with open(OUTPUT_ALL_BOOKINGS_HTML, "w", encoding="utf-8") as f:
-        f.write(all_bookings_html_builder.build_html(combined_event_blocks))
+    reservations_html_builder = AllBookingsCalendarBuilder(title="Reservations | Mammoth Charm")
+    with open(OUTPUT_RESERVATIONS_HTML, "w", encoding="utf-8") as f:
+        f.write(reservations_html_builder.build_html(combined_event_blocks))
 
     pricing_html_builder = CombinedPricingCalendarBuilder(title="Pricing | Mammoth Charm")
     with open(OUTPUT_PRICING_HTML, "w", encoding="utf-8") as f:
         f.write(pricing_html_builder.build_html(standard_records, discounted_records, direct_discount_pct=direct_discount_pct))
 
-    logger.info("=== All Guest, Cleaner, Bookings, Pricing & Direct Booking Calendars Synced Successfully ===")
+    logger.info("=== All Guest, Cleaner, Reservations, Pricing & Direct Reservation Calendars Synced Successfully ===")
 
 
 if __name__ == "__main__":
