@@ -1664,7 +1664,6 @@ class CleanerCalendarBuilder:
   .win-badge.normal {{ background: var(--bg-open); color: var(--text-open); border: 1px solid var(--border-open); }}
   .win-badge.time-alert {{ background: #fff7ed; color: #c2410c; border: 1.5px solid #f97316; }}
   .win-badges {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
-  .time-mod-pill {{ display: inline-block; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; border-radius: 4px; padding: 0 5px; font-weight: 900; }}
   .win-details {{ font-size: 0.86rem; color: #1e293b; font-weight: 600; flex: 1; min-width: 200px; }}
   .win-right {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
   .win-meta {{ font-size: 0.78rem; color: #475569; font-weight: 700; white-space: nowrap; }}
@@ -2154,9 +2153,7 @@ class CleanerCalendarBuilder:
     return mm === 0 ? `${{h12}} ${{suffix}}` : `${{h12}}:${{String(mm).padStart(2, "0")}} ${{suffix}}`;
   }}
   function formatTimeHtml(hhmm, defaultHhmm) {{
-    const txt = formatCleanTime(hhmm, defaultHhmm);
-    const isCustom = Boolean(hhmm && hhmm !== defaultHhmm);
-    return isCustom ? `<span class="time-mod-pill">${{txt}}</span>` : txt;
+    return formatCleanTime(hhmm, defaultHhmm);
   }}
   function buildTimeAlertBadges(w, t) {{
     const badges = [];
@@ -2202,9 +2199,7 @@ class CleanerCalendarBuilder:
       const ciTimeHtml = formatTimeHtml(ciHhmm, "16:00");
       const ciTimeText = formatCleanTime(ciHhmm, "16:00");
       const timeAlertsHtml = isCleaned ? "" : buildTimeAlertBadges(w, t);
-      const sameDayRangeHtml = (coHhmm !== "10:00" || ciHhmm !== "16:00")
-        ? `${{coTimeHtml}} &ndash; ${{ciTimeHtml}}`
-        : `<strong>${{formatCleanTime(coHhmm, "10:00")}} &ndash; ${{ciTimeText}}</strong>`;
+      const sameDayRangeHtml = `<strong>${{formatCleanTime(coHhmm, "10:00")}} &ndash; ${{ciTimeText}}</strong>`;
 
       if (isCleaned) {{
         const detailsHtml = w.type === "SAME_DAY"
